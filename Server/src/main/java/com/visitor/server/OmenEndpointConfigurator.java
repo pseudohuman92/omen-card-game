@@ -43,6 +43,64 @@ public class OmenEndpointConfigurator extends ServerEndpointConfig.Configurator 
         DEFAULT_PRODUCTION_ORIGINS = Collections.unmodifiableSet(defaults);
     }
 
+    public static final String CLIENT_IP_PROPERTY = "omen.clientIp";
+
+    @Override
+    public void modifyHandshake(ServerEndpointConfig sec,
+                                javax.websocket.server.HandshakeRequest request,
+                                javax.websocket.HandshakeResponse response) {
+        super.modifyHandshake(sec, request, response);
+        if (sec == null || request == null) {
+            return;
+        }
+        String ip = extractForwardedIp(request);
+        if (ip != null && !ip.isEmpty()) {
+            sec.getUserProperties().put(CLIENT_IP_PROPERTY, ip);
+        }
+    }
+
+    public static String resolveClientIp(javax.websocket.Session session) {
+        if (session == null) {
+            return "unknown";
+        }
+        java.util.Map<String, Object> props = session.getUserProperties();
+        if (props != null) {
+            Object explicit = props.get(CLIENT_IP_PROPERTY);
+            if (explicit instanceof String && !((String) explicit).isBlank()) {
+                return ((String) explicit).trim();
+            }
+            Object remote = props.get("javax.websocket.endpoint.remoteAddress");
+            if (remote instanceof java.net.InetSocketAddress) {
+                java.net.InetSocketAddress addr = (java.net.InetSocketAddress) remote;
+                if (addr.getAddress() != null) {
+                    return addr.getAddress().getHostAddress();
+                }
+                return addr.getHostString();
+            }
+            if (remote != null) {
+                return remote.toString();
+            }
+        }
+        return "unknown";
+    }
+
+    private static String extractForwardedIp(javax.websocket.server.HandshakeRequest request) {
+        boolean trustProxy = "true".equalsIgnoreCase(readConfig("omen.trustProxyHeaders", "OMEN_TRUST_PROXY_HEADERS"));
+        if (!trustProxy || request.getHeaders() == null) {
+            return null;
+        }
+        for (java.util.Map.Entry<String, java.util.List<String>> e : request.getHeaders().entrySet()) {
+            if ("x-forwarded-for".equalsIgnoreCase(e.getKey()) && e.getValue() != null && !e.getValue().isEmpty()) {
+                String first = e.getValue().get(0);
+                if (first != null && !first.isBlank()) {
+                    int comma = first.indexOf(',');
+                    return (comma >= 0 ? first.substring(0, comma) : first).trim();
+                }
+            }
+        }
+        return null;
+    }
+
     @Override
     public boolean checkOrigin(String originHeaderValue) {
         boolean allowed = isOriginAllowed(originHeaderValue);

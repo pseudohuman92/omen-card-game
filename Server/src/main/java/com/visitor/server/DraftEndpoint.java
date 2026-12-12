@@ -31,6 +31,8 @@ public class DraftEndpoint {
     private volatile boolean authenticated;
     private volatile ScheduledFuture<?> authTimeoutFuture;
     private TokenBucketRateLimiter rateLimiter;
+    private volatile String clientIp;
+    private volatile boolean ipSlotAcquired;
     UUID playerId;
     UUID draftID;
 
@@ -39,6 +41,13 @@ public class DraftEndpoint {
         this.session = session;
         this.authenticated = false;
         this.rateLimiter = TokenBucketRateLimiter.forGameplay();
+        this.clientIp = OmenEndpointConfigurator.resolveClientIp(session);
+        GameServer server = GeneralEndpoint.getGameServer();
+        if (!server.tryAcquireIpConnection(this.clientIp)) {
+            EndpointSecuritySupport.closePolicyViolation(session, "Too many connections from this IP");
+            return;
+        }
+        this.ipSlotAcquired = true;
         this.playerId = EndpointSecuritySupport.parseUuidOrClose(session, playerId, "playerId");
         if (this.playerId == null) return;
         this.draftID = EndpointSecuritySupport.parseUuidOrClose(session, gameID, "draftID");
@@ -47,7 +56,7 @@ public class DraftEndpoint {
         session.getAsyncRemote().setBatchingAllowed(false);
         session.setMaxIdleTimeout(EndpointSecuritySupport.gameIdleTimeoutMillis());
         session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_GAME_FRAME_BYTES);
-        this.outboundSender = GeneralEndpoint.getGameServer().newOutboundSender(
+        this.outboundSender = server.newOutboundSender(
                 session, "draft draftId=" + this.draftID + " playerId=" + this.playerId);
         this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
     }
@@ -99,6 +108,12 @@ public class DraftEndpoint {
         this.outboundSender = null;
         if (sender != null) {
             sender.dispose();
+        }
+        if (ipSlotAcquired) {
+            ipSlotAcquired = false;
+            if (gameServer != null) {
+                gameServer.releaseIpConnection(clientIp);
+            }
         }
         this.session = null;
         if (authenticated && gameServer != null && draftID != null && playerId != null) {

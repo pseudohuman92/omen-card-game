@@ -7519,6 +7519,36 @@ class DraftState:
 		service.field = __playerId
 		data[__playerId.tag] = service
 
+		__pick_deadline_epoch_ms = PBField.new("pick_deadline_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __pick_deadline_epoch_ms
+		data[__pick_deadline_epoch_ms.tag] = service
+
+		__pick_remaining_seconds = PBField.new("pick_remaining_seconds", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __pick_remaining_seconds
+		data[__pick_remaining_seconds.tag] = service
+
+		__pick_timeout_seconds = PBField.new("pick_timeout_seconds", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __pick_timeout_seconds
+		data[__pick_timeout_seconds.tag] = service
+
+		__auto_picked = PBField.new("auto_picked", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __auto_picked
+		data[__auto_picked.tag] = service
+
+		__round_number = PBField.new("round_number", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __round_number
+		data[__round_number.tag] = service
+
+		__pick_in_round = PBField.new("pick_in_round", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __pick_in_round
+		data[__pick_in_round.tag] = service
+
 	var data = {}
 
 	var __id: PBField
@@ -7556,6 +7586,60 @@ class DraftState:
 		__playerId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_playerId(value : String) -> void:
 		__playerId.value = value
+
+	var __pick_deadline_epoch_ms: PBField
+	func get_pick_deadline_epoch_ms() -> int:
+		return __pick_deadline_epoch_ms.value
+	func clear_pick_deadline_epoch_ms() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__pick_deadline_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_pick_deadline_epoch_ms(value : int) -> void:
+		__pick_deadline_epoch_ms.value = value
+
+	var __pick_remaining_seconds: PBField
+	func get_pick_remaining_seconds() -> int:
+		return __pick_remaining_seconds.value
+	func clear_pick_remaining_seconds() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__pick_remaining_seconds.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_pick_remaining_seconds(value : int) -> void:
+		__pick_remaining_seconds.value = value
+
+	var __pick_timeout_seconds: PBField
+	func get_pick_timeout_seconds() -> int:
+		return __pick_timeout_seconds.value
+	func clear_pick_timeout_seconds() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__pick_timeout_seconds.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_pick_timeout_seconds(value : int) -> void:
+		__pick_timeout_seconds.value = value
+
+	var __auto_picked: PBField
+	func get_auto_picked() -> bool:
+		return __auto_picked.value
+	func clear_auto_picked() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__auto_picked.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_auto_picked(value : bool) -> void:
+		__auto_picked.value = value
+
+	var __round_number: PBField
+	func get_round_number() -> int:
+		return __round_number.value
+	func clear_round_number() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__round_number.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_round_number(value : int) -> void:
+		__round_number.value = value
+
+	var __pick_in_round: PBField
+	func get_pick_in_round() -> int:
+		return __pick_in_round.value
+	func clear_pick_in_round() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__pick_in_round.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_pick_in_round(value : int) -> void:
+		__pick_in_round.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

@@ -733,7 +733,8 @@ enum GameEndReason {
 	GAME_END_CONCEDE = 3,
 	GAME_END_TIMEOUT = 4,
 	GAME_END_DEBT = 5,
-	GAME_END_ALT_VICTORY = 6
+	GAME_END_ALT_VICTORY = 6,
+	GAME_END_DISCONNECT = 7
 }
 
 class GameEnd:
@@ -2288,6 +2289,103 @@ class SpectatorStatusUpdate:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class ConnectionStatusUpdate:
+	func _init():
+		var service
+
+		__player_id = PBField.new("player_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __player_id
+		data[__player_id.tag] = service
+
+		__disconnected = PBField.new("disconnected", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __disconnected
+		data[__disconnected.tag] = service
+
+		__forfeit_deadline_epoch_ms = PBField.new("forfeit_deadline_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __forfeit_deadline_epoch_ms
+		data[__forfeit_deadline_epoch_ms.tag] = service
+
+		__remaining_seconds = PBField.new("remaining_seconds", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __remaining_seconds
+		data[__remaining_seconds.tag] = service
+
+		__status_message = PBField.new("status_message", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __status_message
+		data[__status_message.tag] = service
+
+	var data = {}
+
+	var __player_id: PBField
+	func get_player_id() -> String:
+		return __player_id.value
+	func clear_player_id() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__player_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_player_id(value : String) -> void:
+		__player_id.value = value
+
+	var __disconnected: PBField
+	func get_disconnected() -> bool:
+		return __disconnected.value
+	func clear_disconnected() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__disconnected.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_disconnected(value : bool) -> void:
+		__disconnected.value = value
+
+	var __forfeit_deadline_epoch_ms: PBField
+	func get_forfeit_deadline_epoch_ms() -> int:
+		return __forfeit_deadline_epoch_ms.value
+	func clear_forfeit_deadline_epoch_ms() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__forfeit_deadline_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_forfeit_deadline_epoch_ms(value : int) -> void:
+		__forfeit_deadline_epoch_ms.value = value
+
+	var __remaining_seconds: PBField
+	func get_remaining_seconds() -> int:
+		return __remaining_seconds.value
+	func clear_remaining_seconds() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__remaining_seconds.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_remaining_seconds(value : int) -> void:
+		__remaining_seconds.value = value
+
+	var __status_message: PBField
+	func get_status_message() -> String:
+		return __status_message.value
+	func clear_status_message() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__status_message.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_status_message(value : String) -> void:
+		__status_message.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ServerGameMessage:
 	func _init():
 		var service
@@ -2388,6 +2486,12 @@ class ServerGameMessage:
 		service.func_ref = Callable(self, "new_spectatorStatusUpdate")
 		data[__spectatorStatusUpdate.tag] = service
 
+		__connectionStatusUpdate = PBField.new("connectionStatusUpdate", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 17, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __connectionStatusUpdate
+		service.func_ref = Callable(self, "new_connectionStatusUpdate")
+		data[__connectionStatusUpdate.tag] = service
+
 	var data = {}
 
 	var __updateGameStateP: PBField
@@ -2430,6 +2534,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__updateGameStateP.value = UpdateGameStateP.new()
 		return __updateGameStateP.value
 
@@ -2473,6 +2579,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__gameEnd.value = GameEnd.new()
 		return __gameEnd.value
 
@@ -2516,6 +2624,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__orderCards.value = OrderCards.new()
 		return __orderCards.value
 
@@ -2559,6 +2669,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__selectFrom.value = SelectFrom.new()
 		return __selectFrom.value
 
@@ -2602,6 +2714,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__selectXValue.value = SelectXValue.new()
 		return __selectXValue.value
 
@@ -2645,6 +2759,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__assignDamage.value = AssignDamage.new()
 		return __assignDamage.value
 
@@ -2688,6 +2804,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__selectKnowledge.value = SelectKnowledge.new()
 		return __selectKnowledge.value
 
@@ -2731,6 +2849,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__pickCard.value = PickCard.new()
 		return __pickCard.value
 
@@ -2774,6 +2894,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = RevealCards.new()
 		return __revealCards.value
 
@@ -2817,6 +2939,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = OptionalReplacementChoice.new()
 		return __optionalReplacementChoice.value
 
@@ -2860,6 +2984,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__tutorialStateUpdate.value = TutorialStateUpdate.new()
 		return __tutorialStateUpdate.value
 
@@ -2903,6 +3029,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__applyGameStateDeltaP.value = ApplyGameStateDeltaP.new()
 		return __applyGameStateDeltaP.value
 
@@ -2946,6 +3074,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__sideboardUpdate.value = SideboardUpdate.new()
 		return __sideboardUpdate.value
 
@@ -2989,6 +3119,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = SeriesNextGame.new()
 		return __seriesNextGame.value
 
@@ -3032,6 +3164,8 @@ class ServerGameMessage:
 		data[15].state = PB_SERVICE_STATE.FILLED
 		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = EmoteEvent.new()
 		return __emoteEvent.value
 
@@ -3075,8 +3209,55 @@ class ServerGameMessage:
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		data[16].state = PB_SERVICE_STATE.FILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__spectatorStatusUpdate.value = SpectatorStatusUpdate.new()
 		return __spectatorStatusUpdate.value
+
+	var __connectionStatusUpdate: PBField
+	func has_connectionStatusUpdate() -> bool:
+		return data[17].state == PB_SERVICE_STATE.FILLED
+	func get_connectionStatusUpdate() -> ConnectionStatusUpdate:
+		return __connectionStatusUpdate.value
+	func clear_connectionStatusUpdate() -> void:
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__connectionStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_connectionStatusUpdate() -> ConnectionStatusUpdate:
+		__updateGameStateP.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__gameEnd.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__orderCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__selectFrom.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__selectXValue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__assignDamage.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__selectKnowledge.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__pickCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__applyGameStateDeltaP.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__sideboardUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		data[17].state = PB_SERVICE_STATE.FILLED
+		__connectionStatusUpdate.value = ConnectionStatusUpdate.new()
+		return __connectionStatusUpdate.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -7294,6 +7475,36 @@ class DraftState:
 		service.field = __playerId
 		data[__playerId.tag] = service
 
+		__pick_deadline_epoch_ms = PBField.new("pick_deadline_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __pick_deadline_epoch_ms
+		data[__pick_deadline_epoch_ms.tag] = service
+
+		__pick_remaining_seconds = PBField.new("pick_remaining_seconds", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __pick_remaining_seconds
+		data[__pick_remaining_seconds.tag] = service
+
+		__pick_timeout_seconds = PBField.new("pick_timeout_seconds", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __pick_timeout_seconds
+		data[__pick_timeout_seconds.tag] = service
+
+		__auto_picked = PBField.new("auto_picked", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __auto_picked
+		data[__auto_picked.tag] = service
+
+		__round_number = PBField.new("round_number", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __round_number
+		data[__round_number.tag] = service
+
+		__pick_in_round = PBField.new("pick_in_round", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __pick_in_round
+		data[__pick_in_round.tag] = service
+
 	var data = {}
 
 	var __id: PBField
@@ -7331,6 +7542,60 @@ class DraftState:
 		__playerId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_playerId(value : String) -> void:
 		__playerId.value = value
+
+	var __pick_deadline_epoch_ms: PBField
+	func get_pick_deadline_epoch_ms() -> int:
+		return __pick_deadline_epoch_ms.value
+	func clear_pick_deadline_epoch_ms() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__pick_deadline_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_pick_deadline_epoch_ms(value : int) -> void:
+		__pick_deadline_epoch_ms.value = value
+
+	var __pick_remaining_seconds: PBField
+	func get_pick_remaining_seconds() -> int:
+		return __pick_remaining_seconds.value
+	func clear_pick_remaining_seconds() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__pick_remaining_seconds.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_pick_remaining_seconds(value : int) -> void:
+		__pick_remaining_seconds.value = value
+
+	var __pick_timeout_seconds: PBField
+	func get_pick_timeout_seconds() -> int:
+		return __pick_timeout_seconds.value
+	func clear_pick_timeout_seconds() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__pick_timeout_seconds.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_pick_timeout_seconds(value : int) -> void:
+		__pick_timeout_seconds.value = value
+
+	var __auto_picked: PBField
+	func get_auto_picked() -> bool:
+		return __auto_picked.value
+	func clear_auto_picked() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__auto_picked.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_auto_picked(value : bool) -> void:
+		__auto_picked.value = value
+
+	var __round_number: PBField
+	func get_round_number() -> int:
+		return __round_number.value
+	func clear_round_number() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__round_number.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_round_number(value : int) -> void:
+		__round_number.value = value
+
+	var __pick_in_round: PBField
+	func get_pick_in_round() -> int:
+		return __pick_in_round.value
+	func clear_pick_in_round() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__pick_in_round.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_pick_in_round(value : int) -> void:
+		__pick_in_round.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

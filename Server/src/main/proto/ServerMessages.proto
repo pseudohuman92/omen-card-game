@@ -20,6 +20,11 @@ message LoginResponse {
     repeated string ownedCosmetics = 12;
     string equippedThemeId = 13;
     string equippedCardBackId = 14;
+    GameType game_type = 15;
+    string ai_id = 16;
+    string series_id = 17;
+    bool is_registered = 18;
+    string account_email = 19;
 }
     
 message NewGame {
@@ -117,6 +122,21 @@ message JoinSpectateResponse {
     bool is_spectator = 9;
 }
 
+message LogoutResponse {
+    bool success = 1;
+    string status_message = 2;
+}
+
+message AccountResponse {
+    bool success = 1;
+    string error_message = 2;
+    string display_name = 3;
+    string email = 4;
+    bool is_registered = 5;
+    string session_token = 6;
+    string session_id = 7;
+}
+
 message ServerMessage {
     oneof payload {
         LoginResponse           loginResponse = 1;
@@ -131,6 +151,8 @@ message ServerMessage {
         EquipCosmeticResponse   equipCosmeticResponse = 10;
         PrivateLobbyUpdate      privateLobbyUpdate = 11;
         JoinSpectateResponse    joinSpectateResponse = 12;
+        LogoutResponse          logoutResponse = 13;
+        AccountResponse         accountResponse = 14;
     }
 }
 

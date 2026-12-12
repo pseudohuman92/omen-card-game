@@ -32,6 +32,8 @@ public class GameEndpoint implements GameEndpointInterface {
     volatile boolean authenticated;
     private volatile ScheduledFuture<?> authTimeoutFuture;
     private TokenBucketRateLimiter rateLimiter;
+    private volatile String clientIp;
+    private volatile boolean ipSlotAcquired;
     UUID playerId;
     UUID gameID;
 
@@ -40,6 +42,13 @@ public class GameEndpoint implements GameEndpointInterface {
         this.session = session;
         this.authenticated = false;
         this.rateLimiter = TokenBucketRateLimiter.forGameplay();
+        this.clientIp = OmenEndpointConfigurator.resolveClientIp(session);
+        GameServer server = GeneralEndpoint.getGameServer();
+        if (!server.tryAcquireIpConnection(this.clientIp)) {
+            EndpointSecuritySupport.closePolicyViolation(session, "Too many connections from this IP");
+            return;
+        }
+        this.ipSlotAcquired = true;
         this.playerId = EndpointSecuritySupport.parseUuidOrClose(session, playerId, "playerId");
         if (this.playerId == null) return;
         this.gameID = EndpointSecuritySupport.parseUuidOrClose(session, gameID, "gameID");
@@ -48,7 +57,7 @@ public class GameEndpoint implements GameEndpointInterface {
         session.getAsyncRemote().setBatchingAllowed(false);
         session.setMaxIdleTimeout(EndpointSecuritySupport.gameIdleTimeoutMillis());
         session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_GAME_FRAME_BYTES);
-        this.outboundSender = GeneralEndpoint.getGameServer().newOutboundSender(
+        this.outboundSender = server.newOutboundSender(
                 session, "game matchId=" + this.gameID + " playerId=" + this.playerId);
         this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
     }
@@ -106,6 +115,12 @@ public class GameEndpoint implements GameEndpointInterface {
         this.outboundSender = null;
         if (sender != null) {
             sender.dispose();
+        }
+        if (ipSlotAcquired) {
+            ipSlotAcquired = false;
+            if (gameServer != null) {
+                gameServer.releaseIpConnection(clientIp);
+            }
         }
         this.session = null;
         trace("OMEN_PVP_CLOSE_CALLBACK");

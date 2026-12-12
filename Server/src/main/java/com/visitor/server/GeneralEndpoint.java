@@ -34,6 +34,9 @@ public class GeneralEndpoint {
     volatile OutboundFrameSender outboundSender;
     private volatile String playerName;
     private volatile UUID sessionId;
+    private volatile String tokenHashHex;
+    private volatile String clientIp;
+    private volatile boolean ipSlotAcquired;
     private volatile boolean authenticated;
     private volatile ScheduledFuture<?> authTimeoutFuture;
     private TokenBucketRateLimiter rateLimiter;
@@ -44,12 +47,20 @@ public class GeneralEndpoint {
         this.playerName = EndpointSecuritySupport.sanitizeForLog(playerName);
         this.authenticated = false;
         this.rateLimiter = TokenBucketRateLimiter.forProfile();
+        this.clientIp = OmenEndpointConfigurator.resolveClientIp(session);
+        GameServer server = getGameServer();
+        if (!server.tryAcquireIpConnection(this.clientIp)) {
+            LOG.warning(() -> "Rejected profile socket: per-IP rate/concurrency limit ip="
+                    + EndpointSecuritySupport.sanitizeForLog(this.clientIp));
+            EndpointSecuritySupport.closePolicyViolation(session, "Too many connections from this IP");
+            return;
+        }
+        this.ipSlotAcquired = true;
 
         session.getBasicRemote().setBatchingAllowed(false);
         session.getAsyncRemote().setBatchingAllowed(false);
         session.setMaxIdleTimeout(EndpointSecuritySupport.profileIdleTimeoutMillis());
         session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_PROFILE_FRAME_BYTES);
-        GameServer server = getGameServer();
         this.outboundSender = server.newOutboundSender(session, "profile player=" + this.playerName);
         this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
         LOG.fine(() -> "Profile socket opened awaiting authentication");
@@ -80,13 +91,30 @@ public class GeneralEndpoint {
     }
 
     private void handleAuthentication(Session currentSession, ClientMessage cm) {
+        GameServer server = getGameServer();
+        if (cm.hasAccountLogin()) {
+            com.visitor.protocol.ClientMessages.AccountLogin req = cm.getAccountLogin();
+            SessionRegistry.IssuedSession issued = server.authenticateRegisteredAccount(
+                    req.getEmail(), req.getPassword(), this);
+            if (issued == null) {
+                return;
+            }
+            this.sessionId = issued.record.sessionId;
+            this.tokenHashHex = issued.record.tokenHashHex;
+            this.playerName = issued.record.displayName;
+            this.authenticated = true;
+            EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+            this.authTimeoutFuture = null;
+            LOG.info(() -> "Profile authenticated via registered account sessionId=" + sessionId);
+            server.addAuthenticatedConnection(issued.record, issued.rawToken, this);
+            return;
+        }
         if (!cm.hasAuthenticate()) {
             LOG.warning(() -> "Rejected unauthenticated profile frame payload=" + cm.getPayloadCase());
             EndpointSecuritySupport.closePolicyViolation(currentSession, "Authentication required");
             return;
         }
         Authenticate auth = cm.getAuthenticate();
-        GameServer server = getGameServer();
         SessionRegistry registry = server.getSessionRegistry();
         SessionRegistry.SessionRecord record = registry.authenticateToken(auth.getSessionToken());
         String issuedToken;
@@ -99,12 +127,23 @@ public class GeneralEndpoint {
             issuedToken = issued.rawToken;
         }
         this.sessionId = record.sessionId;
+        this.tokenHashHex = record.tokenHashHex;
         this.playerName = record.displayName;
         this.authenticated = true;
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
         LOG.info(() -> "Profile authenticated sessionId=" + sessionId + " displayName=" + playerName);
         server.addAuthenticatedConnection(record, issuedToken, this);
+    }
+
+    public String getTokenHashHex() {
+        return tokenHashHex;
+    }
+
+    public void updatePlayerName(String nextName) {
+        if (nextName != null && !nextName.isBlank()) {
+            this.playerName = nextName;
+        }
     }
 
     @OnClose
@@ -115,6 +154,12 @@ public class GeneralEndpoint {
         this.outboundSender = null;
         if (sender != null) {
             sender.dispose();
+        }
+        if (ipSlotAcquired) {
+            ipSlotAcquired = false;
+            if (gameServer != null) {
+                gameServer.releaseIpConnection(clientIp);
+            }
         }
         LOG.info(() -> "Profile disconnected sessionId=" + sessionId);
         if (gameServer != null && sessionId != null) {
@@ -356,6 +401,37 @@ public class GeneralEndpoint {
             case JOINSPECTATE:
                 gameServer.joinSpectate(sessionId, playerName, cm.getJoinSpectate().getMatchOrRoomCode());
                 break;
+            case LOGOUT:
+                gameServer.handleLogout(sessionId, tokenHashHex, cm.getLogout().getAllDevices(), this);
+                this.authenticated = false;
+                break;
+            case UPGRADEACCOUNT: {
+                com.visitor.protocol.ClientMessages.UpgradeAccount req = cm.getUpgradeAccount();
+                gameServer.upgradeGuestAccount(sessionId, playerName,
+                        req.getEmail(), req.getPassword(), req.getDisplayName(), this);
+                break;
+            }
+            case ACCOUNTLOGIN: {
+                com.visitor.protocol.ClientMessages.AccountLogin req = cm.getAccountLogin();
+                SessionRegistry.IssuedSession issued = gameServer.authenticateRegisteredAccount(
+                        req.getEmail(), req.getPassword(), this);
+                if (issued != null) {
+                    UUID oldSessionId = this.sessionId;
+                    if (oldSessionId != null && !oldSessionId.equals(issued.record.sessionId)) {
+                        gameServer.removeAuthenticatedConnection(oldSessionId, this);
+                    }
+                    this.sessionId = issued.record.sessionId;
+                    this.tokenHashHex = issued.record.tokenHashHex;
+                    this.playerName = issued.record.displayName;
+                    gameServer.addAuthenticatedConnection(issued.record, issued.rawToken, this);
+                }
+                break;
+            }
+            case UPDATEDISPLAYNAME: {
+                com.visitor.protocol.ClientMessages.UpdateDisplayName req = cm.getUpdateDisplayName();
+                gameServer.updateDisplayName(sessionId, req.getDisplayName(), this);
+                break;
+            }
             default:
                 LOG.warning(() -> "Unexpected profile message sessionId=" + sessionId
                         + " payload=" + cm.getPayloadCase());

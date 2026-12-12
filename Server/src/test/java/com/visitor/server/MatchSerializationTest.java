@@ -78,8 +78,8 @@ public class MatchSerializationTest {
         server.games.put(game.getId(),game);
         game.recording = true;
         a = new Capture(); b = new Capture();
-        done(server.addGameConnection(game.getId(),f.player.getId(),a));
-        done(server.addGameConnection(game.getId(),f.opponent.getId(),b));
+        done(server.addGameConnections(game.getId(),a,f.player.getId()));
+        done(server.addGameConnections(game.getId(),b,f.opponent.getId()));
         done(game.executeControl(game::updatePlayers));
         a.messages.clear(); b.messages.clear();
     }
@@ -268,7 +268,7 @@ public class MatchSerializationTest {
         try {
             CompletableFuture<Void> history=server.appendToHistory(game.getId(),"queued history");
             Capture fresh=new Capture();
-            CompletableFuture<Void> connection=server.addGameConnection(game.getId(),f.player.getId(),fresh);
+            CompletableFuture<Void> connection=server.addGameConnections(game.getId(),fresh,f.player.getId());
             CompletableFuture<Void> study=server.studyCard(game.getId(),f.player.getId(),f.player.hand.get(0).getId(),new CounterMap<>(RED,1));
             assertFalse(history.isDone()); assertFalse(connection.isDone()); assertFalse(study.isDone());
             release.countDown(); done(blocker); done(history); done(connection); done(study);
@@ -320,7 +320,7 @@ public class MatchSerializationTest {
     @Test public void reconnectReplaysPendingPromptAndOldDisconnectCannotRemoveIt() throws Exception {
         CompletableFuture<Void> resolving=prompt();
         Capture fresh=new Capture();
-        done(server.addGameConnection(game.getId(),f.player.getId(),fresh));
+        done(server.addGameConnections(game.getId(),fresh,f.player.getId()));
         assertNotNull(fresh.prompts.poll(3,TimeUnit.SECONDS));
         done(server.removeGameConnection(game.getId(),f.player.getId(),a));
         assertSame(fresh,game.connections.get(f.player.getId()));
@@ -429,7 +429,7 @@ public class MatchSerializationTest {
         UUID missing = UUID.randomUUID();
         UUID player = UUID.randomUUID();
         DraftEndpoint endpoint = new DraftEndpoint();
-        server.addDraftConnection(missing, player, endpoint);
+        server.addAuthenticatedDraftConnection(missing, player, UUID.randomUUID(), endpoint);
         server.draftPick(missing, player, UUID.randomUUID(), UUID.randomUUID());
         assertNull(server.getDraftLastMessage(missing, player));
         server.removeDraftConnection(missing, player, endpoint);

@@ -5,6 +5,7 @@ const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const StoreState = preload("res://src/Store/StoreState.gd")
 const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
+const AccountStateStore = preload("res://src/MainMenu/AccountStateStore.gd")
 
 signal active_runs_received(active_runs, recent_completed)
 signal run_state_updated(run_dict, rejected, error_message)
@@ -15,6 +16,9 @@ signal private_lobby_updated(lobby_dict)
 signal join_spectate_received(spectate_dict)
 signal private_game_started(new_game_proto)
 signal private_draft_started(new_draft_proto)
+signal reconnect_available(reconnect_info)
+signal account_response_received(account_dict)
+signal logout_received(logout_dict)
 
 func joinQueue(type):
 	var pending_run_id := RunStateStore.consume_pending_run_match_id()
@@ -149,6 +153,34 @@ func update_draft_run_deck(run_id: String, decklist: Array):
 		req.add_decklist(str(entry))
 	return send_message(cm)
 
+func logout(all_devices: bool = false):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_logout()
+	req.set_all_devices(all_devices)
+	return send_message(cm)
+
+func upgrade_account(email: String, password: String, display_name: String = ""):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_upgradeAccount()
+	req.set_email(email.strip_edges())
+	req.set_password(password)
+	if not display_name.is_empty():
+		req.set_display_name(display_name.strip_edges())
+	return send_message(cm)
+
+func account_login(email: String, password: String):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_accountLogin()
+	req.set_email(email.strip_edges())
+	req.set_password(password)
+	return send_message(cm)
+
+func update_display_name(display_name: String):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_updateDisplayName()
+	req.set_display_name(display_name.strip_edges())
+	return send_message(cm)
+
 func decode_proto_message(data):
 	var probe = GS.ServerMessages.ServerMessage.new()
 	if probe.from_bytes(data) == GS.ServerMessages.PB_ERR.NO_ERRORS:
@@ -157,6 +189,23 @@ func decode_proto_message(data):
 			RankBadgePanel.store_from_login_response(lr)
 			RunStateStore.store_from_login_response(lr)
 			StoreState.store_from_login_response(lr)
+			var reconnect_info: Dictionary = AccountStateStore.store_from_login_response(lr)
+			if not reconnect_info.is_empty():
+				reconnect_available.emit(reconnect_info)
+		elif probe.has_logoutResponse():
+			GS.is_waiting = false
+			var lo = probe.get_logoutResponse()
+			AccountStateStore.clear_on_logout()
+			logout_received.emit({
+				"success": bool(lo.get_success()),
+				"message": str(lo.get_status_message()),
+			})
+			return
+		elif probe.has_accountResponse():
+			GS.is_waiting = false
+			var parsed_acct: Dictionary = AccountStateStore.apply_account_response(probe.get_accountResponse())
+			account_response_received.emit(parsed_acct)
+			return
 		elif probe.has_newGame():
 			var ng = probe.get_newGame()
 			if ng.get_series() != null:

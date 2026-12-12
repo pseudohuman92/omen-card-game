@@ -86,6 +86,7 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
 
     public static final class InMemoryProfileRepository implements ProfileRepository {
         private final ConcurrentMap<UUID, PlayerProfileRecord> profiles = new ConcurrentHashMap<>();
+        private final ConcurrentMap<String, UUID> emailToPlayerId = new ConcurrentHashMap<>();
 
         @Override
         public Optional<PlayerProfileRecord> findById(UUID playerId) {
@@ -93,9 +94,57 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
         }
 
         @Override
+        public Optional<PlayerProfileRecord> findByEmail(String normalizedEmail) {
+            if (normalizedEmail == null || normalizedEmail.isBlank()) {
+                return Optional.empty();
+            }
+            UUID playerId = emailToPlayerId.get(normalizedEmail.trim().toLowerCase(java.util.Locale.ROOT));
+            return playerId == null ? Optional.empty() : findById(playerId);
+        }
+
+        @Override
         public PlayerProfileRecord upsert(PlayerProfileRecord profile) {
             profiles.put(profile.playerId, profile);
+            if (!profile.email.isEmpty()) {
+                emailToPlayerId.put(profile.email, profile.playerId);
+            }
             return profile;
+        }
+
+        @Override
+        public synchronized PlayerProfileRecord registerAccount(UUID playerId,
+                                                                String normalizedEmail,
+                                                                String passwordHash,
+                                                                String displayName,
+                                                                long updatedAtEpochMs) {
+            String key = normalizedEmail == null ? "" : normalizedEmail.trim().toLowerCase(java.util.Locale.ROOT);
+            if (key.isEmpty() || passwordHash == null || passwordHash.isEmpty()) {
+                throw new IllegalArgumentException("Email and password are required");
+            }
+            UUID existingOwner = emailToPlayerId.get(key);
+            if (existingOwner != null && !existingOwner.equals(playerId)) {
+                throw new IllegalStateException("Email is already registered");
+            }
+            PlayerProfileRecord current = profiles.getOrDefault(
+                    playerId, PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
+            if (!current.email.isEmpty() && !current.email.equals(key)) {
+                emailToPlayerId.remove(current.email, playerId);
+            }
+            PlayerProfileRecord updated = current.withRegisteredCredentials(key, passwordHash, displayName, updatedAtEpochMs);
+            profiles.put(playerId, updated);
+            emailToPlayerId.put(key, playerId);
+            return updated;
+        }
+
+        @Override
+        public PlayerProfileRecord updateDisplayName(UUID playerId, String displayName, long updatedAtEpochMs) {
+            if (playerId == null) return null;
+            return profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, displayName, updatedAtEpochMs);
+                return base.withDisplayName(displayName, updatedAtEpochMs);
+            });
         }
 
         @Override

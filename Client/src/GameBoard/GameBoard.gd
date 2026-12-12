@@ -1221,6 +1221,7 @@ func initialize_game_socket():
 	gameSocket.connect("series_state_updated", func(_s): _refresh_series_pill())
 	gameSocket.connect("emote_received", _on_emote_received)
 	gameSocket.connect("spectator_status_updated", _on_spectator_status_updated)
+	gameSocket.connect("connection_status_updated", _on_connection_status_updated)
 	GS.gameSocket = gameSocket
 	gameSocket.connect_to_server()
 	_find_board_node("LoadingPanel").set_visible(false)
@@ -1230,6 +1231,7 @@ func initialize_game_socket():
 func show_game_result(won):
 	_clock_running = false
 	_update_game_clocks()
+	_hide_opponent_disconnect_banner()
 	if is_instance_valid(_sideboard_overlay):
 		_sideboard_overlay.hide()
 	if is_instance_valid(_spectator_sideboard_banner):
@@ -1673,9 +1675,73 @@ func populate_block_arrows(state):
 	GS.block_arrow_targets = assignments
 	_sync_arrows(assignments.values(), true)
 
+var _opponent_disconnect_banner: PanelContainer
+var _opponent_disconnect_label: Label
+var _opponent_disconnect_deadline_ms: int = 0
+
+func _ensure_opponent_disconnect_banner() -> void:
+	if is_instance_valid(_opponent_disconnect_banner):
+		return
+	_opponent_disconnect_banner = PanelContainer.new()
+	_opponent_disconnect_banner.name = "OpponentDisconnectBanner"
+	_opponent_disconnect_banner.visible = false
+	_opponent_disconnect_banner.z_index = 45
+	_opponent_disconnect_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_opponent_disconnect_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_opponent_disconnect_banner.offset_left = -260.0
+	_opponent_disconnect_banner.offset_right = 260.0
+	_opponent_disconnect_banner.offset_top = 18.0
+	_opponent_disconnect_banner.offset_bottom = 64.0
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.11, 0.08, 0.08, 0.92)
+	sb.border_color = Color("#E07870")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	_opponent_disconnect_banner.add_theme_stylebox_override("panel", sb)
+	_opponent_disconnect_label = Label.new()
+	_opponent_disconnect_label.name = "OpponentDisconnectLabel"
+	_opponent_disconnect_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_opponent_disconnect_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_opponent_disconnect_label.add_theme_color_override("font_color", Color("#F7C8C2"))
+	_opponent_disconnect_label.add_theme_font_size_override("font_size", 18)
+	_opponent_disconnect_banner.add_child(_opponent_disconnect_label)
+	add_child(_opponent_disconnect_banner)
+
+func _on_connection_status_updated(status_dict: Dictionary) -> void:
+	if bool(status_dict.get("disconnected", false)):
+		_ensure_opponent_disconnect_banner()
+		var deadline_ms: int = int(status_dict.get("forfeit_deadline_epoch_ms", 0))
+		var rem_sec: int = int(status_dict.get("remaining_seconds", 90))
+		if deadline_ms > 0:
+			_opponent_disconnect_deadline_ms = deadline_ms
+		else:
+			_opponent_disconnect_deadline_ms = int(Time.get_unix_time_from_system() * 1000.0) + rem_sec * 1000
+		_opponent_disconnect_banner.visible = true
+		_update_opponent_disconnect_banner()
+	else:
+		_hide_opponent_disconnect_banner()
+
+func _hide_opponent_disconnect_banner() -> void:
+	_opponent_disconnect_deadline_ms = 0
+	if is_instance_valid(_opponent_disconnect_banner):
+		_opponent_disconnect_banner.visible = false
+
+func _update_opponent_disconnect_banner() -> void:
+	if _opponent_disconnect_deadline_ms <= 0 or not is_instance_valid(_opponent_disconnect_banner) or not _opponent_disconnect_banner.visible:
+		return
+	var now_ms: int = int(Time.get_unix_time_from_system() * 1000.0)
+	var remaining_sec: int = maxi(0, int(ceil(float(_opponent_disconnect_deadline_ms - now_ms) / 1000.0)))
+	if is_instance_valid(_opponent_disconnect_label):
+		_opponent_disconnect_label.text = "Opponent disconnected · Auto-forfeit in %ds" % remaining_sec
+
 func _process(_delta):
 	_update_game_clocks()
 	_update_emote_button_cooldown_label()
+	_update_opponent_disconnect_banner()
 	for arrow in arrows + block_arrows:
 		if is_instance_valid(arrow):
 			update_arrow(arrow)

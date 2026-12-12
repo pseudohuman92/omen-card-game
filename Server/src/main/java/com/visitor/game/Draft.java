@@ -58,6 +58,10 @@ public class Draft {
     java.util.Map<UUID, ServerGameMessages.ServerGameMessage> lastMessages;
     java.util.Map<UUID, Arraylist<Card>> possiblePicks;
     java.util.Map<UUID, UUID> pendingPickDecisionIds;
+    private final java.util.Map<UUID, java.util.concurrent.ScheduledFuture<?>> pendingPickTimers = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<UUID, Long> pickDeadlineEpochMs = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<UUID, Integer> pickTimeoutSeconds = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<UUID, Boolean> lastPickAutoPicked = new java.util.concurrent.ConcurrentHashMap<>();
     UUID id;
     int picksReceived;
     int roundPickCount;
@@ -68,22 +72,34 @@ public class Draft {
     private final DraftAi draftAi;
     private final UUID aiPlayerId;
     private final java.util.concurrent.ExecutorService pickExecutor;
+    private final java.util.concurrent.ScheduledExecutorService pickTimerExecutor;
     private final List<String> draftPool;
+    private final MatchRng draftRng;
+    private volatile java.util.function.LongSupplier clockMillis = System::currentTimeMillis;
+    private volatile long fixedPickTimeoutMillisOverride = -1L;
 
     // Card factories and protobuf legality fields require a Game even before play starts.
     private final Game game = new Game(); //Dummy game
 
     public static final int TOTAL_ROUNDS = 20;
+    public static final int INITIAL_PICK_TIMEOUT_SECONDS = 45;
+    public static final int FINAL_PICK_TIMEOUT_SECONDS = 15;
 
     public Draft(String playerName1, String playerName2) {
-        this(playerName1, playerName2, false, HelperFunctions.getDefaultLegalSets());
+        this(playerName1, playerName2, false, HelperFunctions.getDefaultLegalSets(), MatchRng.randomSeed());
     }
 
     public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi) {
-        this(playerName1, playerName2, secondPlayerIsAi, HelperFunctions.getDefaultLegalSets());
+        this(playerName1, playerName2, secondPlayerIsAi, HelperFunctions.getDefaultLegalSets(), MatchRng.randomSeed());
     }
 
     public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi, java.util.Collection<String> legalSets) {
+        this(playerName1, playerName2, secondPlayerIsAi, legalSets, MatchRng.randomSeed());
+    }
+
+    public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi,
+                 java.util.Collection<String> legalSets, long rngSeed) {
+        this.draftRng = new MatchRng(rngSeed);
         id = randomUUID();
         draftPool = poolForSets(legalSets);
         players = new java.util.LinkedHashMap<>();
@@ -118,6 +134,33 @@ public class Draft {
             t.setDaemon(true);
             return t;
         });
+        this.pickTimerExecutor = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "omen-draft-timer-" + id);
+            t.setDaemon(true);
+            return t;
+        });
+    }
+
+    public long getRngSeed() {
+        return draftRng.seed();
+    }
+
+    public void setClockMillis(java.util.function.LongSupplier clockMillis) {
+        this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
+    }
+
+    /** Overrides per-pick timer duration in milliseconds for deterministic fast tests (<=0 restores 45s->15s). */
+    public void setFixedPickTimeoutMillisForTest(long timeoutMillis) {
+        this.fixedPickTimeoutMillisOverride = timeoutMillis;
+    }
+
+    /** Computes server-authoritative draft pick timeout scaling smoothly from 45s (pick 1) to 15s (pick 40). */
+    public static int computePickTimeoutSeconds(int roundZeroBased, int pickInRoundZeroBased) {
+        int totalPicks = TOTAL_ROUNDS * 2;
+        int pickIndex = Math.max(0, Math.min(totalPicks - 1, roundZeroBased * 2 + pickInRoundZeroBased));
+        double fraction = pickIndex / (double) (totalPicks - 1);
+        return (int) Math.round(INITIAL_PICK_TIMEOUT_SECONDS
+                - (INITIAL_PICK_TIMEOUT_SECONDS - FINAL_PICK_TIMEOUT_SECONDS) * fraction);
     }
 
     public List<String> getDraftPool() {
@@ -162,7 +205,7 @@ public class Draft {
         while (indexes.size() < count) {
             int rand;
             do {
-                rand = (int) (draftPool.size() * Math.random());
+                rand = draftRng.nextInt(draftPool.size());
             } while (indexes.contains(rand));
             indexes.add(rand);
         }
@@ -236,13 +279,31 @@ public class Draft {
     }
 
     private void pick(UUID playerId, Arraylist<Card> cards) {
-        UUID decisionId = randomUUID();
+        UUID decisionId = draftRng.nextUuid();
         pendingPickDecisionIds.put(playerId, decisionId);
         if (playerId.equals(aiPlayerId)) {
             Card choice = draftAi.choose(cards, players.get(playerId).deck, roundsCompleted);
             draftPick(playerId, choice.getId(), decisionId);
             return;
         }
+        int timeoutSec = computePickTimeoutSeconds(roundsCompleted, roundPickCount);
+        long timeoutMs = fixedPickTimeoutMillisOverride > 0L
+                ? fixedPickTimeoutMillisOverride
+                : timeoutSec * 1000L;
+        long nowMs = clockMillis.getAsLong();
+        long deadlineMs = nowMs + timeoutMs;
+        pickTimeoutSeconds.put(playerId, timeoutSec);
+        pickDeadlineEpochMs.put(playerId, deadlineMs);
+
+        cancelPickTimer(playerId);
+        if (!closed && !pickTimerExecutor.isShutdown()) {
+            java.util.concurrent.ScheduledFuture<?> future = pickTimerExecutor.schedule(
+                    () -> executePick(() -> autoPickIfPending(playerId, decisionId)),
+                    timeoutMs,
+                    TimeUnit.MILLISECONDS);
+            pendingPickTimers.put(playerId, future);
+        }
+
         ServerGameMessages.PickCard.Builder builder = ServerGameMessages.PickCard.newBuilder()
                 .addAllCandidates(cards.transform(c -> c.toCardMessage().build()))
                 .setMessageP("Pick a card to draft.")
@@ -251,8 +312,37 @@ public class Draft {
         send(playerId, ServerGameMessages.ServerGameMessage.newBuilder().setPickCard(builder));
     }
 
+    /** Deterministic MatchRng auto-pick invoked when a human player's pick timer expires. */
+    synchronized void autoPickIfPending(UUID playerId, UUID expectedDecisionId) {
+        if (closed || !started || roundsCompleted >= TOTAL_ROUNDS) {
+            return;
+        }
+        UUID currentDecision = pendingPickDecisionIds.get(playerId);
+        if (currentDecision == null || !currentDecision.equals(expectedDecisionId)) {
+            return;
+        }
+        Arraylist<Card> candidates = possiblePicks.get(playerId);
+        if (candidates == null || candidates.isEmpty()) {
+            return;
+        }
+        Card chosen = candidates.get(draftRng.nextInt(candidates.size()));
+        lastPickAutoPicked.put(playerId, Boolean.TRUE);
+        LOG.info(() -> "Draft pick timer expired; deterministic MatchRng auto-pick draftId=" + id
+                + " playerId=" + playerId + " card=" + chosen.name);
+        draftPickInternal(playerId, chosen.getId(), expectedDecisionId, true);
+    }
+
+    private void cancelPickTimer(UUID playerId) {
+        java.util.concurrent.ScheduledFuture<?> prev = pendingPickTimers.remove(playerId);
+        if (prev != null) {
+            prev.cancel(false);
+        }
+    }
+
     private void sendCompleted(UUID playerId) {
+        cancelPickTimer(playerId);
         pendingPickDecisionIds.remove(playerId);
+        pickDeadlineEpochMs.remove(playerId);
         ServerGameMessages.PickCard.Builder builder = ServerGameMessages.PickCard.newBuilder()
                 .setMessageP("Draft Completed.").setDraft(toDraftState(playerId, true));
         send(playerId, ServerGameMessages.ServerGameMessage.newBuilder().setPickCard(builder));
@@ -297,8 +387,17 @@ public class Draft {
         connections.remove(playerId, connection);
     }
 
+    public synchronized boolean hasAnyConnectedHuman() {
+        for (UUID seatId : connections.keySet()) {
+            if (aiPlayerId == null || !aiPlayerId.equals(seatId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void touch() {
-        lastActivityMillis = System.currentTimeMillis();
+        lastActivityMillis = clockMillis.getAsLong();
     }
 
     public void touch(long nowMillis) {
@@ -343,10 +442,18 @@ public class Draft {
         return null;
     }
 
-    /** Releases connections, buffered state, and the dummy match executor for deterministic eviction. */
+    /** Releases connections, buffered state, timers, and the dummy match executor for deterministic eviction. */
     public synchronized void close() {
         if (closed) return;
         closed = true;
+        for (java.util.concurrent.ScheduledFuture<?> f : pendingPickTimers.values()) {
+            if (f != null) f.cancel(false);
+        }
+        pendingPickTimers.clear();
+        pickDeadlineEpochMs.clear();
+        pickTimeoutSeconds.clear();
+        lastPickAutoPicked.clear();
+        pickTimerExecutor.shutdownNow();
         pickExecutor.shutdownNow();
         for (DraftEndpoint endpoint : new java.util.ArrayList<>(connections.values())) {
             if (endpoint != null) {
@@ -364,7 +471,8 @@ public class Draft {
     public boolean awaitExecutorTermination(long timeout, TimeUnit unit) throws InterruptedException {
         boolean gameDone = game.awaitExecutorTermination(timeout, unit);
         boolean pickDone = pickExecutor.awaitTermination(timeout, unit);
-        return gameDone && pickDone;
+        boolean timerDone = pickTimerExecutor.awaitTermination(timeout, unit);
+        return gameDone && pickDone && timerDone;
     }
 
     public void setLastMessage(UUID playerId, ServerGameMessages.ServerGameMessage lastMessage) {
@@ -372,7 +480,19 @@ public class Draft {
     }
 
     public ServerGameMessages.ServerGameMessage getLastMessage(UUID playerId) {
-        return lastMessages.get(playerId);
+        ServerGameMessages.ServerGameMessage msg = lastMessages.get(playerId);
+        if (msg != null && msg.hasPickCard() && !msg.getPickCard().getDraft().getCompleted()) {
+            Long deadline = pickDeadlineEpochMs.get(playerId);
+            if (deadline != null && deadline > 0L) {
+                int remainingSec = (int) Math.max(0L, (deadline - clockMillis.getAsLong() + 999L) / 1000L);
+                ServerGameMessages.PickCard.Builder pc = msg.getPickCard().toBuilder();
+                pc.setDraft(pc.getDraft().toBuilder()
+                        .setPickDeadlineEpochMs(deadline)
+                        .setPickRemainingSeconds(remainingSec));
+                return msg.toBuilder().setPickCard(pc).build();
+            }
+        }
+        return msg;
     }
 
     public UUID getId() {
@@ -460,7 +580,25 @@ public class Draft {
                         .setId(id.toString())
                         .setPlayerId(playerId.toString())
                         .addAllDecklist(players.get(playerId).deck.toDeckList())
-                        .setCompleted(completed);
+                        .setCompleted(completed)
+                        .setRoundNumber(Math.min(TOTAL_ROUNDS, roundsCompleted + 1))
+                        .setPickInRound(roundPickCount + 1);
+        if (!completed) {
+            Long deadline = pickDeadlineEpochMs.get(playerId);
+            Integer timeoutSec = pickTimeoutSeconds.get(playerId);
+            if (deadline != null && deadline > 0L) {
+                int remainingSec = (int) Math.max(0L, (deadline - clockMillis.getAsLong() + 999L) / 1000L);
+                b.setPickDeadlineEpochMs(deadline);
+                b.setPickRemainingSeconds(remainingSec);
+            }
+            if (timeoutSec != null && timeoutSec > 0) {
+                b.setPickTimeoutSeconds(timeoutSec);
+            }
+        }
+        Boolean autoPicked = lastPickAutoPicked.get(playerId);
+        if (Boolean.TRUE.equals(autoPicked)) {
+            b.setAutoPicked(true);
+        }
         return b;
     }
 
@@ -478,6 +616,10 @@ public class Draft {
     }
 
     public synchronized void draftPick(UUID playerId, UUID cardId, UUID decisionId) {
+        draftPickInternal(playerId, cardId, decisionId, false);
+    }
+
+    private synchronized void draftPickInternal(UUID playerId, UUID cardId, UUID decisionId, boolean isAutoPick) {
         if (closed || !started || roundsCompleted >= TOTAL_ROUNDS || cardId == null || decisionId == null) return;
         touch();
         UUID expectedDecisionId = pendingPickDecisionIds.get(playerId);
@@ -487,7 +629,11 @@ public class Draft {
         if (candidates == null || response == null) return;
         boolean offered = candidates.stream().anyMatch(card -> card.getId().equals(cardId));
         if (!offered || !response.offer(cardId)) return;
+        cancelPickTimer(playerId);
         pendingPickDecisionIds.remove(playerId);
+        if (!isAutoPick) {
+            lastPickAutoPicked.put(playerId, Boolean.FALSE);
+        }
         picksReceived++;
         if (picksReceived == 2) {
             picksReceived = 0;

@@ -34,7 +34,7 @@ public final class SessionRegistry {
     public static final class SessionRecord {
         public final UUID sessionId;
         public final String tokenHashHex;
-        public final String displayName;
+        public volatile String displayName;
         public final long createdAtMillis;
         private volatile long lastAccessedMillis;
         private volatile long lastPersistedTouchMillis;
@@ -81,7 +81,7 @@ public final class SessionRegistry {
     }
 
     private final ConcurrentMap<String, SessionRecord> byTokenHash = new ConcurrentHashMap<>();
-    private final ConcurrentMap<UUID, SessionRecord> bySessionId = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, java.util.Set<SessionRecord>> bySessionId = new ConcurrentHashMap<>();
     private final LongSupplier clockMillis;
     private final SessionRepository repository;
     private volatile long sessionTtlMillis;
@@ -117,16 +117,20 @@ public final class SessionRegistry {
 
     /** Issue a fresh 256-bit opaque guest session with a sanitized display name. */
     public IssuedSession createGuestSession(String requestedDisplayName) {
+        return createSessionForPlayer(UUID.randomUUID(), requestedDisplayName);
+    }
+
+    /** Issue a fresh 256-bit opaque session token bound to an existing player/account UUID (multi-device). */
+    public IssuedSession createSessionForPlayer(UUID playerId, String requestedDisplayName) {
         long now = clockMillis.getAsLong();
-        UUID sessionId = UUID.randomUUID();
+        UUID sessionId = playerId == null ? UUID.randomUUID() : playerId;
         String sanitizedName = EndpointSecuritySupport.sanitizeDisplayName(requestedDisplayName, sessionId);
         byte[] rawBytes = new byte[TOKEN_BYTES];
         SECURE_RANDOM.nextBytes(rawBytes);
         String rawToken = URL_ENCODER.encodeToString(rawBytes);
         String tokenHash = sha256Hex(rawToken);
         SessionRecord record = new SessionRecord(sessionId, tokenHash, sanitizedName, now);
-        byTokenHash.put(tokenHash, record);
-        bySessionId.put(sessionId, record);
+        indexSession(record);
         if (repository != null) {
             long expiresAtEpochSec = computeExpiresAtEpochSec(now);
             try {
@@ -137,6 +141,11 @@ public final class SessionRegistry {
             }
         }
         return new IssuedSession(record, rawToken);
+    }
+
+    private void indexSession(SessionRecord record) {
+        byTokenHash.put(record.tokenHashHex, record);
+        bySessionId.computeIfAbsent(record.sessionId, k -> ConcurrentHashMap.newKeySet()).add(record);
     }
 
     /**
@@ -161,8 +170,7 @@ public final class SessionRegistry {
                         record = new SessionRecord(
                                 p.sessionId, p.tokenHashHex, p.displayName,
                                 p.createdAtEpochMs, p.lastActivityEpochMs);
-                        byTokenHash.put(tokenHash, record);
-                        bySessionId.put(p.sessionId, record);
+                        indexSession(record);
                     }
                 }
             } catch (RuntimeException e) {
@@ -173,7 +181,7 @@ public final class SessionRegistry {
             return null;
         }
         if (now - record.getLastAccessedMillis() >= sessionTtlMillis) {
-            invalidate(record.sessionId);
+            revokeTokenHash(record.tokenHashHex);
             return null;
         }
         record.touch(now);
@@ -190,19 +198,66 @@ public final class SessionRegistry {
     }
 
     public SessionRecord getBySessionId(UUID sessionId) {
-        return sessionId == null ? null : bySessionId.get(sessionId);
+        if (sessionId == null) return null;
+        java.util.Set<SessionRecord> set = bySessionId.get(sessionId);
+        if (set == null || set.isEmpty()) return null;
+        return set.iterator().next();
     }
 
+    /** Updates the cached display name across all active sessions belonging to {@code sessionId}. */
+    public void updateDisplayName(UUID sessionId, String newDisplayName) {
+        if (sessionId == null || newDisplayName == null || newDisplayName.isBlank()) return;
+        java.util.Set<SessionRecord> set = bySessionId.get(sessionId);
+        if (set == null) return;
+        for (SessionRecord rec : set) {
+            rec.displayName = newDisplayName;
+        }
+    }
+
+    /** Revokes a single raw bearer token without affecting other devices on the same account. */
+    public boolean revokeToken(String rawToken) {
+        if (rawToken == null || rawToken.isEmpty() || rawToken.length() > MAX_TOKEN_LENGTH) {
+            return false;
+        }
+        return revokeTokenHash(sha256Hex(rawToken));
+    }
+
+    /** Revokes a single session token by its SHA-256 hash. */
+    public boolean revokeTokenHash(String tokenHashHex) {
+        if (tokenHashHex == null || tokenHashHex.isEmpty()) return false;
+        SessionRecord removed = byTokenHash.remove(tokenHashHex);
+        if (removed != null) {
+            java.util.Set<SessionRecord> set = bySessionId.get(removed.sessionId);
+            if (set != null) {
+                set.remove(removed);
+                if (set.isEmpty()) {
+                    bySessionId.remove(removed.sessionId, set);
+                }
+            }
+        }
+        if (repository != null) {
+            try {
+                repository.revokeByTokenHash(tokenHashHex);
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "Failed to revoke persisted session token", e);
+            }
+        }
+        return removed != null;
+    }
+
+    /** Revokes ALL active sessions/tokens for a given player/account UUID. */
     public void invalidate(UUID sessionId) {
         if (sessionId == null) return;
-        SessionRecord removed = bySessionId.remove(sessionId);
-        if (removed != null) {
-            byTokenHash.remove(removed.tokenHashHex, removed);
-            if (repository != null) {
-                try {
-                    repository.revokeByTokenHash(removed.tokenHashHex);
-                } catch (RuntimeException e) {
-                    LOG.log(Level.WARNING, "Failed to revoke persisted session sessionId=" + sessionId, e);
+        java.util.Set<SessionRecord> removedSet = bySessionId.remove(sessionId);
+        if (removedSet != null) {
+            for (SessionRecord removed : removedSet) {
+                byTokenHash.remove(removed.tokenHashHex, removed);
+                if (repository != null) {
+                    try {
+                        repository.revokeByTokenHash(removed.tokenHashHex);
+                    } catch (RuntimeException e) {
+                        LOG.log(Level.WARNING, "Failed to revoke persisted session sessionId=" + sessionId, e);
+                    }
                 }
             }
         }
@@ -211,17 +266,18 @@ public final class SessionRegistry {
     public int evictExpired() {
         long now = clockMillis.getAsLong();
         int evicted = 0;
-        for (SessionRecord record : bySessionId.values()) {
+        for (SessionRecord record : byTokenHash.values()) {
             if (now - record.getLastAccessedMillis() >= sessionTtlMillis) {
-                invalidate(record.sessionId);
-                evicted++;
+                if (revokeTokenHash(record.tokenHashHex)) {
+                    evicted++;
+                }
             }
         }
         return evicted;
     }
 
     public int size() {
-        return bySessionId.size();
+        return byTokenHash.size();
     }
 
     /** Clears process-local session cache without revoking durable repository records. */
