@@ -72,6 +72,7 @@ This directory holds OMEN's authoritative card database, gameplay rulebook, engi
 - [`LORE_CARD_RENAME_AND_FLAVOR_PROPOSAL.md`](docs/LORE_CARD_RENAME_AND_FLAVOR_PROPOSAL.md) — 24 card renames, subtype normalization, and 272-card flavor-text specification (`OMEN-LORE-006`).
 - [`OLD_ART_REGEN_MANIFEST.md`](docs/OLD_ART_REGEN_MANIFEST.md) — 9-batch / 139-card legacy artwork regeneration manifest completed in `OMEN-ART-003`.
 - [`ALTERNATE_CARD_ART_STYLE_CATALOG.md`](docs/ALTERNATE_CARD_ART_STYLE_CATALOG.md) — 18 maximally distinct alternate card art styles (`Card Art/concepts/alt_art_styles/`) and 12 strictly non-P2W purchasable cosmetic categories (`Card Art/concepts/cosmetics_catalog/`), accompanied by print-ready lookbook PDFs [`OMEN_Alternate_Card_Art_Styles.pdf`](docs/OMEN_Alternate_Card_Art_Styles.pdf) and [`OMEN_Purchasable_Cosmetics_Catalog.pdf`](docs/OMEN_Purchasable_Cosmetics_Catalog.pdf) (`OMEN-ALT-ART-STYLES-001`).
+- [`FACTION_006_DESIGN_PROPOSAL.md`](docs/FACTION_006_DESIGN_PROPOSAL.md) — Phase 1 Design Proposal (`FACTION-6-GATE` pending user approval) for OMEN's sixth faction (**The Pale Court**, `{T}` Moonstone Teal), Dark Low Fantasy supernatural lineages, `Veil N`/`Nocturne` mechanical identity, 14 sample cards, and 6 staged concept artworks (`Card Art/concepts/faction_006/`, `OMEN-FACTION-006`).
 
 ### AI, Toolchain & Quality Assurance
 - [`AI_STRATEGY_BENCHMARK.md`](docs/AI_STRATEGY_BENCHMARK.md) — Server-authoritative match & draft AI design principles and paired-seed benchmark (`OMEN-AI-002`).

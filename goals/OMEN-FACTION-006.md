@@ -1,7 +1,7 @@
 # Goal: OMEN-FACTION-006 — Sixth Faction Design: Fantasy/Supernatural Races, Lore, Example Art & Mechanical Identity
 
 - **Goal ID:** `OMEN-FACTION-006`
-- **Status:** `Approved / Queued (Wave 12B — Parallel with CLIENT-POLISH-002 & BALANCE-003; Design Gate)` (Phase 1 proposal + example art stops at `FACTION-6-GATE` before mutating canon `Lore/`/`Guides/`)
+- **Status:** `Pending User Approval (FACTION-6-GATE)` (Phase 1 proposal + 6 visually inspected example artworks complete; paused at `FACTION-6-GATE` before mutating canon `Lore/`/`Guides/`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-faction-006`
 - **Dependencies:** `OMEN-ART-005` (done), `OMEN-MODES-001`
@@ -33,6 +33,12 @@ Design OMEN's **sixth faction** composed of grounded Dark Low Fantasy **fantasy/
 
 ## Acceptance Criteria
 
-- [ ] Comprehensive `Guides/docs/FACTION_006_DESIGN_PROPOSAL.md` authored covering faction name, supernatural races, world integration, visual palette, and a sharply distinct mechanical identity with example card concepts.
-- [ ] 5–6 Dark Low Fantasy example artworks (faction emblem + signature race/card concepts) generated, visually inspected via `view_file`, and staged under `Card Art/concepts/faction_006/`.
+- [x] Comprehensive `Guides/docs/FACTION_006_DESIGN_PROPOSAL.md` authored covering faction name (**The Pale Court**, `{T}` Moonstone Teal), 5 Dark Low Fantasy supernatural lineages (Twilight Fae, Dusk-Vampires, Moonlit Gargoyles, Lycan Pack-Stalkers, Bog-Dryads & Spirit-Weavers), world integration, visual palette, `Veil N`/`Nocturne` + `Vigilance` mechanical identity, 5 new dual-color pairs, 14 sample cards, and explicit `FACTION-6-GATE` decision checklist; linked in `Guides/README.md`.
+- [x] 6 Dark Low Fantasy example artworks (1 `512×512` RGBA crest + 5 `750×1050` `5:7` RGB lineage card concepts) converted, visually inspected via `view_file`, and staged under `Card Art/concepts/faction_006/`.
 - [ ] Explicit user sign-off (`FACTION-6-GATE`) obtained before mutating canon `Lore/` or `Guides/` specs, followed by clean canon integration passing `test_docs_coherence.py` & `test_lore_coherence.py`.
+
+## Phase 1 Verification Log (2026-12-12)
+
+- `python3 Scripts/artwork_audit.py --strict` → **PASS** (exit 0, 0 issues, 0 duplicates).
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python` → **PASS** (`tests=107 | failures=0 | errors=0 | skipped=1`, incl. `test_docs_coherence.py` & `test_lore_coherence.py`).
+- Zero canonical files (`Lore/`, `Guides/design_ideas.md`, `Guides/OMEN_Visual_Aesthetic_Guidelines.md`, `Guides/omen_cards.json`, `Server/`, `Client/`) modified.
