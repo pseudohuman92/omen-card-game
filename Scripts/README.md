@@ -34,6 +34,7 @@ python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python
 | [`native-art-tools-requirements.txt`](native-art-tools-requirements.txt) | Pinned Pillow version requirement for `artwork_audit.py`, `client_asset_audit.py`, and `visual_compare.py` |
 | [`build_alt_art_styles_pdf.py`](build_alt_art_styles_pdf.py) | Reproducible 150-DPI Dark Low Fantasy PDF lookbook builder generating `Guides/docs/OMEN_Alternate_Card_Art_Styles.pdf` from `Card Art/concepts/alt_art_styles/` (`OMEN-ALT-ART-STYLES-001`) |
 | [`build_cosmetics_catalog_pdf.py`](build_cosmetics_catalog_pdf.py) | Reproducible 150-DPI Dark Low Fantasy PDF catalog builder generating `Guides/docs/OMEN_Purchasable_Cosmetics_Catalog.pdf` from `Card Art/concepts/cosmetics_catalog/` (`OMEN-ALT-ART-STYLES-001`) |
+| [`compose_soundtrack.py`](compose_soundtrack.py) | Reproducible Dark Low Fantasy DSP synthesizer and loudness-normalizing mastering pipeline rendering all 8 looping themes + 2 outcome stingers to `Client/assets/music/*.ogg` (`OMEN-AUDIO-003`) |
 
 ### Test Selection & Live Backend Integration
 | Script | Purpose & Usage |
@@ -55,6 +56,7 @@ All suites are discovered automatically by `unittest discover -s Scripts`:
 | [`test_native_art_tools.py`](test_native_art_tools.py) | Unit tests for `artwork_audit.py` and `visual_compare.py` |
 | [`test_log_sanitizers.py`](test_log_sanitizers.py) | Verifies stack-trace and log sanitization in integration/verification runners |
 | [`test_parallel_agent_infra.py`](test_parallel_agent_infra.py) | Verifies compact `AGENTS.md`, sharded `GOALS.md`/`goals/*.md`, `goal_ctl.py` worktree/verification orchestration, and safety hooks |
+| [`test_soundtrack_audit.py`](test_soundtrack_audit.py) | Verifies all 10 `Client/assets/music/*.ogg` soundtrack tracks, Ogg Vorbis headers, Godot `.import` loop flags, duration bounds, stereo balance, peak ceilings, and `SOUNDTRACK_GUIDE.md` coverage (`OMEN-AUDIO-003`) |
 | [`test_toolchain.py`](test_toolchain.py) | Verifies `Server/pom.xml` `--release 11` compiler config, UTF-8/reproducible-build properties, pinned plugins, zero duplicate dependencies, Jetty/EC2 contract parity, and compiled bytecode major version (`OMEN-INFRA-001`) |
 | [`test_validate_release_exports.py`](test_validate_release_exports.py) | Unit tests for `validate_release_exports.py` preset and SemVer validation |
 | [`test_visual_compare.py`](test_visual_compare.py) | Unit tests for `visual_compare.py` perceptual diff metrics, diff-image output, and `--update-golden` baseline management (`OMEN-VISUAL-QA-001`) |
