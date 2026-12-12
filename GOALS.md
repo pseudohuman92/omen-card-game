@@ -8,14 +8,14 @@
 - **Wave 9B (4/5 Complete):** `EMOTES-001` (`6681784`), `CARD-VARIANTS-001` (`d86e792`), `STORE-001` (`d4e4cd9`), `SOCIAL-001` (`e6779c9`) done; active: `INFRA-001`.
 - **Wave 10 (2/5 Complete):** `WEB-003` (`7fa8c0b`) & `DOCS-003` (`8c96ecc`) done; next: `COHERENCE-001`, `ART-005`, `OPS-001`.
 - **Wave 11 (Approved 2026-12-11):** `HISTORY-001` (cloud decks/stats/replays), `LORE-007` (glossary/Telemetry Lab/Set 2 arc/Codex), `MODES-001` (Expanded default, 6×10 Sealed, Bo3/Set 2 AI), `CLIENT-UX-002`.
-- **Wave 12 (Approved 2026-12-11):** `VISUAL-QA-001` (full client screenshot audit), `PROGRESSION-001`, `BALANCE-003`, `QA-005`, `PUZZLES-001`, `A11Y-001`, `CLIENT-PACKAGING-001`, `ENGINE-005`, `I18N-001`.
+- **Wave 12 (Approved 2026-12-11):** `VISUAL-QA-001`, `UI-ASSETS-001`, `TEXTLESS-VARIANTS-001`, `PROGRESSION-001`, `BALANCE-003`, `QA-005`, `PUZZLES-001`, `A11Y-001`, `CLIENT-PACKAGING-001`, `ENGINE-005`, `I18N-001`.
 
 ## Goal Register
 
 | Goal ID | Pri | Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
 | `OMEN-INFRA-001` | P3 | Active (Wave 9B: Java/Jetty/Maven/Proto) | `QA-001`, `PROTO-001` (done) | [INFRA-001](goals/OMEN-INFRA-001.md) |
-| `OMEN-COHERENCE-001` | P1 | Approved (Wave 10A: parity/bugfixes/theme/touch/audio) | `EMOTES-001`, `CARD-VARIANTS-001` (done) | [COHERENCE-001](goals/OMEN-COHERENCE-001.md) |
+| `OMEN-COHERENCE-001` | P1 | Approved (Wave 10A: parity/bugfixes, readable Essence costs, `999,999` guest shards) | `EMOTES-001`, `CARD-VARIANTS-001` (done) | [COHERENCE-001](goals/OMEN-COHERENCE-001.md) |
 | `OMEN-ART-005` | P2 | Approved (Wave 10A–11: UI/cosmetic art + 74→`750×1050`) | `ART-003`, `CARD-VARIANTS-001`, `STORE-001` (done) | [ART-005](goals/OMEN-ART-005.md) |
 | `OMEN-OPS-001` | P1 | Approved (Wave 10B: 90s/60s grace, 45→15s Draft timer, accounts) | `SEC-001`, `BO3-001`, `RUNS-001` (done) | [OPS-001](goals/OMEN-OPS-001.md) |
 | `OMEN-VISUAL-QA-001` | P1 | Approved (Wave 10B–12A: comprehensive client screenshot validation & analysis) | `COHERENCE-001` | [VISUAL-QA-001](goals/OMEN-VISUAL-QA-001.md) |
@@ -23,6 +23,8 @@
 | `OMEN-LORE-007` | P2 | Approved (Wave 11A: glossary, Telemetry Lab, Set 2 arc, Codex) | `LORE-006`, `SET-001` (done) | [LORE-007](goals/OMEN-LORE-007.md) |
 | `OMEN-MODES-001` | P1 | Approved (Wave 11B: Expanded default, 6×10 Sealed, Bo3/Set 2 AI) | `SET-001`, `BO3-001`, `RUNS-001` (done) | [MODES-001](goals/OMEN-MODES-001.md) |
 | `OMEN-CLIENT-UX-002` | P1 | Approved (Wave 11B: analytics, search, Void viewer, post-game) | `BO3-001`, `RUNS-001` (done), `COHERENCE-001` | [UX-002](goals/OMEN-CLIENT-UX-002.md) |
+| `OMEN-UI-ASSETS-001` | P2 | Approved (Wave 11–12: full PNG/9-patch asset-based UI skinning) | `CLIENT-UI-KIT-001`, `THEMES-001` (done), `COHERENCE-001` | [UI-ASSETS-001](goals/OMEN-UI-ASSETS-001.md) |
+| `OMEN-TEXTLESS-VARIANTS-001` | P3 | Approved (Wave 11–12: full-art textless card cosmetic variants) | `CARD-VARIANTS-001`, `STORE-001` (done) | [TEXTLESS-001](goals/OMEN-TEXTLESS-VARIANTS-001.md) |
 | `OMEN-PROGRESSION-001` | P2 | Approved (Wave 12A: quests, achievements, leaderboards, seasons) | `RANK-001`, `RUNS-001`, `STORE-001` (done), `HISTORY-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
 | `OMEN-BALANCE-003` | P2 | Approved (Wave 12A: 272-card/Draft/Bo3 balance sim audit) | `MODES-001` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
 | `OMEN-QA-005` | P2 | Approved (Wave 12A: visual diffing, 272-card fuzzer, soak) | `OPS-001`, `COHERENCE-001` | [QA-005](goals/OMEN-QA-005.md) |
