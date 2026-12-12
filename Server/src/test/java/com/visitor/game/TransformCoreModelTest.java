@@ -10,7 +10,7 @@ import com.visitor.game.events.TypedObserver;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.game.parts.GameTestFixture;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -26,7 +26,7 @@ public class TransformCoreModelTest {
     // --- Consolidated from PendingTransformTest ---
 
     @Test public void requestRetainsLiveIdentityAndRechecksStaleCompletion() {
-        Stormtrooper card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        CinderMilitant card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.getTransformProgress().creditTurn(7);
         PendingTransform pending = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
         assertSame(card, pending.card());
@@ -37,7 +37,7 @@ public class TransformCoreModelTest {
         assertFalse(card.getTransformProgress().isTransformed());
         pending.validateStillPending();
         assertThrows(IllegalArgumentException.class, () ->
-                new PendingTransform(card, "base.ExperimentalDrone", "base.NeuralAscendant"));
+                new PendingTransform(card, "base.ExperimentalDrone", "base.NeuralSavant"));
         assertThrows(IllegalArgumentException.class, () ->
                 new PendingTransform(null, "base.ExperimentalDrone", "base.PredictiveDrone"));
         card.getTransformProgress().markTransformedFrom("base.ExperimentalDrone");
@@ -47,8 +47,8 @@ public class TransformCoreModelTest {
     // --- Consolidated from PendingTransformQueueTest ---
 
     @Test public void queueIsFifoAndDeduplicatesByCardIdentity() {
-        Stormtrooper first = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
-        Stormtrooper second = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        CinderMilitant first = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        CinderMilitant second = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         PendingTransform one = new PendingTransform(first, "base.ExperimentalDrone", "base.PredictiveDrone");
         PendingTransform two = new PendingTransform(second, "base.ExperimentalDrone", "base.PredictiveDrone");
         PendingTransformQueue queue = new PendingTransformQueue();
@@ -66,8 +66,8 @@ public class TransformCoreModelTest {
     }
 
     @Test public void checkpointRetainsFailedHeadAndAcknowledgesOnlySuccessfulTransition() {
-        Stormtrooper first = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
-        Stormtrooper second = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        CinderMilitant first = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        CinderMilitant second = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         PendingTransform one = new PendingTransform(first, "base.ExperimentalDrone", "base.PredictiveDrone");
         PendingTransform two = new PendingTransform(second, "base.ExperimentalDrone", "base.PredictiveDrone");
         PendingTransformQueue queue = new PendingTransformQueue();
@@ -102,7 +102,7 @@ public class TransformCoreModelTest {
     }
 
     @Test public void queueRejectsStaleRequestBeforeEnqueue() {
-        Stormtrooper card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        CinderMilitant card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
         card.getTransformProgress().markTransformedFrom("base.ExperimentalDrone");
         PendingTransformQueue queue = new PendingTransformQueue();
@@ -113,23 +113,23 @@ public class TransformCoreModelTest {
     // --- Consolidated from TransformEventMappingTest ---
 
     @Test public void transformEventAcceptsOnlyApprovedSourceDestinationLink() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         UUID id = card.getId();
         TypedFacts.CardTransformed event = TestFacts.transform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
         assertEquals(id, event.cardId());
         assertEquals("base.ExperimentalDrone", event.sourceDefinitionId());
         assertEquals("base.PredictiveDrone", event.destinationDefinitionId());
         assertThrows(IllegalArgumentException.class, () ->
-                TestFacts.transform(card, "base.ExperimentalDrone", "base.NeuralAscendant"));
+                TestFacts.transform(card, "base.ExperimentalDrone", "base.NeuralSavant"));
         assertThrows(IllegalArgumentException.class, () ->
-                TestFacts.transform(card, "base.Stormtrooper", "base.PredictiveDrone"));
+                TestFacts.transform(card, "base.CinderMilitant", "base.PredictiveDrone"));
     }
 
     // --- Consolidated from TransformActivatedAbilityOwnershipTest ---
 
     @Test public void intrinsicReplacementRetainsExternalAndTurnOnlyAbilityIds() {
         Game game = new Game();
-        Stormtrooper card = new Stormtrooper(game, UUID.randomUUID());
+        CinderMilitant card = new CinderMilitant(game, UUID.randomUUID());
         Activatable activatable = new Activatable(game, card);
         ActivatedAbility source = new ActivatedAbility(game, card, 0, "Source");
         ActivatedAbility evolved = new ActivatedAbility(game, card, 0, "Evolved");
@@ -155,7 +155,7 @@ public class TransformCoreModelTest {
 
     @Test public void intrinsicSwapPreservesExternalAndTurnScopedCheckers() {
         Game game = new Game();
-        Stormtrooper card = new Stormtrooper(game, java.util.UUID.randomUUID());
+        CinderMilitant card = new CinderMilitant(game, java.util.UUID.randomUUID());
         card.zone = Base.Zone.Play;
         card.resetIntrinsicObservers();
         AtomicInteger oldIntrinsic = new AtomicInteger(), newIntrinsic = new AtomicInteger();
@@ -187,8 +187,8 @@ public class TransformCoreModelTest {
     @Test public void destinationPrintedMetadataMigratesWithoutReplacingLiveIdentityOrExternalGrants() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Game game = fixture.game;
-            Stormtrooper live = new Stormtrooper(game, fixture.player.getId());
-            Stormtrooper destination = new Stormtrooper(game, fixture.player.getId());
+            CinderMilitant live = new CinderMilitant(game, fixture.player.getId());
+            CinderMilitant destination = new CinderMilitant(game, fixture.player.getId());
             UUID identity = live.getId();
             UUID controller = live.controller;
             fixture.play(live, fixture.player);
@@ -211,8 +211,8 @@ public class TransformCoreModelTest {
     }
 
     @Test public void destinationPrototypeMustBelongToSameGame() {
-        Stormtrooper live = new Stormtrooper(new Game(), UUID.randomUUID());
-        Stormtrooper other = new Stormtrooper(new Game(), UUID.randomUUID());
+        CinderMilitant live = new CinderMilitant(new Game(), UUID.randomUUID());
+        CinderMilitant other = new CinderMilitant(new Game(), UUID.randomUUID());
         assertThrows(IllegalArgumentException.class, () -> live.replaceIntrinsicFormMetadata(other));
         assertThrows(IllegalArgumentException.class, () -> live.replaceIntrinsicFormMetadata(live));
     }
@@ -221,7 +221,7 @@ public class TransformCoreModelTest {
 
     @Test public void transactionOrdersFormAttachmentsEventAndLethalCheck() {
         Game game = new Game();
-        Stormtrooper card = new Stormtrooper(game, UUID.randomUUID());
+        CinderMilitant card = new CinderMilitant(game, UUID.randomUUID());
         card.zone = Base.Zone.Play;
         PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
         ArrayList<String> order = new ArrayList<>();
@@ -247,7 +247,7 @@ public class TransformCoreModelTest {
 
     @Test public void transactionRejectsCardThatLeftPlayBeforeCheckpoint() {
         Game game = new Game();
-        Stormtrooper card = new Stormtrooper(game, UUID.randomUUID());
+        CinderMilitant card = new CinderMilitant(game, UUID.randomUUID());
         PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
         TransformCheckpointTransaction transaction = new TransformCheckpointTransaction(game,
                 (java.util.function.Consumer<Card>) live -> fail("Must not replace form"),
@@ -260,7 +260,7 @@ public class TransformCoreModelTest {
 
     @Test public void transactionRejectsStageThatMovesCardOutOfPlay() {
         Game game = new Game();
-        Stormtrooper card = new Stormtrooper(game, UUID.randomUUID());
+        CinderMilitant card = new CinderMilitant(game, UUID.randomUUID());
         card.zone = Base.Zone.Play;
         PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
         TransformCheckpointTransaction transaction = new TransformCheckpointTransaction(game,
@@ -293,7 +293,7 @@ public class TransformCoreModelTest {
 
     @Test public void rejectsUnknownMissingAndMismatchedSourceOwnedDefinitions() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper unknown = new Stormtrooper(fixture.game, fixture.player.getId());
+            CinderMilitant unknown = new CinderMilitant(fixture.game, fixture.player.getId());
             assertThrows(IllegalArgumentException.class, () ->
                     TransformCheckpointTransaction.sourceOwnedDefinition(unknown, "base.PredictiveDrone"));
             com.visitor.sets.base.CitadelConstructionSite source =
@@ -318,9 +318,9 @@ public class TransformCoreModelTest {
 
     @Test public void transactionRestoresPrintedMetadataAndHandlersWhenAttachmentStageFails() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper live = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant live = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             UUID identity = live.getId();
-            Stormtrooper prototype = new Stormtrooper(fixture.game, fixture.player.getId());
+            CinderMilitant prototype = new CinderMilitant(fixture.game, fixture.player.getId());
             prototype.name = "Failed Evolved Form";
             TransformFormDefinition definition = new TransformFormDefinition("base.PredictiveDrone", prototype,
                     Collections.emptyList(), Collections.emptyList());

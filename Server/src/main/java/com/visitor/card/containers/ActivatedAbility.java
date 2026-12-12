@@ -182,8 +182,7 @@ public class ActivatedAbility {
         cost = x;
     }
 
-    // TODO: Refactor cards to use this.
-    // Overrides targets
+    /** Registers a cost or effect targeting stage (prefer {@link com.visitor.card.dsl.Ability} for new cards). */
     public ActivatedAbility addTargeting(Game.Zone zone, Predicate<Targetable> predicate,
              int minCount, int maxCount, String text, Consumer<UUID> perTargetEffect, boolean forCost) {
         Effect targeting = new Effect(game, card, zone, minCount, maxCount, predicate, text, perTargetEffect);

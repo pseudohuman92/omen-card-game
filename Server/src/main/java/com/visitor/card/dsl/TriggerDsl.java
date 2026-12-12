@@ -124,4 +124,54 @@ public final class TriggerDsl {
         card.addObserver(observer);
         return observer;
     }
+
+    public static TypedObserver<TypedFacts.CardEnteredPlay> onSelfEnterPlay(Card card, Runnable action) {
+        Objects.requireNonNull(card, "card");
+        Objects.requireNonNull(action, "action");
+        TypedObserver<TypedFacts.CardEnteredPlay> observer = TypedObserver.onSelfEnterPlay(card, action);
+        card.addObserver(observer);
+        return observer;
+    }
+
+    public static TypedObserver<TypedFacts.CardDied> onSelfDeath(Card card, Runnable action) {
+        Objects.requireNonNull(card, "card");
+        Objects.requireNonNull(action, "action");
+        TypedObserver<TypedFacts.CardDied> observer = TypedObserver.onSelfDeath(card, action);
+        card.addObserver(observer);
+        return observer;
+    }
+
+    public static TypedObserver<TypedFacts.AttackersDeclared> onSelfAttack(
+            Card card, Consumer<TypedFacts.AttackersDeclared> action) {
+        Objects.requireNonNull(card, "card");
+        Objects.requireNonNull(action, "action");
+        return onWhenInPlay(card, TypedFacts.AttackersDeclared.class,
+                fact -> fact.attackerIds().contains(card.getId()),
+                action);
+    }
+
+    public static <F extends EventFact> void onOncePerTurnInPlay(
+            com.visitor.game.parts.Game game,
+            Card source,
+            Class<F> factType,
+            Predicate<F> condition,
+            Consumer<F> effect) {
+        Objects.requireNonNull(game, "game");
+        Objects.requireNonNull(source, "source");
+        Objects.requireNonNull(factType, "factType");
+        Objects.requireNonNull(condition, "condition");
+        Objects.requireNonNull(effect, "effect");
+        final int[] lastTriggeredTurn = {Integer.MIN_VALUE};
+        source.addObserver(TypedObserver.lifecycle(source, TypedFacts.CardEnteredPlay.class,
+                fact -> fact.cardId().equals(source.getId()),
+                fact -> lastTriggeredTurn[0] = Integer.MIN_VALUE));
+        source.addObserver(TypedObserver.on(source, factType,
+                fact -> source.zone == Base.Zone.Play
+                        && lastTriggeredTurn[0] != game.currentGlobalTurn()
+                        && condition.test(fact),
+                fact -> {
+                    lastTriggeredTurn[0] = game.currentGlobalTurn();
+                    effect.accept(fact);
+                }));
+    }
 }

@@ -6,7 +6,7 @@ import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
 import com.visitor.game.Player;
 import com.visitor.helpers.Arraylist;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -23,12 +23,12 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void eachCombinedZoneIncludesOnlyThatZoneExactlyOnce() {
         for (Player p : Arrays.asList(f.player,f.opponent)) {
-            f.play(new Stormtrooper(f.game,p.getId()),p);
-            Card discarded=new Stormtrooper(f.game,p.getId());
+            f.play(new CinderMilitant(f.game,p.getId()),p);
+            Card discarded=new CinderMilitant(f.game,p.getId());
             discarded.zone=Base.Zone.Discard_Pile;
             p.discardPile.add(discarded);
         }
-        Card stack=new Stormtrooper(f.game,f.player.getId());
+        Card stack=new CinderMilitant(f.game,f.player.getId());
         stack.zone=Base.Zone.Stack; f.game.stack.add(stack);
         for (Base.Zone zone : Arrays.asList(Base.Zone.Deck,Base.Zone.Hand,Base.Zone.Play,Base.Zone.Discard_Pile)) {
             Arraylist<Card> actual=f.game.getBothZones(zone);
@@ -41,9 +41,9 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void globalTargetEnumerationVisitsSharedZonesExactlyOnce() {
-        Card first=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-        Card second=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
-        Card stacked=new Stormtrooper(f.game,f.player.getId());
+        Card first=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+        Card second=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
+        Card stacked=new CinderMilitant(f.game,f.player.getId());
         f.game.addToStack(stacked);
         assertEquals(Arrays.asList(stacked),f.game.getAllFrom(Base.Zone.Stack,x -> true));
         assertEquals(2,f.game.getAllFrom(Base.Zone.Both_Play,x -> true).size());
@@ -59,7 +59,7 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void resolvingCardIsEnumeratedOnceBeforeAndAfterPlacement() {
-        Card card=new Stormtrooper(f.game,f.player.getId());
+        Card card=new CinderMilitant(f.game,f.player.getId());
         card.zone=Base.Zone.Stack;
         f.game.currentlyResolving=card;
         try {
@@ -131,7 +131,7 @@ public class ZoneAndDeckRoutingTest {
         f.game.cancel(own.getId());
         f.game.cancel(java.util.UUID.randomUUID());
         assertEquals(before,f.snapshot());
-        Card stacked=new Stormtrooper(f.game,f.player.getId());
+        Card stacked=new CinderMilitant(f.game,f.player.getId());
         f.game.addToStack(stacked);
         f.game.cancel(stacked.getId());
         assertTrue(f.player.discardPile.contains(stacked));
@@ -147,12 +147,12 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void directCardDrawCannotDuplicateLiveCardOrChangeController() {
-        Card own=f.player.hand.get(0), foreign=new Stormtrooper(f.game,f.opponent.getId());
+        Card own=f.player.hand.get(0), foreign=new CinderMilitant(f.game,f.opponent.getId());
         GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.draw(f.player.getId(),own);
         f.game.draw(f.player.getId(),foreign);
         assertEquals(before,f.snapshot());
-        Card fresh=new Stormtrooper(f.game,f.player.getId());
+        Card fresh=new CinderMilitant(f.game,f.player.getId());
         f.game.draw(f.player.getId(),fresh);
         assertTrue(f.player.hand.contains(fresh));
         assertStableZones();
@@ -242,12 +242,12 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void controllerTransferRechecksLethalAfterLosingAlliedHealthAura() {
-        Card aura=f.play(new Stormtrooper(f.game,f.player.getId()) {
+        Card aura=f.play(new CinderMilitant(f.game,f.player.getId()) {
             @Override public int getContinuousHealthBonusFor(Card target) {
                 return target == this ? 0 : 2;
             }
         },f.player);
-        Card ally=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        Card ally=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
         ally.loseHealth(2);
         assertEquals(1,ally.getHealth());
         f.game.possessTo(f.opponent.getId(),aura.getId(),Base.Zone.Play);
@@ -257,12 +257,12 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void transferredUnitLosesFormerControllersHealthAura() {
-        Card aura=f.play(new Stormtrooper(f.game,f.player.getId()) {
+        Card aura=f.play(new CinderMilitant(f.game,f.player.getId()) {
             @Override public int getContinuousHealthBonusFor(Card target) {
                 return target == this ? 0 : 2;
             }
         },f.player);
-        Card ally=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        Card ally=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
         ally.loseHealth(2);
         assertEquals(1,ally.getHealth());
         f.game.possessTo(f.opponent.getId(),ally.getId(),Base.Zone.Play);
@@ -272,7 +272,7 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void reentryBeforeDeferredCleanupPreservesNewRegistration() {
-        Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        Card card=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
         card.enterPlay();
         card.moveToZone(Base.Zone.Hand);
         card.moveToZone(Base.Zone.Play);
@@ -284,7 +284,7 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void reentryUnderDifferentControllerPreservesNewRegistration() {
-        Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        Card card=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
         card.enterPlay();
         card.moveToZone(Base.Zone.Hand);
         f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Hand);
@@ -315,7 +315,7 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void battlefieldControllerTransferMovesTriggerRegistration() {
-        Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        Card card=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
         card.enterPlay();
         f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Play);
         assertFalse(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()).contains(card));
@@ -324,7 +324,7 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void battlefieldTransferToHandDeregistersAfterEventBatch() {
-        Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        Card card=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
         card.enterPlay();
         f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Hand);
         f.game.flushFacts();
@@ -344,14 +344,14 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void terminalZoneOperationsPreserveMembership() {
         Card hand=f.player.hand.get(0), deck=f.player.deck.get(0);
-        Card battlefield=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-        Card stacked=new Stormtrooper(f.game,f.player.getId());
+        Card battlefield=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+        Card stacked=new CinderMilitant(f.game,f.player.getId());
         f.game.addToStack(stacked);
         f.game.close();
         GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.draw(f.player.getId(),1);
         f.game.draw(f.player.getId(),deck.getId());
-        f.game.draw(f.player.getId(),new Stormtrooper(f.game,f.player.getId()));
+        f.game.draw(f.player.getId(),new CinderMilitant(f.game,f.player.getId()));
         f.game.discard(f.player.getId(),hand.getId());
         f.game.cancel(stacked.getId());
         f.game.returnToHand(battlefield.getId());
@@ -552,13 +552,13 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void globalDamageHitsBattlefieldOnceAndLeavesOtherZonesAlone() {
-        Card source=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-        Card other=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+        Card source=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+        Card other=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
         source.setHealth(10); other.setHealth(10);
         Card hand=f.player.hand.get(0);
-        Card discard=new Stormtrooper(f.game,f.player.getId());
+        Card discard=new CinderMilitant(f.game,f.player.getId());
         discard.zone=Base.Zone.Discard_Pile; f.player.discardPile.add(discard);
-        Card stacked=new Stormtrooper(f.game,f.player.getId());
+        Card stacked=new CinderMilitant(f.game,f.player.getId());
         stacked.zone=Base.Zone.Stack; f.game.stack.add(stacked);
         f.game.dealDamageToAll(f.player.getId(),source.getId(),new Damage(2));
         assertEquals(8,source.getHealth()); assertEquals(8,other.getHealth());
@@ -671,7 +671,7 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void generatedDrawCommitsNewCardOnlyOnce() {
-        Card generated=new Stormtrooper(f.game,f.player.getId());
+        Card generated=new CinderMilitant(f.game,f.player.getId());
         generated.zone=Base.Zone.None;
         int handBefore=f.player.hand.size();
         f.game.draw(f.player.getId(),generated);

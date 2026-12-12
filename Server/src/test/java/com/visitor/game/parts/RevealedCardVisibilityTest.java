@@ -9,7 +9,7 @@ import com.visitor.helpers.CounterMap;
 import com.visitor.protocol.ClientGameMessages;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.Types;
-import com.visitor.sets.base.GeneticMemory;
+import com.visitor.sets.base.GeneticReconstruction;
 import com.visitor.sets.base.StrategicReinforcements;
 import com.visitor.sets.base.SurvivaloftheFittest;
 import org.junit.Test;
@@ -386,7 +386,7 @@ public class RevealedCardVisibilityTest {
             TestUnit topUnit = new TestUnit(f.game, "StrainSprout", 1, 2, 2, f.player.getId());
             topUnit.zone = Base.Zone.Deck;
             f.player.deck.add(0, topUnit);
-            Card spell = f.hand(new GeneticMemory(f.game, f.player.getId()), f.player);
+            Card spell = f.hand(new GeneticReconstruction(f.game, f.player.getId()), f.player);
 
             CompletableFuture<Void> play = f.game.executeAction(() -> {
                 f.game.playCard(f.player.getId(), spell.getId(), new Arraylist<>());

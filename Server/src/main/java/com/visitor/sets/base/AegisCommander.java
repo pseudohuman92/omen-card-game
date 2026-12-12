@@ -30,10 +30,10 @@ public final class AegisCommander extends Unit {
                 Auras.otherAllyUnits(), +1, +1);
         TransformSupport.atEndOfMyTurn(this,
                 () -> Queries.otherReadyAllyUnits(game, this) >= 4,
-                AegisHighCommander.class);
+                AegisSectorDirector.class);
     }
 
     @Override public Card createTransformDestination() {
-        return new AegisHighCommander(game, controller);
+        return new AegisSectorDirector(game, controller);
     }
 }

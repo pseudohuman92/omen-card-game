@@ -40,10 +40,10 @@ public class TransformDestinationFactoriesTest {
 
     @Test public void simpleDestinationFactoriesReplacePrintedStatsKeywordsAndSubtypesButRetainExternalGrants() throws Exception {
         String[][] cases = {
-            {"DiscardedSpecimen", "RecoveredAberration", "Reconstituted Specimen", "3", "3", "Adapt", "1", "Trample", "1"},
+            {"DiscardedSpecimen", "ReconstitutedSpecimen", "Reconstituted Specimen", "3", "3", "Adapt", "1", "Trample", "1"},
             {"PatientZero", "PatientOmega", "Patient Omega", "2", "3", "Adapt", "1", "Regenerate", "1"},
-            {"RapidRegenerator", "ImmortalMutant", "Undying Mutant", "3", "5", "Regenerate", "3", "Trample", "1"},
-            {"Assassin", "Deathbringer", "Sworn Executioner", "2", "2", "Deadly", "1", "Evasive", "1"}
+            {"RegenerativeMutant", "UndyingMutant", "Undying Mutant", "3", "5", "Regenerate", "3", "Trample", "1"},
+            {"ThresholdAssassin", "SwornExecutioner", "Sworn Executioner", "2", "2", "Deadly", "1", "Evasive", "1"}
         };
         try (GameTestFixture fixture = new GameTestFixture()) {
             assertEquals(26, TransformCatalog.links().size());
@@ -71,8 +71,8 @@ public class TransformDestinationFactoriesTest {
     @Test public void regenerativeDestinationInstallsTurnEndHandlerBoundToTheExistingLiveCard() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card live = fixture.play(HelperFunctions.createCard(fixture.game,
-                    fixture.player.getId(), "base.RapidRegenerator"), fixture.player);
-            TransformFormDefinition definition = TransformCheckpointTransaction.sourceOwnedDefinition(live, "base.ImmortalMutant");
+                    fixture.player.getId(), "base.RegenerativeMutant"), fixture.player);
+            TransformFormDefinition definition = TransformCheckpointTransaction.sourceOwnedDefinition(live, "base.UndyingMutant");
             live = install(fixture, live, definition);
             live.damagable.loseHealth(2);
             assertEquals(3, live.damagable.getHealth());
@@ -85,18 +85,18 @@ public class TransformDestinationFactoriesTest {
     @Test public void veteranHitTeamAndSoulSculptorHandlersAreBoundToTheLiveCard() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card hitTeam = fixture.play(HelperFunctions.createCard(fixture.game,
-                    fixture.player.getId(), "base.HitTeam"), fixture.player);
-            TransformFormDefinition veteran = TransformCheckpointTransaction.sourceOwnedDefinition(hitTeam, "base.VeteranHitTeam");
+                    fixture.player.getId(), "base.BreachCell"), fixture.player);
+            TransformFormDefinition veteran = TransformCheckpointTransaction.sourceOwnedDefinition(hitTeam, "base.VeteranBreachCell");
             hitTeam = install(fixture, hitTeam, veteran);
             int opponentHealth = fixture.opponent.damagable.getHealth();
             hitTeam.dispatchFact(TestFacts.attack(new Arraylist<>(hitTeam)));
             assertEquals(opponentHealth - 2, fixture.opponent.damagable.getHealth());
 
             Card painter = fixture.play(HelperFunctions.createCard(fixture.game,
-                    fixture.player.getId(), "base.Necropainter"), fixture.player);
-            TransformFormDefinition sculptor = TransformCheckpointTransaction.sourceOwnedDefinition(painter, "base.SoulPainter");
+                    fixture.player.getId(), "base.MortuaryArtist"), fixture.player);
+            TransformFormDefinition sculptor = TransformCheckpointTransaction.sourceOwnedDefinition(painter, "base.SoulSculptor");
             painter = install(fixture, painter, sculptor);
-            Card dead = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card dead = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.player.getId()), fixture.player);
             int playerHealth = fixture.player.damagable.getHealth();
             opponentHealth = fixture.opponent.damagable.getHealth();
@@ -112,7 +112,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card analyst = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.NeuralAnalyst"), fixture.player);
-            TransformFormDefinition ascendant = TransformCheckpointTransaction.sourceOwnedDefinition(analyst, "base.NeuralAscendant");
+            TransformFormDefinition ascendant = TransformCheckpointTransaction.sourceOwnedDefinition(analyst, "base.NeuralSavant");
             analyst = install(fixture, analyst, ascendant);
             int attack = analyst.damagable.getAttack();
             int health = analyst.damagable.getHealth();
@@ -202,7 +202,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture(new ChoosingGame())) {
             Card live = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.ShieldTechnician"), fixture.player);
-            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card ally = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.player.getId()), fixture.player);
             TransformFormDefinition barrier = TransformCheckpointTransaction.sourceOwnedDefinition(live, "base.BarrierEngineer");
             live = install(fixture, live, barrier);
@@ -224,10 +224,10 @@ public class TransformDestinationFactoriesTest {
             assertEquals(5, live.damagable.getPrintedHealth());
             assertTrue(live.hasKeyword(Card.Keyword.Deadly));
             fixture.player.deck.clear();
-            Card cheap = new com.visitor.sets.base.Stormtrooper(fixture.game, fixture.player.getId());
+            Card cheap = new com.visitor.sets.base.CinderMilitant(fixture.game, fixture.player.getId());
             cheap.zone = Base.Zone.Discard_Pile;
             fixture.player.discardPile.add(cheap);
-            Card dead = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card dead = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.player.getId()), fixture.player);
             live.dispatchFact(TestFacts.death(dead));
             assertEquals(Base.Zone.Hand, cheap.zone);
@@ -237,10 +237,10 @@ public class TransformDestinationFactoriesTest {
 
     @Test public void fourConcreteDestinationClassesMatchSourceOwnedConstruction() throws Exception {
         String[][] pairs = {
-            {"DiscardedSpecimen", "RecoveredAberration", "3", "3"},
+            {"DiscardedSpecimen", "ReconstitutedSpecimen", "3", "3"},
             {"PatientZero", "PatientOmega", "2", "3"},
-            {"RapidRegenerator", "ImmortalMutant", "3", "5"},
-            {"Assassin", "Deathbringer", "2", "2"}
+            {"RegenerativeMutant", "UndyingMutant", "3", "5"},
+            {"ThresholdAssassin", "SwornExecutioner", "2", "2"}
         };
         try (GameTestFixture fixture = new GameTestFixture()) {
             for (String[] pair : pairs) {
@@ -259,13 +259,13 @@ public class TransformDestinationFactoriesTest {
     @Test public void generatedOnlyDestinationsAreIdentifiedByApprovedCatalogLinks() {
         for (String destinationId : TransformCatalog.links().values())
             assertTrue(destinationId, TransformCatalog.isTransformDestination(destinationId));
-        assertFalse(TransformCatalog.isTransformDestination("base.Stormtrooper"));
+        assertFalse(TransformCatalog.isTransformDestination("base.CinderMilitant"));
     }
 
     @Test public void additionalConcreteDestinationClassesOwnPrintedMetadataAndRuntimeEffects() throws Exception {
         String[][] pairs = {
-            {"BlitzRobbers", "NotoriousRaiders", "2", "2"},
-            {"HitTeam", "VeteranHitTeam", "3", "3"},
+            {"ShockRaiders", "NotoriousRaiders", "2", "2"},
+            {"BreachCell", "VeteranBreachCell", "3", "3"},
             {"ExperimentalDrone", "PredictiveDrone", "2", "3"},
             {"QuantumTechnician", "QuantumEngineer", "3", "5"}
         };
@@ -288,15 +288,15 @@ public class TransformDestinationFactoriesTest {
 
     @Test public void remainingTenSourcesConstructCataloguedConcreteDestinationForms() throws Exception {
         String[][] pairs = {
-            {"Fortress", "Citadel"},
+            {"MobileFortress", "MobileBulwark"},
             {"RealityArchitect", "RealityShaper"},
             {"SecurityOfficer", "AegisMarshal"},
-            {"AegisCommander", "AegisHighCommander"},
-            {"PactKeeper", "PactAscendant"},
+            {"AegisCommander", "AegisSectorDirector"},
+            {"PactKeeper", "ExaltedPactkeeper"},
             {"ProbabilityEngine", "OracleofSingularity"},
             {"EvolutionaryIncubator", "TheProgenitor"},
             {"AltarofAscension", "TheUnhallowed"},
-            {"WeaponsDevelopmentFacility", "DoomsdayArsenal"},
+            {"ClandestineOrdnanceShop", "DoomsdayArsenal"},
             {"CitadelConstructionSite", "TheIronCitadel"}
         };
         try (GameTestFixture fixture = new GameTestFixture()) {
@@ -318,9 +318,9 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card incubator = fixture.play(new com.visitor.sets.base.EvolutionaryIncubator(
                     fixture.game, fixture.player.getId()), fixture.player);
-            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card ally = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.player.getId()), fixture.player);
-            Card enemy = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card enemy = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.opponent.getId()), fixture.opponent);
             com.visitor.card.containers.Damage damage = new com.visitor.card.containers.Damage(1);
             incubator.dispatchFact(TestFacts.damage(incubator, enemy.getId(), damage));
@@ -359,9 +359,9 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card altar = fixture.play(new com.visitor.sets.base.AltarofAscension(
                     fixture.game, fixture.player.getId()), fixture.player);
-            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card ally = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.player.getId()), fixture.player);
-            Card enemy = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card enemy = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.opponent.getId()), fixture.opponent);
             altar.dispatchFact(TestFacts.sacrifice(enemy));
             assertEquals(0, altar.getTransformProgress().total());
@@ -395,11 +395,11 @@ public class TransformDestinationFactoriesTest {
 
     @Test public void weaponsFacilityCreditsOnlyControllerTurnOpponentDamageAndQueuesArsenal() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Card facility = fixture.play(new com.visitor.sets.base.WeaponsDevelopmentFacility(
+            Card facility = fixture.play(new com.visitor.sets.base.ClandestineOrdnanceShop(
                     fixture.game, fixture.player.getId()), fixture.player);
-            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card ally = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.player.getId()), fixture.player);
-            Card enemy = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card enemy = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.opponent.getId()), fixture.opponent);
             com.visitor.card.containers.Damage damage = new com.visitor.card.containers.Damage(1);
             facility.dispatchFact(TestFacts.damage(enemy,
@@ -511,7 +511,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card site = fixture.play(new com.visitor.sets.base.CitadelConstructionSite(
                     fixture.game, fixture.player.getId()), fixture.player);
-            Card attacker = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card attacker = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.opponent.getId()), fixture.opponent);
             site.enterPlay();
             java.lang.reflect.Field turnField = Base.class.getDeclaredField("turnCount");
@@ -539,7 +539,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = fixture.play(new com.visitor.sets.base.TheProgenitor(
                     fixture.game, fixture.player.getId()), fixture.player);
-            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+            Card ally = fixture.play(new com.visitor.sets.base.CinderMilitant(
                     fixture.game, fixture.player.getId()), fixture.player);
             int allyAttack = ally.damagable.getAttack();
             int allyHealth = ally.damagable.getHealth();

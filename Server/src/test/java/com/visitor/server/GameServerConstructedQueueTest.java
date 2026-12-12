@@ -39,11 +39,11 @@ public class GameServerConstructedQueueTest {
 
     private static String[] legal45CardDeck() {
         return new String[]{
-                "3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-                "3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-                "3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-                "3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-                "3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire"
+                "3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+                "3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+                "3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+                "3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+                "3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine"
         };
     }
 
@@ -69,7 +69,7 @@ public class GameServerConstructedQueueTest {
 
         // 1. Undersized deck rejected before enqueueing.
         assertThrows(IllegalArgumentException.class, () -> server.joinQueue(
-                "bob", GameType.BO1_CONSTRUCTED, new String[]{"3;base.Stormtrooper"}, new String[0], null));
+                "bob", GameType.BO1_CONSTRUCTED, new String[]{"3;base.CinderMilitant"}, new String[0], null));
         assertTrue(server.Bo1ConstructedQueue.isEmpty());
 
         // 2. Legal player Alice enters queue cleanly.
@@ -80,7 +80,7 @@ public class GameServerConstructedQueueTest {
         // 3. Bob submits illegal decks (>3 copies, unknown ID, generated-only, token) while Alice is waiting;
         //    each must fail cleanly BEFORE popping Alice from the queue.
         String[] excessCopies = legal45CardDeck();
-        excessCopies[4] = "4;base.Stormtrooper";
+        excessCopies[4] = "4;base.CinderMilitant";
         assertThrows(IllegalArgumentException.class, () -> server.joinQueue(
                 "bob", GameType.BO1_CONSTRUCTED, excessCopies, new String[0], null));
 
@@ -122,16 +122,16 @@ public class GameServerConstructedQueueTest {
                 "alice", GameType.AI_BO1_CONSTRUCTED, under45, new String[0], null));
 
         assertThrows(IllegalArgumentException.class, () -> server.joinQueue(
-                "alice", GameType.AI_BO1_CONSTRUCTED, new String[]{"48;base.Stormtrooper"}, new String[0], null));
+                "alice", GameType.AI_BO1_CONSTRUCTED, new String[]{"48;base.CinderMilitant"}, new String[0], null));
 
         String[] withTransformDest = legal45CardDeck();
-        withTransformDest[0] = "3;base.NeuralAscendant";
+        withTransformDest[0] = "3;base.NeuralSavant";
         assertThrows(IllegalArgumentException.class, () -> server.joinQueue(
                 "alice", GameType.AI_BO1_CONSTRUCTED, withTransformDest, new String[0], null));
 
         // Legal player deck + illegal non-empty aiDecklist must also be rejected.
         assertThrows(IllegalArgumentException.class, () -> server.joinQueue(
-                "alice", GameType.AI_BO1_CONSTRUCTED, legal45CardDeck(), new String[]{"45;base.Stormtrooper"}, null));
+                "alice", GameType.AI_BO1_CONSTRUCTED, legal45CardDeck(), new String[]{"45;base.CinderMilitant"}, null));
 
         String[] aiWithToken = legal45CardDeck();
         aiWithToken[0] = "3;token.UnitToken";
@@ -146,7 +146,7 @@ public class GameServerConstructedQueueTest {
 
         // Legal player deck + legal 48-card aiDecklist creates second match cleanly.
         String[] legal48 = Arrays.copyOf(legal45CardDeck(), 16);
-        legal48[15] = "3;base.AmmoFactory";
+        legal48[15] = "3;base.SalvageOrdnanceShop";
         server.joinQueue("alice", GameType.AI_BO1_CONSTRUCTED, legal45CardDeck(), legal48, null);
         assertEquals(2, server.games.size());
     }

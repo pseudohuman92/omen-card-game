@@ -11,21 +11,21 @@ import java.util.UUID;
 public class AiPlayer extends Player {
     private static final String[] DEFAULT_DECKLIST = {
             "3;base.TacticalBriefing",
-            "3;base.BlitzRobbers",
+            "3;base.ShockRaiders",
             "3;base.ExplosiveShot",
             "3;base.PuncturingRounds",
-            "3;base.Stormtrooper",
-            "3;base.FireAtWill",
-            "3;base.FlameStrike",
-            "3;base.HitTeam",
-            "3;base.Prefire",
-            "3;base.TacticalGenius",
-            "3;base.Barracks",
-            "3;base.DeploymentTruck",
-            "3;base.FlameSweep",
+            "3;base.CinderMilitant",
+            "3;base.BarricadeVolley",
+            "3;base.IncendiaryStrike",
+            "3;base.BreachCell",
+            "3;base.IncendiaryDoctrine",
+            "3;base.FieldTactician",
+            "3;base.StrikeCellSafehouse",
+            "3;base.TroopCarrier",
+            "3;base.ScorchedEarth",
             "3;base.AshfrontSiegebreaker",
-            "3;base.AmmoFactory",
-            "3;base.NuclearBlast"};
+            "3;base.SalvageOrdnanceShop",
+            "3;base.AlchemicalCataclysm"};
 
     public AiPlayer(Game game) {
         this(game, "AI Player", DEFAULT_DECKLIST);

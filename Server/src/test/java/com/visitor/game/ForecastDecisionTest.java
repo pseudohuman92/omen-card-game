@@ -11,7 +11,7 @@ public class ForecastDecisionTest {
     @Test public void forecastIsAVisibleNumberedKeyword() throws Exception {
         try (com.visitor.game.parts.GameTestFixture fixture = new com.visitor.game.parts.GameTestFixture()) {
             com.visitor.card.Card card = fixture.hand(
-                    new com.visitor.sets.base.Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+                    new com.visitor.sets.base.CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             card.addKeyword(com.visitor.card.Card.Keyword.Forecast, 2, false);
             assertEquals(2, card.getKeywordValue(com.visitor.card.Card.Keyword.Forecast));
             assertTrue(card.toCardMessage().getNumberedKeywordsList().stream().anyMatch(

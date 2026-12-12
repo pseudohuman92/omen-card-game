@@ -124,7 +124,7 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         turnCount.setInt(g, 1);
 
         CitadelConstructionSite site = board(new CitadelConstructionSite(g, a.getId()), a);
-        Stormtrooper enemy = board(new Stormtrooper(g, b.getId()), b);
+        CinderMilitant enemy = board(new CinderMilitant(g, b.getId()), b);
 
         for (int i = 0; i < 3; i++) {
             f.setPhase(Types.Phase.END, b.getId(), b.getId());
@@ -168,16 +168,16 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         assertEquals(1, g.pendingTransformCount());
         g.changePhase();
         assertEquals(0, g.pendingTransformCount());
-        assertTrue(g.getCard(commander.getId()) instanceof AegisHighCommander);
+        assertTrue(g.getCard(commander.getId()) instanceof AegisSectorDirector);
     }
 
 
     @Test
     public void aegisHighCommanderAppliesCumulativeCommandTwoAndCommandThreeAuras() {
-        AegisHighCommander high = board(new AegisHighCommander(g, a.getId()), a);
-        Stormtrooper ally1 = board(new Stormtrooper(g, a.getId()), a);
-        Stormtrooper ally2 = board(new Stormtrooper(g, a.getId()), a);
-        Stormtrooper ally3 = board(new Stormtrooper(g, a.getId()), a);
+        AegisSectorDirector high = board(new AegisSectorDirector(g, a.getId()), a);
+        CinderMilitant ally1 = board(new CinderMilitant(g, a.getId()), a);
+        CinderMilitant ally2 = board(new CinderMilitant(g, a.getId()), a);
+        CinderMilitant ally3 = board(new CinderMilitant(g, a.getId()), a);
         ally2.deplete();
         ally3.deplete();
 
@@ -205,7 +205,7 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         board(new TheBloodworks(g, a.getId()), a);
         AltarofAscension altar = board(new AltarofAscension(g, a.getId()), a);
         Card wounded = board(UnitToken.Warrior_1_1(g, a.getId()), a);
-        Stormtrooper helper = board(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant helper = board(new CinderMilitant(g, a.getId()), a);
         assertEquals(2, wounded.getHealth());
 
         wounded.receiveDamage(new Damage(1), null);
@@ -228,10 +228,10 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
     @Test
     public void aegisMarshalGrantsTemporaryShieldToOtherBlockingAlliesAndBarracksSpawnsOnTwoPlusAttackers() {
         AegisMarshal marshal = board(new AegisMarshal(g, a.getId()), a);
-        Stormtrooper blocker = board(new Stormtrooper(g, a.getId()), a);
-        Stormtrooper enemy1 = board(new Stormtrooper(g, b.getId()), b);
-        Stormtrooper enemy2 = board(new Stormtrooper(g, b.getId()), b);
-        board(new Barracks(g, b.getId()), b);
+        CinderMilitant blocker = board(new CinderMilitant(g, a.getId()), a);
+        CinderMilitant enemy1 = board(new CinderMilitant(g, b.getId()), b);
+        CinderMilitant enemy2 = board(new CinderMilitant(g, b.getId()), b);
+        board(new StrikeCellSafehouse(g, b.getId()), b);
 
         // Player B attacks with 2 allied units (qualifying Barracks), and Player A blocks enemy1 with 1/1 blocker.
         // AegisMarshal grants +1{S} until end of turn to blocker before combat damage, so 1/1 blocker survives 1 damage!
@@ -275,7 +275,7 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         g.publishFact(TestFacts.turnEnd(a.getId()), true);
         assertEquals(1, g.pendingTransformCount());
         g.changePhase();
-        assertTrue(g.getCard(specimen.getId()) instanceof RecoveredAberration);
+        assertTrue(g.getCard(specimen.getId()) instanceof ReconstitutedSpecimen);
         f.setPhase(Types.Phase.MAIN_BEFORE, a.getId(), a.getId());
 
         EvolutionaryIncubator incubator = board(new EvolutionaryIncubator(g, a.getId()), a);
@@ -334,7 +334,7 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
     @Test
     public void shieldTechnicianCountsTemporaryAndPermanentShieldGrantsToOtherAlliesAndTransforms() {
         fund(a, 10, YELLOW, 2);
-        Stormtrooper ally = board(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant ally = board(new CinderMilitant(g, a.getId()), a);
         ShieldTechnician tech = f.hand(new ShieldTechnician(g, a.getId()), a);
 
         // Playing ShieldTechnician ({Y}{Y}) grants +1{S} permanent to ally -> 1/5 Transform progress.
@@ -376,8 +376,8 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
     @Test
     public void suppressStacksCountersBlocksNormalRefreshAndDecrementsOnMobilize() {
         fund(a, 10, YELLOW, 3);
-        Stormtrooper enemy = board(new Stormtrooper(g, b.getId()), b);
-        Prohibit prohibit = f.hand(new Prohibit(g, a.getId()), a);
+        CinderMilitant enemy = board(new CinderMilitant(g, b.getId()), b);
+        ExclusionOrder prohibit = f.hand(new ExclusionOrder(g, a.getId()), a);
         Types.Targeting group = prohibit.toCardMessage().getPlayable().getPlayTargets(0);
 
         g.playCard(a.getId(), prohibit.getId(), selections(selectGroup(group, enemy.getId())));
@@ -403,10 +403,10 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
     @Test
     public void interdictionDynamicTargetBoundsRequireOneTargetBelowFourYellowAndAllowZeroToTwoAtFourYellow() {
         fund(a, 10, YELLOW, 2);
-        Stormtrooper enemy1 = board(new Stormtrooper(g, b.getId()), b);
-        Stormtrooper enemy2 = board(new Stormtrooper(g, b.getId()), b);
+        CinderMilitant enemy1 = board(new CinderMilitant(g, b.getId()), b);
+        CinderMilitant enemy2 = board(new CinderMilitant(g, b.getId()), b);
 
-        Banish atTwoYellow = f.hand(new Banish(g, a.getId()), a);
+        Interdiction atTwoYellow = f.hand(new Interdiction(g, a.getId()), a);
         Types.Targeting groupAtTwo = atTwoYellow.toCardMessage().getPlayable().getPlayTargets(0);
         assertEquals(1, groupAtTwo.getMinTargets());
         assertEquals(1, groupAtTwo.getMaxTargets());
@@ -437,12 +437,12 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
     @Test
     public void retaliateFiresMobilizeWhenSurvivingCombatAsBlockerAndTriggersCombatIntelligenceCenter() {
         SecurityOfficer officer = board(new SecurityOfficer(g, a.getId()), a);
-        Stormtrooper depletedAlly = board(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant depletedAlly = board(new CinderMilitant(g, a.getId()), a);
         depletedAlly.deplete();
         assertTrue(officer.text.contains("Retaliate:"));
         assertTrue(officer.hasKeyword(Card.Keyword.Retaliate));
         assertTrue(officer.toCardMessage().getAbilityKeywordsList().contains("Retaliate"));
-        board(new CommandCenter(g, a.getId()), a);
+        board(new CombatIntelligenceCenter(g, a.getId()), a);
 
         f.setPhase(Types.Phase.ATTACK, a.getId(), a.getId());
         g.selectAttackers(a.getId(), new Types.AttackerAssignment[]{assignAttack(officer, b.getId())});

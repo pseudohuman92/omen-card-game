@@ -17,10 +17,10 @@ import com.visitor.protocol.Types;
 import com.visitor.sets.base.ArtofWar;
 import com.visitor.sets.set2.CrimsonWarmonger;
 import com.visitor.sets.base.ExplosiveShot;
-import com.visitor.sets.base.HitTeam;
+import com.visitor.sets.base.BreachCell;
 import com.visitor.sets.base.NeuralAnalyst;
 import com.visitor.sets.base.PatientZero;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -345,9 +345,9 @@ public class AiStrategyAndDraftTest {
             DraftAi ai = new DraftAi(DraftAi.StrategyProfile.IMPROVED);
             List<Card> pool = new ArrayList<>();
             // 18 Red cards, 14 Blue cards, 8 off-color Purple cards = 40 drafted cards total.
-            for (int i = 0; i < 6; i++) pool.add(new Stormtrooper(game, owner));
+            for (int i = 0; i < 6; i++) pool.add(new CinderMilitant(game, owner));
             for (int i = 0; i < 6; i++) pool.add(new ExplosiveShot(game, owner));
-            for (int i = 0; i < 6; i++) pool.add(new HitTeam(game, owner));
+            for (int i = 0; i < 6; i++) pool.add(new BreachCell(game, owner));
             for (int i = 0; i < 10; i++) pool.add(new NeuralAnalyst(game, owner));
             for (int i = 0; i < 4; i++) pool.add(new ArtofWar(game, owner));
             for (int i = 0; i < 8; i++) pool.add(new PatientZero(game, owner));

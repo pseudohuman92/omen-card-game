@@ -1,14 +1,14 @@
 package com.visitor.game.parts;
 
 import com.visitor.game.PendingTransform;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class TransformCheckpointPriorityLifecycleTest {
     @Test public void firstPriorityPassDefersQueuedTransformUntilCheckpoint() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant source = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
                     "base.ExperimentalDrone", "base.PredictiveDrone")));
             java.util.concurrent.atomic.AtomicInteger executed = new java.util.concurrent.atomic.AtomicInteger();
@@ -24,7 +24,7 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void secondPriorityPassExecutesTransformBeforeAdvancingPhase() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant source = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
                     "base.ExperimentalDrone", "base.PredictiveDrone")));
             java.util.concurrent.atomic.AtomicInteger executed = new java.util.concurrent.atomic.AtomicInteger();
@@ -44,7 +44,7 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void wrongPriorityPassCannotAdvancePendingTransform() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant source = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
                     "base.ExperimentalDrone", "base.PredictiveDrone")));
             java.util.concurrent.atomic.AtomicInteger executed = new java.util.concurrent.atomic.AtomicInteger();
@@ -60,7 +60,7 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void missingTransformExecutorBlocksSecondPriorityPassPhaseAdvance() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant source = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
                     "base.ExperimentalDrone", "base.PredictiveDrone")));
             f.game.setTransformCheckpointExecutor(null);
@@ -74,7 +74,7 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void failingTransformExecutorOnSecondPriorityPassRetainsSourceAndRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant source = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
                     "base.ExperimentalDrone", "base.PredictiveDrone")));
             f.game.setTransformCheckpointExecutor(pending -> {
@@ -138,12 +138,12 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void weaponsDevelopmentFacilityProductionTransformResolvesAfterBothPriorityPasses() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop source = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.util.UUID identity = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+                    source, "base.ClandestineOrdnanceShop", "base.DoomsdayArsenal")));
             f.game.pass(f.player.getId());
             assertSame("First pass cannot transform the source", source, f.game.getCard(identity));
             assertEquals(1, f.game.pendingTransformCount());
@@ -274,12 +274,12 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void weaponsDevelopmentFacilityPriorityTransformSerializesAndPersistsAfterHandMove() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop source = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.util.UUID identity = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+                    source, "base.ClandestineOrdnanceShop", "base.DoomsdayArsenal")));
             f.game.pass(f.player.getId());
             assertSame(source, f.game.getCard(identity));
             f.game.pass(f.opponent.getId());
@@ -292,7 +292,7 @@ public class TransformCheckpointPriorityLifecycleTest {
             assertEquals(identity.toString(), snapshot.getId());
             assertTrue(snapshot.hasTransforming());
             assertTrue(snapshot.getTransforming().getTransformed());
-            assertEquals("base.WeaponsDevelopmentFacility", snapshot.getTransforming().getSourceFormId());
+            assertEquals("base.ClandestineOrdnanceShop", snapshot.getTransforming().getSourceFormId());
             assertEquals("base.DoomsdayArsenal", snapshot.getTransforming().getDestinationFormId());
             transformed.moveToZone(Base.Zone.Hand);
             assertSame(transformed, f.game.getCard(identity));
@@ -431,12 +431,12 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void weaponsDevelopmentFacilityPriorityTransformCopyRetainsFormWithoutIdentityAliasing() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop source = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.util.UUID originalId = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+                    source, "base.ClandestineOrdnanceShop", "base.DoomsdayArsenal")));
             f.game.pass(f.player.getId());
             assertSame(source, f.game.getCard(originalId));
             f.game.pass(f.opponent.getId());
@@ -452,7 +452,7 @@ public class TransformCheckpointPriorityLifecycleTest {
             assertEquals(copy.getId().toString(), copySnapshot.getId());
             assertTrue(copySnapshot.hasTransforming());
             assertTrue(copySnapshot.getTransforming().getTransformed());
-            assertEquals("base.WeaponsDevelopmentFacility", copySnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.ClandestineOrdnanceShop", copySnapshot.getTransforming().getSourceFormId());
             assertEquals("base.DoomsdayArsenal", copySnapshot.getTransforming().getDestinationFormId());
             assertSame(evolved, f.game.getCard(originalId));
             assertEquals(0, f.game.pendingTransformCount());
@@ -580,12 +580,12 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void weaponsDevelopmentFacilityPriorityTransformCopyToOpponentPreservesFormAndControllerIsolation() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop source = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.util.UUID originalId = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+                    source, "base.ClandestineOrdnanceShop", "base.DoomsdayArsenal")));
             f.game.pass(f.player.getId());
             f.game.pass(f.opponent.getId());
             com.visitor.card.Card original = f.game.getCard(originalId);
@@ -600,7 +600,7 @@ public class TransformCheckpointPriorityLifecycleTest {
             com.visitor.protocol.Types.CardP snapshot = opponentCopy.toCardMessage().build();
             assertEquals(opponentCopy.getId().toString(), snapshot.getId());
             assertTrue(snapshot.getTransforming().getTransformed());
-            assertEquals("base.WeaponsDevelopmentFacility", snapshot.getTransforming().getSourceFormId());
+            assertEquals("base.ClandestineOrdnanceShop", snapshot.getTransforming().getSourceFormId());
             assertEquals("base.DoomsdayArsenal", snapshot.getTransforming().getDestinationFormId());
             assertSame(original, f.game.getCard(originalId));
             assertEquals(0, f.game.pendingTransformCount());
@@ -732,12 +732,12 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void weaponsDevelopmentFacilityPriorityTransformDiscardAndHandRoundTripPreservesForm() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop source = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.util.UUID identity = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+                    source, "base.ClandestineOrdnanceShop", "base.DoomsdayArsenal")));
             f.game.pass(f.player.getId());
             f.game.pass(f.opponent.getId());
             com.visitor.card.Card evolved = f.game.getCard(identity);
@@ -748,7 +748,7 @@ public class TransformCheckpointPriorityLifecycleTest {
             com.visitor.protocol.Types.CardP discarded = evolved.toCardMessage().build();
             assertEquals(Base.Zone.Discard_Pile.toString(), discarded.getZone());
             assertTrue(discarded.getTransforming().getTransformed());
-            assertEquals("base.WeaponsDevelopmentFacility", discarded.getTransforming().getSourceFormId());
+            assertEquals("base.ClandestineOrdnanceShop", discarded.getTransforming().getSourceFormId());
             assertEquals("base.DoomsdayArsenal", discarded.getTransforming().getDestinationFormId());
             evolved.moveToZone(Base.Zone.Hand);
             assertSame(evolved, f.game.getCard(identity));
@@ -893,12 +893,12 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void weaponsDevelopmentFacilityPriorityTransformDeckAndHandRoundTripPreservesForm() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop source = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.util.UUID identity = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+                    source, "base.ClandestineOrdnanceShop", "base.DoomsdayArsenal")));
             f.game.pass(f.player.getId());
             f.game.pass(f.opponent.getId());
             com.visitor.card.Card evolved = f.game.getCard(identity);
@@ -910,7 +910,7 @@ public class TransformCheckpointPriorityLifecycleTest {
             assertEquals(identity.toString(), deckSnapshot.getId());
             assertEquals(Base.Zone.Deck.toString(), deckSnapshot.getZone());
             assertTrue(deckSnapshot.getTransforming().getTransformed());
-            assertEquals("base.WeaponsDevelopmentFacility", deckSnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.ClandestineOrdnanceShop", deckSnapshot.getTransforming().getSourceFormId());
             assertEquals("base.DoomsdayArsenal", deckSnapshot.getTransforming().getDestinationFormId());
             evolved.moveToZone(Base.Zone.Hand);
             assertSame(evolved, f.game.getCard(identity));
@@ -1060,12 +1060,12 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void weaponsDevelopmentFacilityPriorityTransformCopyAfterDeckRoundTripPreservesProvenance() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop source = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.util.UUID originalId = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+                    source, "base.ClandestineOrdnanceShop", "base.DoomsdayArsenal")));
             f.game.pass(f.player.getId());
             f.game.pass(f.opponent.getId());
             com.visitor.card.Card evolved = f.game.getCard(originalId);
@@ -1086,7 +1086,7 @@ public class TransformCheckpointPriorityLifecycleTest {
             assertEquals(copy.getId().toString(), snapshot.getId());
             assertTrue(snapshot.hasTransforming());
             assertTrue(snapshot.getTransforming().getTransformed());
-            assertEquals("base.WeaponsDevelopmentFacility", snapshot.getTransforming().getSourceFormId());
+            assertEquals("base.ClandestineOrdnanceShop", snapshot.getTransforming().getSourceFormId());
             assertEquals("base.DoomsdayArsenal", snapshot.getTransforming().getDestinationFormId());
             assertSame(evolved, f.game.getCard(originalId));
             assertEquals(0, f.game.pendingTransformCount());
@@ -1236,12 +1236,12 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void weaponsDevelopmentFacilityPriorityTransformCopyAfterDiscardRoundTripPreservesProvenance() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop source = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.util.UUID originalId = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+                    source, "base.ClandestineOrdnanceShop", "base.DoomsdayArsenal")));
             f.game.pass(f.player.getId());
             f.game.pass(f.opponent.getId());
             com.visitor.card.Card evolved = f.game.getCard(originalId);
@@ -1262,7 +1262,7 @@ public class TransformCheckpointPriorityLifecycleTest {
             assertEquals(copy.getId().toString(), snapshot.getId());
             assertTrue(snapshot.hasTransforming());
             assertTrue(snapshot.getTransforming().getTransformed());
-            assertEquals("base.WeaponsDevelopmentFacility", snapshot.getTransforming().getSourceFormId());
+            assertEquals("base.ClandestineOrdnanceShop", snapshot.getTransforming().getSourceFormId());
             assertEquals("base.DoomsdayArsenal", snapshot.getTransforming().getDestinationFormId());
             assertSame(evolved, f.game.getCard(originalId));
             assertEquals(0, f.game.pendingTransformCount());
@@ -1408,12 +1408,12 @@ public class TransformCheckpointPriorityLifecycleTest {
 
     @Test public void weaponsDevelopmentFacilityPriorityTransformDiscardCopyDoesNotRequeueOrMutateOriginal() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop source = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.util.UUID identity = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+                    source, "base.ClandestineOrdnanceShop", "base.DoomsdayArsenal")));
             f.game.pass(f.player.getId());
             f.game.pass(f.opponent.getId());
             com.visitor.card.Card original = f.game.getCard(identity);
@@ -1431,7 +1431,7 @@ public class TransformCheckpointPriorityLifecycleTest {
             com.visitor.protocol.Types.CardP snapshot = copy.toCardMessage().build();
             assertTrue(snapshot.hasTransforming());
             assertTrue(snapshot.getTransforming().getTransformed());
-            assertEquals("base.WeaponsDevelopmentFacility", snapshot.getTransforming().getSourceFormId());
+            assertEquals("base.ClandestineOrdnanceShop", snapshot.getTransforming().getSourceFormId());
             assertEquals("base.DoomsdayArsenal", snapshot.getTransforming().getDestinationFormId());
             assertSame(original, f.game.getCard(identity));
             assertEquals(Base.Zone.Discard_Pile, original.zone);

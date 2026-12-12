@@ -164,7 +164,8 @@ public final class CosmeticStoreService {
             case EMOTE:
                 return item.targetId.equals(profile.equippedEmoteId);
             case CARD_VARIANT: {
-                String encoded = profile.selectedCardVariants.get(item.targetId);
+                String canonicalCard = CardVariantRegistry.resolveCanonicalId(item.targetId);
+                String encoded = profile.selectedCardVariants.get(canonicalCard);
                 if (encoded == null || encoded.isBlank()) {
                     return false;
                 }

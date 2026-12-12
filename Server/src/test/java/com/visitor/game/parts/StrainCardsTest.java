@@ -240,7 +240,7 @@ public class StrainCardsTest {
     @Test public void serumUsesDamagePipelineAndAdaptAfterItsOwnBonus() {
         fund(2);
         PatientZero target = board(new PatientZero(f.game, f.player.getId()), f.player);
-        ExperimentalSerum serum = f.hand(new ExperimentalSerum(f.game, f.player.getId()), f.player);
+        MutagenicSerum serum = f.hand(new MutagenicSerum(f.game, f.player.getId()), f.player);
         f.game.playCard(f.player.getId(), serum.getId(),
                 new Arraylist<>(select(serum.toCardMessage().getPlayable().getPlayTargets(0), target.getId())));
         resolve();
@@ -268,7 +268,7 @@ public class StrainCardsTest {
     }
 
     @Test public void regenerateAtOwnEndStepAndChimeraSelfDamageAdapts() {
-        RapidRegenerator regenerator = board(new RapidRegenerator(f.game, f.player.getId()), f.player);
+        RegenerativeMutant regenerator = board(new RegenerativeMutant(f.game, f.player.getId()), f.player);
         regenerator.receiveDamage(new Damage(2, true, false), null);
         f.game.flushFacts();
         UnstableChimera chimera = board(new UnstableChimera(f.game, f.player.getId()), f.player);
@@ -283,7 +283,7 @@ public class StrainCardsTest {
     }
 
     @Test public void catalystOnlyGrowsFirstOtherFriendlySurvivor() {
-        board(new MutationCatalyst(f.game, f.player.getId()), f.player);
+        board(new StrainGraftkeeper(f.game, f.player.getId()), f.player);
         PatientZero first = board(new PatientZero(f.game, f.player.getId()), f.player);
         PatientZero second = board(new PatientZero(f.game, f.player.getId()), f.player);
         // Non-combat damage does not trigger Mutation Inducer (only PatientZero's own Adapt).

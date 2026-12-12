@@ -18,8 +18,8 @@ public class MatchRecorderTest {
         String original = System.getProperty("visitor.match.log.dir");
         System.setProperty("visitor.match.log.dir", directory.toString());
         Game game = new Game();
-        Player first = new Player(game, "Alpha", new String[]{"20;base.Stormtrooper"});
-        Player second = new Player(game, "Omega", new String[]{"20;base.Stormtrooper"});
+        Player first = new Player(game, "Alpha", new String[]{"20;base.CinderMilitant"});
+        Player second = new Player(game, "Omega", new String[]{"20;base.CinderMilitant"});
         try {
             game.enableRecording();
             game.addPlayers(first, second);

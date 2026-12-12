@@ -238,17 +238,17 @@ public final class CardVariantRegistry {
                 "Apex Predator__alt_01.png",
                 "sku_art_base_apexpredator_alt_01", true));
         registerBuiltin(art, new ArtVariantDefinition(
-                "base.PactAscendant", "alt_01",
+                "base.ExaltedPactkeeper", "alt_01",
                 "Collector Alt — Ninth Ledger Chair",
                 "Exalted Pactkeeper__alt_01.png",
                 "sku_art_base_pactascendant_alt_01", true));
         registerBuiltin(art, new ArtVariantDefinition(
-                "base.NuclearBlast", "alt_01",
+                "base.AlchemicalCataclysm", "alt_01",
                 "Collector Alt — Overloaded Core",
                 "Alchemical Cataclysm__alt_01.png",
                 "sku_art_base_nuclearblast_alt_01", true));
         registerBuiltin(art, new ArtVariantDefinition(
-                "base.OptimalPrimo", "alt_01",
+                "base.DirectorateApexRig", "alt_01",
                 "Collector Alt — Bastion Sovereign",
                 "Directorate Apex Rig__alt_01.png",
                 "sku_art_base_optimalprimo_alt_01", true));
@@ -280,11 +280,13 @@ public final class CardVariantRegistry {
     }
 
     public static String artOwnershipKey(String canonicalCardId, String artVariantId) {
-        return "art:" + canonicalCardId + ":" + artVariantId;
+        String id = "*".equals(canonicalCardId) ? "*" : resolveCanonicalId(canonicalCardId);
+        return "art:" + id + ":" + artVariantId;
     }
 
     public static String foilOwnershipKey(String canonicalCardId, Types.FoilStyle style) {
-        return "foil:" + canonicalCardId + ":" + style.name();
+        String id = "*".equals(canonicalCardId) ? "*" : resolveCanonicalId(canonicalCardId);
+        return "foil:" + id + ":" + style.name();
     }
 
     public static void setEntitlementPolicy(EntitlementPolicy policy) {
@@ -439,8 +441,8 @@ public final class CardVariantRegistry {
 
     /**
      * Parses the card token portion of a deck entry (everything after {@code "qty;"}).
-     * Supports plain {@code "base.NuclearBlast"} as well as optional cosmetic suffix
-     * {@code "base.NuclearBlast|art=alt_01,foil=ETCHED_GOLD"} or {@code "base.NuclearBlast|alt_01|ETCHED_GOLD"}.
+     * Supports plain {@code "base.AlchemicalCataclysm"} as well as optional cosmetic suffix
+     * {@code "base.AlchemicalCataclysm|art=alt_01,foil=ETCHED_GOLD"} or {@code "base.AlchemicalCataclysm|alt_01|ETCHED_GOLD"}.
      */
     public static ParsedDeckCardToken parseDeckCardToken(String rawToken) {
         if (rawToken == null) {

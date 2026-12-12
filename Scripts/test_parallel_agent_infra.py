@@ -245,7 +245,7 @@ class SpecLookupTests(unittest.TestCase):
         found, missing = query_specs.lookup_cards(cards, ["base.AlphaPredator", "Total Insurrection", "NonExistentCardXYZ"])
         ids = [c["id"] for c in found]
         self.assertIn("base.AlphaPredator", ids)
-        self.assertIn("base.TotalWar", ids)
+        self.assertIn("base.TotalInsurrection", ids)
         self.assertEqual(missing, ["NonExistentCardXYZ"])
         compact = query_specs.format_card_compact(found[0])
         self.assertLess(len(compact), 600)

@@ -1,14 +1,15 @@
 package com.visitor.sets.set2;
 
 import static com.visitor.protocol.Types.Knowledge.*;
-import static com.visitor.sets.MulticolorEffects.*;
 
 import com.visitor.card.Card;
-import com.visitor.card.properties.Targetable;
+import com.visitor.card.dsl.KnowledgeCost;
+import com.visitor.card.dsl.Queries;
+import com.visitor.card.dsl.Targets;
 import com.visitor.card.types.Cantrip;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.Predicates;
+import com.visitor.sets.MulticolorEffects;
 import java.util.UUID;
 
 public final class CoordinatedBarrage extends Cantrip {
@@ -17,36 +18,23 @@ public final class CoordinatedBarrage extends Cantrip {
         game,
         "Coordinated Barrage",
         3,
-        cost(RED, 2, YELLOW, 1),
+        KnowledgeCost.of(RED, 2, YELLOW, 1),
         "Deal damage to target enemy unit equal to the number of allied units in play that attacked this turn.\n"
             + "Each attacking allied unit gains 1{S} until end of turn.",
         owner);
-    playable.addTargetSingleUnit(
-        Base.Zone.Both_Play,
-        Predicates.isEnemyUnit(this),
-        id -> {
-          int attackedCount =
-              game.getAllFrom(
-                      controller,
-                      Base.Zone.Play,
-                      t -> t instanceof Card && Predicates.isAllyUnit(controller).test(t) && ((Card) t).attackedThisTurn())
-                  .size();
-          Card enemy = game.getCard(id);
-          if (enemy != null && enemy.zone == Base.Zone.Play && attackedCount > 0) {
-            game.dealDamage(getId(), id, attackedCount);
-          }
-          for (Targetable targetable :
-              game.getAllFrom(
-                  controller,
-                  Base.Zone.Play,
-                  t -> t instanceof Card && Predicates.isAllyUnit(controller).test(t) && ((Card) t).isAttacking())) {
-            Card attacker = (Card) targetable;
-            if (attacker.zone == Base.Zone.Play) {
-              com.visitor.sets.MulticolorEffects.grantShield(game, controller, attacker.getId(), 1, true);
-            }
-          }
-        },
-        "Choose an enemy unit.",
-        false);
+    Targets.addEffect(this, Targets.enemyUnit("Choose an enemy unit."), id -> {
+      int attackedCount = (int) Queries.allyUnits(game, this).stream()
+          .filter(Card::attackedThisTurn)
+          .count();
+      Card enemy = game.getCard(id);
+      if (enemy != null && enemy.zone == Base.Zone.Play && attackedCount > 0) {
+        game.dealDamage(getId(), id, attackedCount);
+      }
+      for (Card attacker : Queries.allyUnits(game, this)) {
+        if (attacker.isAttacking() && attacker.zone == Base.Zone.Play) {
+          MulticolorEffects.grantShield(game, controller, attacker.getId(), 1, true);
+        }
+      }
+    });
   }
 }

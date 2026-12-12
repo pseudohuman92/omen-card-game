@@ -28,11 +28,11 @@ public final class PactKeeper extends Unit {
     getTransformProgress().creditEvent(event.amount());
     if (getTransformProgress().reached(6))
      game.enqueuePendingTransform(new PendingTransform(this,
-      "base.PactKeeper", "base.PactAscendant"));
+      "base.PactKeeper", "base.ExaltedPactkeeper"));
    }));
  }
 
     @Override public Card createTransformDestination() {
-        return new PactAscendant(game, controller);
+        return new ExaltedPactkeeper(game, controller);
     }
 }

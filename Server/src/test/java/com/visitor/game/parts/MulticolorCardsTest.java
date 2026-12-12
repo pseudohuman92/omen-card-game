@@ -286,7 +286,7 @@ public class MulticolorCardsTest {
     UnitToken ally = board(unit(f.player), f.player);
     UnitToken enemy = board(unit(f.opponent), f.opponent);
     board(new PredictiveShielding(f.game, f.player.getId()), f.player);
-    board(new KnowledgeBastion(f.game, f.player.getId()), f.player);
+    board(new ContainmentTelemetryGrid(f.game, f.player.getId()), f.player);
     gain(BLUE);
     assertEquals(1, ally.getShield()); // PredictiveShielding gives 1{S}; KnowledgeBastion triggers on Forecast.
     gain(BLUE);
@@ -334,7 +334,7 @@ public class MulticolorCardsTest {
     assertEquals(6, ally.getAttack());
     corpse = discard(unit(f.player), f.player);
     before = f.player.deck.size();
-    play(new NecroticInquiry(f.game, f.player.getId()), ids(corpse));
+    play(new PostmortemAnalysis(f.game, f.player.getId()), ids(corpse));
     assertEquals(Hand, corpse.zone);
     assertEquals(before - 1, f.player.deck.size());
     assertEquals(8, f.game.getKnowledgeCount(f.player.getId(), BLUE));
@@ -346,7 +346,7 @@ public class MulticolorCardsTest {
     assertEquals(9, f.game.getKnowledgeCount(f.player.getId(), BLUE));
     victim = board(unit(f.player), f.player);
     before = f.player.deck.size();
-    play(new LastingTribute(f.game, f.player.getId()), ids(victim));
+    play(new FinalTribute(f.game, f.player.getId()), ids(victim));
     assertEquals(Discard_Pile, victim.zone);
     assertEquals(before - 1, f.player.deck.size());
     assertEquals(2, ally.getShield());
@@ -355,11 +355,11 @@ public class MulticolorCardsTest {
   @Test
   public void deathTriggersCapAndSelfDeathShields() {
     MnemonicReclaimer reclaimer = board(new MnemonicReclaimer(f.game, f.player.getId()), f.player);
-    CorpseGrafter grafter = board(new CorpseGrafter(f.game, f.player.getId()), f.player);
-    board(new SoulResearchFacility(f.game, f.player.getId()), f.player);
-    board(new DeathfedGrowth(f.game, f.player.getId()), f.player);
+    CorpseAssimilator grafter = board(new CorpseAssimilator(f.game, f.player.getId()), f.player);
+    board(new ThanatologyLaboratory(f.game, f.player.getId()), f.player);
+    board(new NecrobioticReactor(f.game, f.player.getId()), f.player);
     board(new MemorialWard(f.game, f.player.getId()), f.player);
-    board(new SanctuaryofRemains(f.game, f.player.getId()), f.player);
+    board(new ReliquaryoftheFallen(f.game, f.player.getId()), f.player);
     UnitToken first = board(unit(f.player), f.player);
     int beforeDeck = f.player.deck.size();
     int beforeHealth = f.player.damagable.getHealth();
@@ -398,7 +398,7 @@ public class MulticolorCardsTest {
   public void healthDamageSurvivalIgnoresFullyShieldedHits() {
     ArmoredSurvivor armored = board(new ArmoredSurvivor(f.game, f.player.getId()), f.player);
     LivingRampart rampart = board(new LivingRampart(f.game, f.player.getId()), f.player);
-    board(new BastionEvolution(f.game, f.player.getId()), f.player);
+    board(new ReactiveBioarmor(f.game, f.player.getId()), f.player);
     UnitToken enemy = board(unit(f.opponent), f.opponent);
     hit(enemy, armored, 1);
     hit(enemy, rampart, 1);
@@ -438,7 +438,7 @@ public class MulticolorCardsTest {
     attack(runner);
     attackDamage(runner, 2);
     assertEquals(7, f.game.getKnowledgeCount(f.player.getId(), BLUE));
-    WarbornEvolution warborn = board(new WarbornEvolution(f.game, f.player.getId()), f.player);
+    CombatAdaptation warborn = board(new CombatAdaptation(f.game, f.player.getId()), f.player);
     attackDamage(runner, 1);
     assertEquals(3, runner.getAttack());
     attackDamage(runner, 1);
@@ -462,7 +462,7 @@ public class MulticolorCardsTest {
     attackDamage(mutated, 1);
     assertEquals(4, mutated.getAttack()); // The watcher expired at turn end.
     RiotbornPredator predator = play(new RiotbornPredator(f.game, f.player.getId()));
-    RiotMutant riot = play(new RiotMutant(f.game, f.player.getId()));
+    BarricadeMutant riot = play(new BarricadeMutant(f.game, f.player.getId()));
     assertEquals(3, predator.getAttack());
     attackDamage(predator, 1);
     assertEquals(4, predator.getAttack());
@@ -478,10 +478,10 @@ public class MulticolorCardsTest {
     assertEquals(4, ally.getAttack());
     enemy = board(unit(f.opponent), f.opponent);
     int before = f.player.deck.size();
-    play(new CombustionFormula(f.game, f.player.getId()), ids(enemy));
+    play(new PrecisionDetonation(f.game, f.player.getId()), ids(enemy));
     assertEquals(Discard_Pile, enemy.zone);
     assertEquals(before - 1, f.player.deck.size());
-    CalculatedAssault ballistic = play(new CalculatedAssault(f.game, f.player.getId()));
+    BallisticAnalysis ballistic = play(new BallisticAnalysis(f.game, f.player.getId()));
     assertEquals(Play, ballistic.zone);
     assertTrue(ballistic.hasType(Card.CardType.Asset));
     ballistic.moveToZone(Hand);
@@ -507,9 +507,9 @@ public class MulticolorCardsTest {
     assertEquals(before, f.player.deck.size());
     assertEquals(Discard_Pile, enemy.zone);
     enemy = board(unit(f.opponent), f.opponent);
-    play(new AcceleratedWarhead(f.game, f.player.getId()));
+    play(new WarheadDrone(f.game, f.player.getId()));
     assertEquals(Discard_Pile, enemy.zone);
-    assertEquals(Play, play(new AcceleratedWarhead(f.game, f.player.getId())).zone);
+    assertEquals(Play, play(new WarheadDrone(f.game, f.player.getId())).zone);
   }
 
   @Test
@@ -532,7 +532,7 @@ public class MulticolorCardsTest {
     f.player.knowledgePool.put(RED, 1);
     UnitToken enemy = board(unit(f.opponent), f.opponent);
     int before = f.player.deck.size();
-    play(new CombustionFormula(f.game, f.player.getId()), ids(enemy));
+    play(new PrecisionDetonation(f.game, f.player.getId()), ids(enemy));
     assertEquals(1, enemy.getHealth());
     assertEquals(before, f.player.deck.size()); // Base Cantrip does not draw by type.
 
@@ -541,7 +541,7 @@ public class MulticolorCardsTest {
     enemy = board(unit(f.opponent), f.opponent);
     enemy.addShield(3, true);
     before = f.player.deck.size();
-    play(new CombustionFormula(f.game, f.player.getId()), ids(enemy));
+    play(new PrecisionDetonation(f.game, f.player.getId()), ids(enemy));
     assertEquals(Play, enemy.zone);
     assertEquals(before, f.player.deck.size());
     f.game.destroy(enemy.getId());
@@ -623,7 +623,7 @@ public class MulticolorCardsTest {
 
     knowledge(BLUE, 1, RED, 2);
     UnitToken enemy = board(unit(f.opponent), f.opponent);
-    CalculatedAssault ballistic = play(new CalculatedAssault(f.game, f.player.getId()));
+    BallisticAnalysis ballistic = play(new BallisticAnalysis(f.game, f.player.getId()));
     assertEquals(Play, ballistic.zone);
     gain(BLUE);
     assertEquals(2, enemy.getHealth()); // First {B} gain deals 1 damage to enemy.
@@ -641,7 +641,7 @@ public class MulticolorCardsTest {
 
     knowledge(BLUE, 2, RED, 2);
     enemy = board(unit(f.opponent), f.opponent);
-    play(new AcceleratedWarhead(f.game, f.player.getId()));
+    play(new WarheadDrone(f.game, f.player.getId()));
     assertEquals(1, enemy.getHealth());
     knowledge(GREEN, 2, RED, 1);
     enemy = board(unit(f.opponent), f.opponent);
@@ -667,7 +667,7 @@ public class MulticolorCardsTest {
     corpse = discard(unit(f.player), f.player);
     knowledge(BLUE, 1, PURPLE, 2);
     before = f.player.deck.size();
-    play(new NecroticInquiry(f.game, f.player.getId()), ids(corpse));
+    play(new PostmortemAnalysis(f.game, f.player.getId()), ids(corpse));
     assertEquals(before - 1, f.player.deck.size());
     assertEquals(1, f.game.getKnowledgeCount(f.player.getId(), BLUE));
 

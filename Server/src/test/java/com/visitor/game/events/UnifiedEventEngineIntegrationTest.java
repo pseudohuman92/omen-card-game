@@ -15,7 +15,7 @@ import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.protocol.ServerGameMessages;
 import com.visitor.protocol.Types;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;

@@ -1,17 +1,15 @@
 package com.visitor.sets.set2;
 
-import com.visitor.game.events.TypedFacts;
-import com.visitor.game.events.TypedObserver;
-
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
 import com.visitor.card.Card;
+import com.visitor.card.dsl.KnowledgeCost;
+import com.visitor.card.dsl.TriggerDsl;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.CounterMap;
 import java.util.UUID;
 
 public final class NeurogeneticCultivator extends Unit {
@@ -20,22 +18,23 @@ public final class NeurogeneticCultivator extends Unit {
         game,
         "Neurogenetic Cultivator",
         3,
-        cost(BLUE, 1, GREEN, 2),
-        "When this unit enters play, gain {B}.\n" +
-                "{B}{B}{G}{G} - Give another allied unit +1{A}/+1{H}.",
+        KnowledgeCost.of(BLUE, 1, GREEN, 2),
+        "When this unit enters play, gain {B}.\n"
+            + "{B}{B}{G}{G} - Give another allied unit +1{A}/+1{H}.",
         2,
         3,
         0,
         owner);
     subtypes.add(Mutant);
     subtypes.add(Scientist);
-    addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> {
-          game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId());
-          boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2
-              && game.getKnowledgeCount(controller, GREEN) >= 2;
-          if (!upgraded) return;
-          Card unit = chooseAlly(game, this, true, "Choose another allied unit to grow.");
-          if (unit != null) unit.addAttackAndHealth(1, 1, false);
-        }));
+    TriggerDsl.onSelfEnterPlay(this, () -> {
+      if (zone != Base.Zone.Play) return;
+      game.addKnowledge(controller, KnowledgeCost.blue(1), getId());
+      boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2
+          && game.getKnowledgeCount(controller, GREEN) >= 2;
+      if (!upgraded) return;
+      Card unit = chooseAlly(game, this, true, "Choose another allied unit to grow.");
+      if (unit != null) unit.addAttackAndHealth(1, 1, false);
+    });
   }
 }

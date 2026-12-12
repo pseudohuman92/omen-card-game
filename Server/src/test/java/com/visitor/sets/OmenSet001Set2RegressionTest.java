@@ -38,8 +38,8 @@ public class OmenSet001Set2RegressionTest {
     );
 
     private static final Set<String> SET1_PURE_DUAL_TOMES = Set.of(
-            "TransformYourself", "NeuromancyVolI", "ArtofWar", "EndlessSkies",
-            "DarkPhonebook", "DestructiveLeadership", "Naturality", "HorrorsinBattle",
+            "TheoriesofMutation", "NeuromancyVolI", "ArtofWar", "SystemsEngineering",
+            "AnatomyoftheDead", "BiologyofWarfare", "BiologicalEngineering", "HorrorsinBattle",
             "EternalLaw", "JustWar", "UniversalCompendium"
     );
 
@@ -138,13 +138,13 @@ public class OmenSet001Set2RegressionTest {
             Deck legacyDeck = new Deck(fixture.game, pid, new String[]{
                     "2;base.CrimsonWarmonger",
                     "1;base.Bioinformatics",
-                    "2;base.Stormtrooper"
+                    "2;base.CinderMilitant"
             });
             assertEquals(5, legacyDeck.size());
             Arraylist<String> exported = legacyDeck.toDeckList();
             assertTrue(exported.contains("2;set2.CrimsonWarmonger"));
             assertTrue(exported.contains("1;set2.Bioinformatics"));
-            assertTrue(exported.contains("2;base.Stormtrooper"));
+            assertTrue(exported.contains("2;base.CinderMilitant"));
         }
     }
 

@@ -82,9 +82,9 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
     public void killerUnusedBeforeAlphaToApexTransformRemainsActivatableOnce() throws Exception {
         fund(a, 10, GREEN, 3);
         AlphaPredator alpha = board(new AlphaPredator(g, a.getId()), a);
-        Stormtrooper victim1 = board(new Stormtrooper(g, b.getId()), b);
-        Stormtrooper victim2 = board(new Stormtrooper(g, b.getId()), b);
-        Stormtrooper victim3 = board(new Stormtrooper(g, b.getId()), b);
+        CinderMilitant victim1 = board(new CinderMilitant(g, b.getId()), b);
+        CinderMilitant victim2 = board(new CinderMilitant(g, b.getId()), b);
+        CinderMilitant victim3 = board(new CinderMilitant(g, b.getId()), b);
 
         // Kill victim1 via normal combat (no Killer activation).
         f.setPhase(Types.Phase.ATTACK, a.getId(), a.getId());
@@ -137,9 +137,9 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
     public void killerUsedBeforeAlphaToApexTransformStaysConsumedUntilLeaveAndReenterPlay() throws Exception {
         fund(a, 10, GREEN, 3);
         AlphaPredator alpha = board(new AlphaPredator(g, a.getId()), a);
-        Stormtrooper victim1 = board(new Stormtrooper(g, b.getId()), b);
-        Stormtrooper victim2 = board(new Stormtrooper(g, b.getId()), b);
-        Stormtrooper victim3 = board(new Stormtrooper(g, b.getId()), b);
+        CinderMilitant victim1 = board(new CinderMilitant(g, b.getId()), b);
+        CinderMilitant victim2 = board(new CinderMilitant(g, b.getId()), b);
+        CinderMilitant victim3 = board(new CinderMilitant(g, b.getId()), b);
 
         // Kill victim1 by activating AlphaPredator's Killer ability!
         Types.TargetingAbility killerAbility = alpha.toCardMessage().getActivatable().getActivateTargets(0);
@@ -199,17 +199,17 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         assertTrue(amalgamCheck.hasSubtype(Zombie));
         assertTrue(amalgamCheck.hasSubtype(Amalgam));
 
-        board(new Ressurrector(g, a.getId()), a);
+        board(new MortuaryReanimator(g, a.getId()), a);
 
         // 1) Lethal-damage allied non-Zombie death (health <= 0) must NOT create a Zombie.
-        Stormtrooper burned = board(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant burned = board(new CinderMilitant(g, a.getId()), a);
         g.dealDamage(burned.getId(), burned.getId(), 1);
         g.flushFacts();
         assertEquals(Discard_Pile, burned.zone);
         assertEquals(1, a.playArea.size());
 
         // 2) Enemy non-Zombie unit destroyed above 0{H} must NOT create a Zombie.
-        Stormtrooper enemy = board(new Stormtrooper(g, b.getId()), b);
+        CinderMilitant enemy = board(new CinderMilitant(g, b.getId()), b);
         g.destroy(enemy.getId());
         g.flushFacts();
         assertEquals(1, a.playArea.size());
@@ -231,7 +231,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         assertEquals(1, a.playArea.size());
 
         // 5) Allied non-Zombie unit destroyed/sacrificed above 0{H} DOES create a 2/2 Zombie!
-        Stormtrooper validSacrifice = board(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant validSacrifice = board(new CinderMilitant(g, a.getId()), a);
         g.destroy(validSacrifice.getId());
         g.flushFacts();
         assertEquals(2, a.playArea.size());
@@ -245,9 +245,9 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
 
     @Test
     public void mortuaryReanimatorTriggersUncappedWheneverEligibleAlliedNonZombieDiesAboveZeroHealth() {
-        board(new Ressurrector(g, a.getId()), a);
-        Stormtrooper first = board(new Stormtrooper(g, a.getId()), a);
-        Stormtrooper second = board(new Stormtrooper(g, a.getId()), a);
+        board(new MortuaryReanimator(g, a.getId()), a);
+        CinderMilitant first = board(new CinderMilitant(g, a.getId()), a);
+        CinderMilitant second = board(new CinderMilitant(g, a.getId()), a);
 
         g.destroy(first.getId());
         g.flushFacts();
@@ -290,8 +290,8 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         a.knowledgePool.put(PURPLE, 2);
         a.knowledgePool.put(GREEN, 2);
         QuantumTechnician tech = board(new QuantumTechnician(g, a.getId()), a);
-        CorpseGrafter grafter = board(new CorpseGrafter(g, a.getId()), a);
-        Stormtrooper corpse = discard(new Stormtrooper(g, a.getId()), a);
+        CorpseAssimilator grafter = board(new CorpseAssimilator(g, a.getId()), a);
+        CinderMilitant corpse = discard(new CinderMilitant(g, a.getId()), a);
 
         UUID techAbility = UUID.fromString(tech.toCardMessage().getActivatable().getActivateTargets(0).getId());
         Types.TargetingAbility grafterAbility = grafter.toCardMessage().getActivatable().getActivateTargets(0);
@@ -312,7 +312,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
                         selections(selectGroup(grafterAbility.getTargets(0), corpse.getId()))));
 
         f.setPhase(Types.Phase.MAIN_BEFORE, a.getId(), a.getId());
-        AcceleratedLearning fastAction = f.hand(new AcceleratedLearning(g, a.getId()), a);
+        AcceleratedCalibration fastAction = f.hand(new AcceleratedCalibration(g, a.getId()), a);
         g.playCard(a.getId(), fastAction.getId(), new Arraylist<>());
         g.pass(b.getId());
         assertEquals(a.getId(), g.activePlayer);
@@ -328,9 +328,9 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
     public void soulArchivistCountsExternalDiscardToHandReturnsAndSharesOncePerTurnAcrossKeeperTransform() throws Exception {
         fund(a, 10, PURPLE, 3);
         SoulArchivist archivist = board(new SoulArchivist(g, a.getId()), a);
-        Stormtrooper fodder1 = board(new Stormtrooper(g, a.getId()), a);
-        Stormtrooper corpse2 = discard(new Stormtrooper(g, a.getId()), a);
-        Stormtrooper corpse3 = discard(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant fodder1 = board(new CinderMilitant(g, a.getId()), a);
+        CinderMilitant corpse2 = discard(new CinderMilitant(g, a.getId()), a);
+        CinderMilitant corpse3 = discard(new CinderMilitant(g, a.getId()), a);
 
         g.destroy(fodder1.getId());
         g.flushFacts();
@@ -354,8 +354,8 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
                 keeper instanceof KeeperoftheDead);
 
         a.discardPile.clear();
-        Stormtrooper extraCorpse = discard(new Stormtrooper(g, a.getId()), a);
-        Stormtrooper sameTurnDeath = board(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant extraCorpse = discard(new CinderMilitant(g, a.getId()), a);
+        CinderMilitant sameTurnDeath = board(new CinderMilitant(g, a.getId()), a);
         g.destroy(sameTurnDeath.getId());
         g.flushFacts();
         assertEquals("KeeperoftheDead inherits same-turn once-per-turn usage across Transform",
@@ -363,7 +363,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         assertEquals(Discard_Pile, sameTurnDeath.zone);
 
         advanceGlobalTurnAndStart(a);
-        Stormtrooper nextTurnDeath = board(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant nextTurnDeath = board(new CinderMilitant(g, a.getId()), a);
         g.destroy(nextTurnDeath.getId());
         g.flushFacts();
         assertEquals(Hand, extraCorpse.zone);
@@ -380,7 +380,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         tome.zone = Deck;
         a.deck.add(tome);
         a.deck.add(threeCost);
-        Stormtrooper filler = new Stormtrooper(g, a.getId());
+        CinderMilitant filler = new CinderMilitant(g, a.getId());
         filler.zone = Deck;
         a.deck.add(filler);
 
@@ -401,7 +401,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         a.knowledgePool.put(BLUE, 2);
         a.knowledgePool.put(GREEN, 2);
 
-        Stormtrooper corpse = discard(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant corpse = discard(new CinderMilitant(g, a.getId()), a);
         ForbiddenResurrection resurrection = f.hand(new ForbiddenResurrection(g, a.getId()), a);
         Types.Targeting resTarget = resurrection.toCardMessage().getPlayable().getPlayTargets(0);
         g.playCard(a.getId(), resurrection.getId(), selections(selectGroup(resTarget, corpse.getId())));
@@ -411,7 +411,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         assertEquals(Discard_Pile, resurrection.zone);
         assertEquals("Full target invalidation skips printed Debt 3", 0, g.getDebtDue(a.getId()));
 
-        Stormtrooper doomedAlly = board(new Stormtrooper(g, a.getId()), a);
+        CinderMilitant doomedAlly = board(new CinderMilitant(g, a.getId()), a);
         EvolutionaryInsight insight = f.hand(new EvolutionaryInsight(g, a.getId()), a);
         Types.Targeting insightTarget = insight.toCardMessage().getPlayable().getPlayTargetsList().stream()
                 .filter(t -> t.getMaxTargets() > 0).findFirst().get();

@@ -2,7 +2,7 @@
   "set": "base",
   "cards": [
     {
-      "id": "base.ASoulforASoul",
+      "id": "base.ASoulforaSoul",
       "name": "A Soul for a Soul",
       "types": [
         "Action"
@@ -57,7 +57,7 @@
       ]
     },
     {
-      "id": "base.AcceleratedLearning",
+      "id": "base.AcceleratedCalibration",
       "name": "Accelerated Calibration",
       "types": [
         "Action"
@@ -111,7 +111,7 @@
       ]
     },
     {
-      "id": "base.AirBlaster",
+      "id": "base.GuardianDrone",
       "name": "Guardian Drone",
       "types": [
         "Unit"
@@ -183,7 +183,7 @@
       ]
     },
     {
-      "id": "base.AmmoFactory",
+      "id": "base.SalvageOrdnanceShop",
       "name": "Salvage Ordnance Shop",
       "types": [
         "Asset"
@@ -267,7 +267,7 @@
       ]
     },
     {
-      "id": "base.Assassin",
+      "id": "base.ThresholdAssassin",
       "name": "Threshold Assassin",
       "types": [
         "Unit"
@@ -304,7 +304,7 @@
       ]
     },
     {
-      "id": "base.Banish",
+      "id": "base.Interdiction",
       "name": "Interdiction",
       "types": [
         "Action"
@@ -332,7 +332,7 @@
       ]
     },
     {
-      "id": "base.Barracks",
+      "id": "base.StrikeCellSafehouse",
       "name": "Strike Cell Safehouse",
       "types": [
         "Asset"
@@ -358,7 +358,7 @@
       ]
     },
     {
-      "id": "base.BlitzRobbers",
+      "id": "base.ShockRaiders",
       "name": "Shock Raiders",
       "types": [
         "Unit"
@@ -592,7 +592,7 @@
       ]
     },
     {
-      "id": "base.CognitiveOverseer",
+      "id": "base.CognitiveDirector",
       "name": "Cognitive Director",
       "types": [
         "Unit"
@@ -625,7 +625,7 @@
       ]
     },
     {
-      "id": "base.Contagion",
+      "id": "base.FinalForeclosure",
       "name": "Final Foreclosure",
       "types": [
         "Action"
@@ -687,7 +687,7 @@
       ]
     },
     {
-      "id": "base.DarkPhonebook",
+      "id": "base.AnatomyoftheDead",
       "name": "Anatomy of the Dead",
       "types": [
         "Tome"
@@ -711,7 +711,7 @@
       ]
     },
     {
-      "id": "base.DeploymentTruck",
+      "id": "base.TroopCarrier",
       "name": "Troop Carrier",
       "types": [
         "Unit"
@@ -746,7 +746,7 @@
       ]
     },
     {
-      "id": "base.DestructiveLeadership",
+      "id": "base.BiologyofWarfare",
       "name": "Biology of Warfare",
       "types": [
         "Tome"
@@ -770,7 +770,7 @@
       ]
     },
     {
-      "id": "base.Disassemble",
+      "id": "base.ForcedWithdrawal",
       "name": "Forced Withdrawal",
       "types": [
         "Action"
@@ -835,7 +835,7 @@
       ]
     },
     {
-      "id": "base.Drone",
+      "id": "base.ReconDrone",
       "name": "Recon Drone",
       "types": [
         "Unit"
@@ -906,7 +906,7 @@
       ]
     },
     {
-      "id": "base.EndlessSkies",
+      "id": "base.SystemsEngineering",
       "name": "Systems Engineering",
       "types": [
         "Tome"
@@ -930,7 +930,7 @@
       ]
     },
     {
-      "id": "base.EnergyConversion",
+      "id": "base.CognitiveTransduction",
       "name": "Cognitive Transduction",
       "types": [
         "Action"
@@ -984,7 +984,7 @@
       ]
     },
     {
-      "id": "base.EternalSpawn",
+      "id": "base.DeathlessSpawn",
       "name": "Deathless Spawn",
       "types": [
         "Unit"
@@ -1085,7 +1085,7 @@
       ]
     },
     {
-      "id": "base.ExperimentalSerum",
+      "id": "base.MutagenicSerum",
       "name": "Mutagenic Serum",
       "types": [
         "Action"
@@ -1139,7 +1139,7 @@
       ]
     },
     {
-      "id": "base.FireAtWill",
+      "id": "base.BarricadeVolley",
       "name": "Barricade Volley",
       "types": [
         "Action"
@@ -1165,7 +1165,7 @@
       ]
     },
     {
-      "id": "base.FlameStrike",
+      "id": "base.IncendiaryStrike",
       "name": "Incendiary Strike",
       "types": [
         "Action"
@@ -1191,7 +1191,7 @@
       ]
     },
     {
-      "id": "base.FlameSweep",
+      "id": "base.ScorchedEarth",
       "name": "Scorched Earth",
       "types": [
         "Action"
@@ -1287,7 +1287,7 @@
       ]
     },
     {
-      "id": "base.Fortress",
+      "id": "base.MobileFortress",
       "name": "Mobile Fortress",
       "types": [
         "Unit"
@@ -1324,7 +1324,7 @@
       ]
     },
     {
-      "id": "set2.GravefrontRecruiter",
+      "id": "set2.GravefrontSummoner",
       "name": "Gravefront Summoner",
       "types": [
         "Unit"
@@ -1358,7 +1358,7 @@
       ]
     },
     {
-      "id": "base.HitTeam",
+      "id": "base.BreachCell",
       "name": "Breach Cell",
       "types": [
         "Unit"
@@ -1418,7 +1418,7 @@
       ]
     },
     {
-      "id": "base.InfuseLife",
+      "id": "base.BloodCommunion",
       "name": "Blood Communion",
       "types": [
         "Action"
@@ -1446,7 +1446,7 @@
       ]
     },
     {
-      "id": "base.JuniorResearcher",
+      "id": "base.FieldObserver",
       "name": "Field Observer",
       "types": [
         "Unit"
@@ -1503,7 +1503,7 @@
       ]
     },
     {
-      "id": "base.KnowledgeHarvester",
+      "id": "base.CognitiveConverter",
       "name": "Cognitive Converter",
       "types": [
         "Unit"
@@ -1536,7 +1536,7 @@
       ]
     },
     {
-      "id": "base.KnowledgeOverload",
+      "id": "base.NeuralOverload",
       "name": "Neural Overload",
       "types": [
         "Action"
@@ -1620,7 +1620,7 @@
       ]
     },
     {
-      "id": "base.MassUpgrade",
+      "id": "base.CombatRetrofit",
       "name": "Combat Retrofit",
       "types": [
         "Action"
@@ -1646,7 +1646,7 @@
       ]
     },
     {
-      "id": "base.MutationCatalyst",
+      "id": "base.StrainGraftkeeper",
       "name": "Strain Graftkeeper",
       "types": [
         "Unit"
@@ -1679,7 +1679,7 @@
       ]
     },
     {
-      "id": "base.MysticalMixology",
+      "id": "base.TheBookofBlood",
       "name": "The Book of Blood",
       "types": [
         "Tome"
@@ -1703,7 +1703,7 @@
       ]
     },
     {
-      "id": "base.Naturality",
+      "id": "base.BiologicalEngineering",
       "name": "Biological Engineering",
       "types": [
         "Tome"
@@ -1727,7 +1727,7 @@
       ]
     },
     {
-      "id": "base.Necropainter",
+      "id": "base.MortuaryArtist",
       "name": "Mortuary Artist",
       "types": [
         "Unit"
@@ -1823,7 +1823,7 @@
       ]
     },
     {
-      "id": "base.NuclearBlast",
+      "id": "base.AlchemicalCataclysm",
       "name": "Alchemical Cataclysm",
       "types": [
         "Action"
@@ -1849,7 +1849,7 @@
       ]
     },
     {
-      "id": "base.OptimalPrimo",
+      "id": "base.DirectorateApexRig",
       "name": "Directorate Apex Rig",
       "types": [
         "Unit"
@@ -1911,7 +1911,7 @@
       ]
     },
     {
-      "id": "base.OutofCommision",
+      "id": "base.ForeclosureMark",
       "name": "Foreclosure Mark",
       "types": [
         "Action"
@@ -1975,7 +1975,7 @@
       ]
     },
     {
-      "id": "base.PathofEnlightenment",
+      "id": "base.DoctrineofOrder",
       "name": "Doctrine of Order",
       "types": [
         "Tome"
@@ -2036,7 +2036,7 @@
       ]
     },
     {
-      "id": "base.PersonalRelations",
+      "id": "base.PrinciplesofAdaptation",
       "name": "Principles of Adaptation",
       "types": [
         "Tome"
@@ -2093,7 +2093,7 @@
       ]
     },
     {
-      "id": "base.Prefire",
+      "id": "base.IncendiaryDoctrine",
       "name": "Incendiary Doctrine",
       "types": [
         "Asset"
@@ -2119,7 +2119,7 @@
       ]
     },
     {
-      "id": "base.Prick",
+      "id": "base.CheapShot",
       "name": "Cheap Shot",
       "types": [
         "Action"
@@ -2147,7 +2147,7 @@
       ]
     },
     {
-      "id": "base.Prohibit",
+      "id": "base.ExclusionOrder",
       "name": "Exclusion Order",
       "types": [
         "Action"
@@ -2293,7 +2293,7 @@
       ]
     },
     {
-      "id": "base.RapidRegenerator",
+      "id": "base.RegenerativeMutant",
       "name": "Regenerative Mutant",
       "types": [
         "Unit"
@@ -2404,7 +2404,7 @@
       ]
     },
     {
-      "id": "base.Reanimator",
+      "id": "base.ReanimationChamber",
       "name": "Reanimation Chamber",
       "types": [
         "Asset"
@@ -2430,7 +2430,7 @@
       ]
     },
     {
-      "id": "base.ResearchLaboratory",
+      "id": "base.PredictiveResearchLab",
       "name": "Predictive Research Lab",
       "types": [
         "Asset"
@@ -2456,7 +2456,7 @@
       ]
     },
     {
-      "id": "base.Ressurrector",
+      "id": "base.MortuaryReanimator",
       "name": "Mortuary Reanimator",
       "types": [
         "Unit"
@@ -2526,7 +2526,7 @@
       ]
     },
     {
-      "id": "base.ShieldBarrage",
+      "id": "base.BarrierDischarge",
       "name": "Barrier Discharge",
       "types": [
         "Action"
@@ -2610,7 +2610,7 @@
       ]
     },
     {
-      "id": "base.Stormtrooper",
+      "id": "base.CinderMilitant",
       "name": "Cinder Militant",
       "types": [
         "Unit"
@@ -2669,7 +2669,7 @@
       ]
     },
     {
-      "id": "base.TacticalGenius",
+      "id": "base.FieldTactician",
       "name": "Field Tactician",
       "types": [
         "Unit"
@@ -2795,7 +2795,7 @@
       ]
     },
     {
-      "id": "base.TransformYourself",
+      "id": "base.TheoriesofMutation",
       "name": "Theories of Mutation",
       "types": [
         "Tome"
@@ -3034,7 +3034,7 @@
       ]
     },
     {
-      "id": "base.CalculatedErasure",
+      "id": "base.SpatialDisplacement",
       "name": "Spatial Displacement",
       "types": [
         "Action"
@@ -3198,7 +3198,7 @@
       ]
     },
     {
-      "id": "base.PhaseInterceptor",
+      "id": "base.PhaseDisruptor",
       "name": "Phase Disruptor",
       "types": [
         "Unit"
@@ -3268,7 +3268,7 @@
       ]
     },
     {
-      "id": "base.GeneticMemory",
+      "id": "base.GeneticReconstruction",
       "name": "Genetic Reconstruction",
       "types": [
         "Action"
@@ -3436,7 +3436,7 @@
       ]
     },
     {
-      "id": "base.GreaterSacrifice",
+      "id": "base.RiteofRevelation",
       "name": "Rite of Revelation",
       "types": [
         "Action"
@@ -3654,7 +3654,7 @@
       ]
     },
     {
-      "id": "base.CommandCenter",
+      "id": "base.CombatIntelligenceCenter",
       "name": "Combat Intelligence Center",
       "types": [
         "Asset"
@@ -3896,7 +3896,7 @@
       ]
     },
     {
-      "id": "set2.CombustionFormula",
+      "id": "set2.PrecisionDetonation",
       "name": "Precision Detonation",
       "types": [
         "Action"
@@ -3981,7 +3981,7 @@
       ]
     },
     {
-      "id": "set2.CorpseGrafter",
+      "id": "set2.CorpseAssimilator",
       "name": "Corpse Assimilator",
       "types": [
         "Unit"
@@ -4414,7 +4414,7 @@
       ]
     },
     {
-      "id": "set2.NecroticInquiry",
+      "id": "set2.PostmortemAnalysis",
       "name": "Postmortem Analysis",
       "types": [
         "Action"
@@ -4441,7 +4441,7 @@
       ]
     },
     {
-      "id": "set2.SoulResearchFacility",
+      "id": "set2.ThanatologyLaboratory",
       "name": "Thanatology Laboratory",
       "types": [
         "Asset"
@@ -4504,7 +4504,7 @@
       ]
     },
     {
-      "id": "set2.CalculatedAssault",
+      "id": "set2.BallisticAnalysis",
       "name": "Ballistic Analysis",
       "types": [
         "Asset"
@@ -4531,7 +4531,7 @@
       ]
     },
     {
-      "id": "set2.AcceleratedWarhead",
+      "id": "set2.WarheadDrone",
       "name": "Warhead Drone",
       "types": [
         "Unit"
@@ -4630,7 +4630,7 @@
       ]
     },
     {
-      "id": "set2.KnowledgeBastion",
+      "id": "set2.ContainmentTelemetryGrid",
       "name": "Containment Telemetry Grid",
       "types": [
         "Asset"
@@ -4718,7 +4718,7 @@
       ]
     },
     {
-      "id": "set2.DeathfedGrowth",
+      "id": "set2.NecrobioticReactor",
       "name": "Necrobiotic Reactor",
       "types": [
         "Asset"
@@ -4745,7 +4745,7 @@
       ]
     },
     {
-      "id": "set2.RiotMutant",
+      "id": "set2.BarricadeMutant",
       "name": "Barricade Mutant",
       "types": [
         "Unit"
@@ -4810,7 +4810,7 @@
       ]
     },
     {
-      "id": "set2.WarbornEvolution",
+      "id": "set2.CombatAdaptation",
       "name": "Combat Adaptation",
       "types": [
         "Asset"
@@ -4900,7 +4900,7 @@
       ]
     },
     {
-      "id": "set2.BastionEvolution",
+      "id": "set2.ReactiveBioarmor",
       "name": "Reactive Bioarmor",
       "types": [
         "Asset"
@@ -4961,7 +4961,7 @@
       ]
     },
     {
-      "id": "set2.LastingTribute",
+      "id": "set2.FinalTribute",
       "name": "Final Tribute",
       "types": [
         "Action"
@@ -4988,7 +4988,7 @@
       ]
     },
     {
-      "id": "set2.SanctuaryofRemains",
+      "id": "set2.ReliquaryoftheFallen",
       "name": "Reliquary of the Fallen",
       "types": [
         "Asset"
@@ -5302,7 +5302,7 @@
       ]
     },
     {
-      "id": "base.EmergencyOverdrive",
+      "id": "base.OverdrawnGrid",
       "name": "Overdrawn Grid",
       "types": [
         "Action"
@@ -5368,7 +5368,7 @@
       ]
     },
     {
-      "id": "base.BorrowedVictory",
+      "id": "base.BurntheBarricades",
       "name": "Burn the Barricades",
       "types": [
         "Action"
@@ -5396,7 +5396,7 @@
       ]
     },
     {
-      "id": "set2.LastCredit",
+      "id": "set2.DesperateBargain",
       "name": "Desperate Bargain",
       "types": [
         "Action"
@@ -6100,7 +6100,7 @@
       ]
     },
     {
-      "id": "base.NeuralAscendant",
+      "id": "base.NeuralSavant",
       "name": "Neural Savant",
       "types": [
         "Unit"
@@ -6134,7 +6134,7 @@
       ]
     },
     {
-      "id": "base.RecoveredAberration",
+      "id": "base.ReconstitutedSpecimen",
       "name": "Reconstituted Specimen",
       "types": [
         "Unit"
@@ -6208,7 +6208,7 @@
       ]
     },
     {
-      "id": "base.PactAscendant",
+      "id": "base.ExaltedPactkeeper",
       "name": "Exalted Pactkeeper",
       "types": [
         "Unit"
@@ -6244,7 +6244,7 @@
       ]
     },
     {
-      "id": "base.VeteranHitTeam",
+      "id": "base.VeteranBreachCell",
       "name": "Veteran Breach Cell",
       "types": [
         "Unit"
@@ -6500,7 +6500,7 @@
       ]
     },
     {
-      "id": "base.ImmortalMutant",
+      "id": "base.UndyingMutant",
       "name": "Undying Mutant",
       "types": [
         "Unit"
@@ -6538,7 +6538,7 @@
       ]
     },
     {
-      "id": "base.Deathbringer",
+      "id": "base.SwornExecutioner",
       "name": "Sworn Executioner",
       "types": [
         "Unit"
@@ -6575,7 +6575,7 @@
       ]
     },
     {
-      "id": "base.SoulPainter",
+      "id": "base.SoulSculptor",
       "name": "Soul Sculptor",
       "types": [
         "Unit"
@@ -6790,7 +6790,7 @@
       ]
     },
     {
-      "id": "base.Citadel",
+      "id": "base.MobileBulwark",
       "name": "Mobile Bulwark",
       "types": [
         "Unit"
@@ -6827,7 +6827,7 @@
       ]
     },
     {
-      "id": "base.AegisHighCommander",
+      "id": "base.AegisSectorDirector",
       "name": "Aegis Sector Director",
       "types": [
         "Unit"
@@ -7061,7 +7061,7 @@
       ]
     },
     {
-      "id": "base.WeaponsDevelopmentFacility",
+      "id": "base.ClandestineOrdnanceShop",
       "name": "Clandestine Ordnance Shop",
       "types": [
         "Asset"
@@ -7286,7 +7286,7 @@
       ]
     },
     {
-      "id": "base.EvolutionaryOverseer",
+      "id": "base.AscendantCultivator",
       "name": "Ascendant Cultivator",
       "types": [
         "Unit"
@@ -7605,7 +7605,7 @@
       ]
     },
     {
-      "id": "base.TheTheoryofEverything",
+      "id": "base.TheUnifiedTheorem",
       "name": "The Unified Theorem",
       "types": [
         "Asset"
@@ -7683,7 +7683,7 @@
       ]
     },
     {
-      "id": "base.TotalWar",
+      "id": "base.TotalInsurrection",
       "name": "Total Insurrection",
       "types": [
         "Asset"
@@ -7709,7 +7709,7 @@
       ]
     },
     {
-      "id": "base.AbsoluteDominion",
+      "id": "base.TotalContainmentMandate",
       "name": "Total Containment Mandate",
       "types": [
         "Asset"

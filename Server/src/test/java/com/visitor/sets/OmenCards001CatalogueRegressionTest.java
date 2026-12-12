@@ -244,22 +244,22 @@ public class OmenCards001CatalogueRegressionTest extends OmenCards001TestSupport
     @Test
     public void deckImportResolvesCollectibleRenamedCardsByClassIdAndRejectsGeneratedIds() {
         com.visitor.game.Deck imported = new com.visitor.game.Deck(g, a.getId(), new String[]{
-                "1;base.Ressurrector",
-                "1;base.Banish",
-                "1;base.KnowledgeOverload",
+                "1;base.MortuaryReanimator",
+                "1;base.Interdiction",
+                "1;base.NeuralOverload",
                 "1;base.SanctuaryofRemains",
-                "1;base.ShieldBarrage",
-                "1;base.CommandCenter"
+                "1;base.BarrierDischarge",
+                "1;base.CombatIntelligenceCenter"
         });
         assertEquals(6, imported.size());
         Map<Class<?>, String> byClass = new HashMap<>();
         for (Card card : imported) byClass.put(card.getClass(), card.name);
-        assertEquals("Mortuary Reanimator", byClass.get(Ressurrector.class));
-        assertEquals("Interdiction", byClass.get(Banish.class));
-        assertEquals("Neural Overload", byClass.get(KnowledgeOverload.class));
-        assertEquals("Reliquary of the Fallen", byClass.get(SanctuaryofRemains.class));
-        assertEquals("Barrier Discharge", byClass.get(ShieldBarrage.class));
-        assertEquals("Combat Intelligence Center", byClass.get(CommandCenter.class));
+        assertEquals("Mortuary Reanimator", byClass.get(MortuaryReanimator.class));
+        assertEquals("Interdiction", byClass.get(Interdiction.class));
+        assertEquals("Neural Overload", byClass.get(NeuralOverload.class));
+        assertEquals("Reliquary of the Fallen", byClass.get(ReliquaryoftheFallen.class));
+        assertEquals("Barrier Discharge", byClass.get(BarrierDischarge.class));
+        assertEquals("Combat Intelligence Center", byClass.get(CombatIntelligenceCenter.class));
 
         assertThrows(
                 IllegalArgumentException.class,

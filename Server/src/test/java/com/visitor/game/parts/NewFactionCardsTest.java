@@ -116,7 +116,7 @@ public class NewFactionCardsTest {
 
         SecurityOfficer decked = board(new SecurityOfficer(f.game, f.opponent.getId()), f.opponent);
         f.player.addKnowledge(new CounterMap<>(BLUE, 2));
-        play(new CalculatedErasure(f.game, f.player.getId()), ids(decked));
+        play(new SpatialDisplacement(f.game, f.player.getId()), ids(decked));
         assertEquals(Deck, decked.zone);
         assertSame(decked, f.opponent.deck.get(Math.min(3, f.opponent.deck.size() - 1)));
 
@@ -134,7 +134,7 @@ public class NewFactionCardsTest {
     @Test public void blueRitualsBounceBelowTheirUpgradeThresholds() {
         fund(BLUE, 3);
         SecurityOfficer first = board(new SecurityOfficer(f.game, f.opponent.getId()), f.opponent);
-        play(new CalculatedErasure(f.game, f.player.getId()), ids(first));
+        play(new SpatialDisplacement(f.game, f.player.getId()), ids(first));
         assertEquals(Deck, first.zone);
         assertSame(first, f.opponent.deck.get(Math.min(2, f.opponent.deck.size() - 1)));
         fund(BLUE, 1);
@@ -174,12 +174,12 @@ public class NewFactionCardsTest {
     @Test public void phaseInterceptorAndSingularityUseBlueThresholds() {
         fund(BLUE, 3);
         SecurityOfficer enemy = board(new SecurityOfficer(f.game, f.opponent.getId()), f.opponent);
-        play(new PhaseInterceptor(f.game, f.player.getId()));
+        play(new PhaseDisruptor(f.game, f.player.getId()));
         assertTrue(enemy.isDepleted());
         f.player.addKnowledge(new CounterMap<>(BLUE, 1));
         SecurityOfficer second = board(new SecurityOfficer(f.game, f.opponent.getId()), f.opponent);
         enemy.returnToHand();
-        play(new PhaseInterceptor(f.game, f.player.getId()));
+        play(new PhaseDisruptor(f.game, f.player.getId()));
         assertEquals(Hand, second.zone);
         SingularityManifestation singularity = board(new SingularityManifestation(f.game, f.player.getId()), f.player);
         assertEquals(5, singularity.getAttack());
@@ -209,7 +209,7 @@ public class NewFactionCardsTest {
         assertEquals(Discard_Pile, enemy.zone);
 
         SecurityOfficer hunter = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
-        Stormtrooper victim = board(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+        CinderMilitant victim = board(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
         play(new SavagePounce(f.game, f.player.getId()), ids(hunter), ids(victim));
         assertEquals(Discard_Pile, victim.zone);
         assertEquals(2, hunter.getAttack());
@@ -264,8 +264,8 @@ public class NewFactionCardsTest {
         assertEquals(4, ally.getHealth());
         play(new ApexPredation(f.game, f.player.getId()), ids(ally), ids());
         assertEquals(5, ally.getHealth());
-        Stormtrooper e1 = board(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-        Stormtrooper e2 = board(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+        CinderMilitant e1 = board(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
+        CinderMilitant e2 = board(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
         play(new ApexPredation(f.game, f.player.getId()), ids(ally), ids(e1, e2));
         assertEquals(Discard_Pile, e1.zone);
         assertEquals(Discard_Pile, e2.zone);
@@ -276,7 +276,7 @@ public class NewFactionCardsTest {
         SecurityOfficer unit = new SecurityOfficer(f.game, f.player.getId());
         unit.zone = Deck;
         f.player.deck.add(0, unit);
-        play(new GeneticMemory(f.game, f.player.getId()));
+        play(new GeneticReconstruction(f.game, f.player.getId()));
         assertEquals(Hand, unit.zone);
         assertEquals(2, unit.getAttack());
         assertEquals(4, unit.getHealth());
@@ -290,9 +290,9 @@ public class NewFactionCardsTest {
     @Test public void survivalAndStrategicReinforcementsRouteChosenCardsAndShields() {
         fund(GREEN, 4);
         f.player.deck.clear();
-        Card u1 = new Stormtrooper(f.game, f.player.getId());
+        Card u1 = new CinderMilitant(f.game, f.player.getId());
         Card u2 = new SecurityOfficer(f.game, f.player.getId());
-        Card other = new AcceleratedLearning(f.game, f.player.getId());
+        Card other = new AcceleratedCalibration(f.game, f.player.getId());
         Card tail = new CombatSupplies(f.game, f.player.getId());
         for (Card c : new Card[]{u1, other, u2, tail}) { c.zone = Deck; f.player.deck.add(c); }
         play(new SurvivaloftheFittest(f.game, f.player.getId()));
@@ -303,7 +303,7 @@ public class NewFactionCardsTest {
         assertSame(tail, f.player.deck.get(1));
 
         f.player.addKnowledge(new CounterMap<>(YELLOW, 2));
-        Card search = new Stormtrooper(f.game, f.player.getId());
+        Card search = new CinderMilitant(f.game, f.player.getId());
         search.zone = Deck;
         f.player.deck.add(search);
         SecurityOfficer recipient1 = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
@@ -354,7 +354,7 @@ public class NewFactionCardsTest {
     @Test public void purpleRecursionAndSacrificeUsePrintedCostAndOneHealthPayment() {
         fund(PURPLE, 4);
         SecurityOfficer first = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
-        Stormtrooper second = board(new Stormtrooper(f.game, f.player.getId()), f.player);
+        CinderMilitant second = board(new CinderMilitant(f.game, f.player.getId()), f.player);
         f.game.destroy(first.getId());
         f.game.destroy(second.getId());
         f.game.flushFacts();
@@ -367,7 +367,7 @@ public class NewFactionCardsTest {
         SecurityOfficer victim = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         int deck = f.player.deck.size();
         int before = f.player.damagable.getHealth();
-        play(new GreaterSacrifice(f.game, f.player.getId()), ids(victim));
+        play(new RiteofRevelation(f.game, f.player.getId()), ids(victim));
         assertEquals(Discard_Pile, victim.zone);
         assertEquals(deck - 1, f.player.deck.size());
         assertEquals(before + 2, f.player.damagable.getHealth());
@@ -382,12 +382,12 @@ public class NewFactionCardsTest {
             f.game.flushFacts();
         });
         assertEquals(Hand, first.zone);
-        Stormtrooper second = board(new Stormtrooper(f.game, f.player.getId()), f.player);
+        CinderMilitant second = board(new CinderMilitant(f.game, f.player.getId()), f.player);
         f.game.destroy(second.getId());
         f.game.flushFacts();
         assertEquals(Discard_Pile, second.zone);
         f.game.publishFact(TestFacts.turnStart(f.opponent.getId()), true);
-        Stormtrooper third = board(new Stormtrooper(f.game, f.player.getId()), f.player);
+        CinderMilitant third = board(new CinderMilitant(f.game, f.player.getId()), f.player);
         runWithForecast(() -> {
             f.game.destroy(third.getId());
             f.game.flushFacts();
@@ -402,7 +402,7 @@ public class NewFactionCardsTest {
         AegisCommander victim = board(new AegisCommander(f.game, f.player.getId()), f.player);
         int health = f.player.damagable.getHealth();
         int deck = f.player.deck.size();
-        play(new GreaterSacrifice(f.game, f.player.getId()), ids(victim));
+        play(new RiteofRevelation(f.game, f.player.getId()), ids(victim));
         assertEquals(deck - 3, f.player.deck.size());
         assertEquals(health, f.player.damagable.getHealth());
     }
@@ -438,7 +438,7 @@ public class NewFactionCardsTest {
 
     @Test public void attackDeclarationAndUnshieldedPlayerDamageRecordTurnHistory() {
         fund(RED, 2);
-        Stormtrooper attacker = board(new Stormtrooper(f.game, f.player.getId()), f.player);
+        CinderMilitant attacker = board(new CinderMilitant(f.game, f.player.getId()), f.player);
         f.setPhase(Types.Phase.ATTACK, f.player.getId(), f.player.getId());
         Types.AttackerAssignment assignment = Types.AttackerAssignment.newBuilder()
                 .setAttackerId(attacker.getId().toString()).setAttacksTo(f.opponent.getId().toString()).build();
@@ -454,7 +454,7 @@ public class NewFactionCardsTest {
     @Test public void yellowShieldAssetsAndDrawIgnoreFullyAbsorbedHits() {
         fund(YELLOW, 3);
         SecurityOfficer ally = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
-        board(new CommandCenter(f.game, f.player.getId()), f.player);
+        board(new CombatIntelligenceCenter(f.game, f.player.getId()), f.player);
         int deck = f.player.deck.size();
         ally.receiveDamage(new Damage(1), null);
         f.game.flushFacts();

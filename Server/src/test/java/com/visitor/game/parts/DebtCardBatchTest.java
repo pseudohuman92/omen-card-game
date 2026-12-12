@@ -56,9 +56,9 @@ public class DebtCardBatchTest {
                 new InfernalContract(f.game, f.player.getId()),
                 new SoulBroker(f.game, f.player.getId()),
                 new CreditorofSouls(f.game, f.player.getId()),
-                new EmergencyOverdrive(f.game, f.player.getId()),
-                new LastCredit(f.game, f.player.getId()),
-                new BorrowedVictory(f.game, f.player.getId()),
+                new OverdrawnGrid(f.game, f.player.getId()),
+                new DesperateBargain(f.game, f.player.getId()),
+                new BurntheBarricades(f.game, f.player.getId()),
                 new ForbiddenResurrection(f.game, f.player.getId()),
                 new DoomsdayCultist(f.game, f.player.getId()),
                 new InfernalAccountant(f.game, f.player.getId())
@@ -197,12 +197,12 @@ public class DebtCardBatchTest {
         try (GameTestFixture f = new GameTestFixture()) {
             f.player.deck.clear();
             int opponentDebt = f.game.getDebtDue(f.opponent.getId());
-            EmergencyOverdrive reserve = new EmergencyOverdrive(f.game, f.player.getId());
+            OverdrawnGrid reserve = new OverdrawnGrid(f.game, f.player.getId());
             reserve.zone = Base.Zone.Stack;
             reserve.resolve();
             assertEquals(3, f.game.getDebtDue(f.player.getId()));
             assertEquals(opponentDebt, f.game.getDebtDue(f.opponent.getId()));
-            LastCredit bargain = new LastCredit(f.game, f.player.getId());
+            DesperateBargain bargain = new DesperateBargain(f.game, f.player.getId());
             bargain.zone = Base.Zone.Stack;
             bargain.resolve();
             assertEquals(7, f.game.getDebtDue(f.player.getId()));

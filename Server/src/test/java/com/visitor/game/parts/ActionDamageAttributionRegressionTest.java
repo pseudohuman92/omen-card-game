@@ -14,7 +14,7 @@ public class ActionDamageAttributionRegressionTest {
     @Test public void damageEventRetainsActualTargetAndPositiveHealthDamage() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             TypedFacts.DamageDealt damage = TestFacts.damage(action, enemy.getId(), new Damage(2), enemy);
             assertEquals(action.getId(), damage.sourceCardId());
             assertEquals(enemy.getId(), damage.targetId());
@@ -33,7 +33,7 @@ public class ActionDamageAttributionRegressionTest {
     @Test public void queuedActionDamageAndKillPreserveEventTimeControllers() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             TypedFacts.DamageDealt damage = TestFacts.damage(action, enemy.getId(), new Damage(2), enemy);
             TypedFacts.ActionUnitKilled kill = TestFacts.actionUnitKilled(action, enemy);
             action.controller = f.opponent.getId();
@@ -50,7 +50,7 @@ public class ActionDamageAttributionRegressionTest {
             ChainReaction reaction = f.play(new ChainReaction(f.game, f.player.getId()), f.player);
             reaction.enterPlay();
             ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             int before = f.player.hand.size();
             TypedFacts.ActionUnitKilled kill = TestFacts.actionUnitKilled(action, enemy);
             action.controller = f.opponent.getId();
@@ -63,8 +63,8 @@ public class ActionDamageAttributionRegressionTest {
 
     @Test public void departedOrLethalBlockerCannotDealDeferredCombatDamage() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper attacker = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper blocker = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant attacker = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant blocker = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             blocker.damagable.setBlocking(attacker.getId());
             int before = attacker.getHealth();
             blocker.moveToZone(Base.Zone.Discard_Pile);
@@ -89,8 +89,8 @@ public class ActionDamageAttributionRegressionTest {
         }
         FailingNestedDamageGame game=new FailingNestedDamageGame();
         try(GameTestFixture f=new GameTestFixture(game)) {
-            Stormtrooper source=f.play(new Stormtrooper(game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(game,f.opponent.getId()),f.opponent);
+            CinderMilitant source=f.play(new CinderMilitant(game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(game,f.opponent.getId()),f.opponent);
             source.addKeyword(Card.Keyword.Trample,false);
             source.setAttacking(f.opponent.getId());
             game.failingPlayer=f.opponent.getId();
@@ -109,8 +109,8 @@ public class ActionDamageAttributionRegressionTest {
         }
         FailingGame game=new FailingGame();
         try(GameTestFixture f=new GameTestFixture(game)) {
-            Stormtrooper attacker=f.play(new Stormtrooper(game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(game,f.opponent.getId()),f.opponent);
+            CinderMilitant attacker=f.play(new CinderMilitant(game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(game,f.opponent.getId()),f.opponent);
             attacker.addKeyword(Card.Keyword.Trample,false);
             attacker.setAttacking(f.opponent.getId());
             game.rejected=f.opponent.getId();
@@ -131,8 +131,8 @@ public class ActionDamageAttributionRegressionTest {
 
     @Test public void restrictedTrampleCommitsOverflowAndDamageEvents() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            CinderMilitant attacker=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             attacker.addKeyword(Card.Keyword.Trample,false);
             attacker.setAttacking(f.opponent.getId());
             int playerHealth=f.opponent.damagable.getHealth();
@@ -146,8 +146,8 @@ public class ActionDamageAttributionRegressionTest {
 
     @Test public void restrictedTrampleRejectsTerminalOverflowBeforeMutation() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            CinderMilitant attacker=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             attacker.addKeyword(Card.Keyword.Trample,false);
             attacker.setAttacking(f.opponent.getId());
             int before=blocker.getHealth();
@@ -164,8 +164,8 @@ public class ActionDamageAttributionRegressionTest {
 
     @Test public void restrictedTrampleRejectsMissingBattlefieldBlockerBeforeDamage() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            CinderMilitant attacker=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             attacker.addKeyword(Card.Keyword.Trample,false);
             attacker.setAttacking(f.opponent.getId());
             int health=blocker.getHealth();
@@ -184,8 +184,8 @@ public class ActionDamageAttributionRegressionTest {
 
     @Test public void restrictedTrampleRejectsDuplicateBlockerBeforeDamage() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            CinderMilitant attacker=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             attacker.addKeyword(Card.Keyword.Trample,false);
             attacker.setAttacking(f.opponent.getId());
             int health=blocker.getHealth();
@@ -200,8 +200,8 @@ public class ActionDamageAttributionRegressionTest {
 
     @Test public void restrictedTrampleRejectsNoOverflowWithoutEvents() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            CinderMilitant attacker=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             attacker.addKeyword(Card.Keyword.Trample,false);
             attacker.setAttacking(f.opponent.getId());
             blocker.addAttackAndHealth(0,4,false);
@@ -218,8 +218,8 @@ public class ActionDamageAttributionRegressionTest {
 
     @Test public void trampleDualOutboxRejectsUnknownRecipientBeforeDamage() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            CinderMilitant attacker=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             attacker.addKeyword(Card.Keyword.Trample,false);
             attacker.setAttacking(f.opponent.getId());
             int blockerHealth=blocker.getHealth(),playerHealth=f.opponent.damagable.getHealth();
@@ -240,8 +240,8 @@ public class ActionDamageAttributionRegressionTest {
 
     @Test public void trampleDualOutboxCommitsDamageAndMessage() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            CinderMilitant attacker=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             attacker.addKeyword(Card.Keyword.Trample,false);
             attacker.setAttacking(f.opponent.getId());
             int playerHealth=f.opponent.damagable.getHealth();
@@ -258,8 +258,8 @@ public class ActionDamageAttributionRegressionTest {
 
     @Test public void trampleDualOutboxRejectsTerminalOverflowWithoutMessage() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            CinderMilitant attacker=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+            CinderMilitant blocker=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             attacker.addKeyword(Card.Keyword.Trample,false);
             attacker.setAttacking(f.opponent.getId());
             int before=blocker.getHealth();

@@ -100,21 +100,21 @@ public class TournamentRunsTest {
 
     private static String[] legal45CardDeck() {
         return new String[]{
-                "3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-                "3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-                "3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-                "3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-                "3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire"
+                "3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+                "3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+                "3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+                "3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+                "3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine"
         };
     }
 
     private static String[] alternateLegal45CardDeck() {
         return new String[]{
-                "3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-                "3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-                "3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-                "3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-                "3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.AmmoFactory"
+                "3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+                "3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+                "3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+                "3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+                "3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.SalvageOrdnanceShop"
         };
     }
 
@@ -891,8 +891,8 @@ public class TournamentRunsTest {
             UUID runId = UUID.randomUUID();
             UUID draftId = UUID.randomUUID();
 
-            List<String> pool = Arrays.asList("20;base.Stormtrooper", "20;base.BlitzRobbers");
-            List<String> initialDeck = Arrays.asList("16;base.Stormtrooper", "16;base.BlitzRobbers");
+            List<String> pool = Arrays.asList("20;base.CinderMilitant", "20;base.ShockRaiders");
+            List<String> initialDeck = Arrays.asList("16;base.CinderMilitant", "16;base.ShockRaiders");
             TournamentRunRecord created = TournamentRunRecord.newDraftRun(
                     runId, playerId, draftId, pool, initialDeck, 1_000L);
             repo.save(created);
@@ -919,7 +919,7 @@ public class TournamentRunsTest {
             assertEquals(2, dup.version);
 
             // Update Draft active deck
-            List<String> editedDeck = Arrays.asList("18;base.Stormtrooper", "14;base.BlitzRobbers");
+            List<String> editedDeck = Arrays.asList("18;base.CinderMilitant", "14;base.ShockRaiders");
             TournamentRunRecord afterEdit = repo.updateActiveDraftDeck(playerId, runId, editedDeck, 3_000L).orElseThrow(AssertionError::new);
             assertEquals(editedDeck, afterEdit.activeDeck);
             assertEquals(3, afterEdit.version);
@@ -1017,7 +1017,7 @@ public class TournamentRunsTest {
     private static RunMatchmakingQueue.RunQueueEntry entryDraft(String user, int w, int l, long ts) {
         return new RunMatchmakingQueue.RunQueueEntry(
                 UUID.randomUUID(), user, UUID.randomUUID(),
-                TournamentRunRecord.Format.DRAFT, w, l, new String[]{"30;base.Stormtrooper"}, ts);
+                TournamentRunRecord.Format.DRAFT, w, l, new String[]{"30;base.CinderMilitant"}, ts);
     }
 
     private static UUID seatForSession(GameServer.GameMetadata meta, UUID sessionId) {

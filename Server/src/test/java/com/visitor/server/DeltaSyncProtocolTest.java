@@ -12,9 +12,9 @@ import com.visitor.protocol.ClientGameMessages;
 import com.visitor.protocol.ClientGameMessages.ClientGameMessage;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.Types;
-import com.visitor.sets.base.HitTeam;
+import com.visitor.sets.base.BreachCell;
 import com.visitor.sets.base.Sentry;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -148,15 +148,15 @@ public class DeltaSyncProtocolTest {
                 Card pUnit = new Sentry(f.game, f.player.getId());
                 pUnit.zone = Base.Zone.Play;
                 f.player.playArea.add(pUnit);
-                Card oUnit = new Stormtrooper(f.game, f.opponent.getId());
+                Card oUnit = new CinderMilitant(f.game, f.opponent.getId());
                 oUnit.zone = Base.Zone.Play;
                 f.opponent.playArea.add(oUnit);
             }
             for (int i = 0; i < 15; i++) {
-                Card pDisc = new HitTeam(f.game, f.player.getId());
+                Card pDisc = new BreachCell(f.game, f.player.getId());
                 pDisc.zone = Base.Zone.Discard_Pile;
                 f.player.discardPile.add(pDisc);
-                Card oDisc = new HitTeam(f.game, f.opponent.getId());
+                Card oDisc = new BreachCell(f.game, f.opponent.getId());
                 oDisc.zone = Base.Zone.Discard_Pile;
                 f.opponent.discardPile.add(oDisc);
             }

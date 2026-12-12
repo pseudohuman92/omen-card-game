@@ -1,0 +1,13 @@
+package com.visitor.sets.base;
+import com.visitor.card.types.Ritual;
+import com.visitor.game.parts.Game;
+import com.visitor.helpers.CounterMap;
+import java.util.UUID;
+import static com.visitor.protocol.Types.Knowledge.RED;
+public final class OverdrawnGrid extends Ritual {
+    public OverdrawnGrid(Game game, UUID owner) {
+        super(game, "Overdrawn Grid", 1, new CounterMap<>(RED, 1), "Gain {3} this turn.", owner);
+        addIntrinsicPrintedKeyword(Keyword.Debt, 3);
+        playable.addResolveEffect(() -> game.addEnergy(controller, 3, true));
+    }
+}

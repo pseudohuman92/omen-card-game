@@ -1,16 +1,16 @@
 Yellow Deck
-3;base.PathofEnlightenment
+3;base.DoctrineofOrder
 3;base.ProtectiveField
 3;base.Sentry
-3;base.ShieldBarrage
-3;base.Disassemble
-3;base.Drone
+3;base.BarrierDischarge
+3;base.ForcedWithdrawal
+3;base.ReconDrone
 3;base.EmergencyResupply
-3;base.Prohibit
+3;base.ExclusionOrder
 3;base.SecurityOfficer
-3;base.AirBlaster
-3;base.Banish
-3;base.MassUpgrade
+3;base.GuardianDrone
+3;base.Interdiction
+3;base.CombatRetrofit
 3;base.ShieldDome
 3;base.ShieldTechnician
 3;base.Dropship

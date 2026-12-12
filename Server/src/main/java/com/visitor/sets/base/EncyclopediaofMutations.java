@@ -12,7 +12,7 @@ public class EncyclopediaofMutations extends Tome {
         super(game, "Encyclopedia of Mutations", "Study: Gain {G}. Create a Mutagenic Serum in your hand.", owner,
                 (player, regular, knowledge) -> {
                     game.addKnowledge(player.getId(), new CounterMap<>(GREEN, 1), true);
-                    game.putTo(player.getId(), new ExperimentalSerum(game, player.getId()), Game.Zone.Hand);
+                    game.putTo(player.getId(), new MutagenicSerum(game, player.getId()), Game.Zone.Hand);
                 });
     }
 }

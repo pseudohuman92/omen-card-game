@@ -1,30 +1,27 @@
 package com.visitor.sets.set2;
 
-import com.visitor.card.Card;
-import com.visitor.card.types.Cantrip;
-import com.visitor.game.parts.Base;
-import com.visitor.game.parts.Game;
-import com.visitor.helpers.CounterMap;
-import com.visitor.helpers.Predicates;
-
-import java.util.UUID;
-
 import static com.visitor.protocol.Types.Knowledge.PURPLE;
 import static com.visitor.protocol.Types.Knowledge.RED;
+
+import com.visitor.card.Card;
+import com.visitor.card.dsl.KnowledgeCost;
+import com.visitor.card.dsl.Targets;
+import com.visitor.card.types.Cantrip;
+import com.visitor.game.parts.Game;
+import java.util.UUID;
 
 public class BloodAmmunition extends Cantrip {
     private int sacrificedAttack;
 
     public BloodAmmunition(Game game, UUID owner) {
-        super(game, "Blood Ammunition", 1, new CounterMap<>(RED, 1).add(PURPLE, 1),
+        super(game, "Blood Ammunition", 1, KnowledgeCost.of(RED, 1, PURPLE, 1),
                 "Additional Cost — Sacrifice an allied unit.\nDeal damage to any enemy equal to the sacrificed unit's Attack.", owner);
-        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(this), id -> {
+        Targets.addCost(this, Targets.allyUnit("Destroy an ally unit as an additional cost."), id -> {
             Card unit = game.getCard(id);
             sacrificedAttack = unit.getAttack();
             game.destroy(id);
-        }, "Destroy an ally unit as an additional cost.", true);
-        playable.addTargetSingleCardOrPlayer(Base.Zone.Both_Play_With_Players,
-                Predicates.isEnemyDamagable(this), "Choose an enemy.",
-                id -> game.dealDamage(getId(), id, sacrificedAttack), true, false);
+        });
+        Targets.addEffect(this, Targets.enemyUnitOrPlayer("Choose an enemy."),
+                id -> game.dealDamage(getId(), id, sacrificedAttack));
     }
 }

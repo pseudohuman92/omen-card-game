@@ -38,36 +38,36 @@ public final class TutorialScenarioCatalog {
     /** All 31 approved cards referenced across the 7-chapter curriculum (verified against omen_cards.json). */
     public static final List<String> CURRICULUM_CARD_IDS = Collections.unmodifiableList(Arrays.asList(
             "base.TacticalBriefing",
-            "base.Stormtrooper",
+            "base.CinderMilitant",
             "base.Sentry",
             "base.ExplosiveShot",
-            "base.Prefire",
-            "base.FireAtWill",
-            "base.BlitzRobbers",
-            "base.Fortress",
+            "base.IncendiaryDoctrine",
+            "base.BarricadeVolley",
+            "base.ShockRaiders",
+            "base.MobileFortress",
             "base.ProtectiveField",
             "base.DiscardedSpecimen",
-            "base.ExperimentalSerum",
-            "base.RecoveredAberration",
-            "base.JuniorResearcher",
-            "base.AcceleratedLearning",
-            "base.ASoulforASoul",
+            "base.MutagenicSerum",
+            "base.ReconstitutedSpecimen",
+            "base.FieldObserver",
+            "base.AcceleratedCalibration",
+            "base.ASoulforaSoul",
             "base.PactKeeper",
             "base.ProbabilityEngine",
             "base.OracleofSingularity",
-            "base.WeaponsDevelopmentFacility",
+            "base.ClandestineOrdnanceShop",
             "base.DoomsdayArsenal",
             "set2.Bloodrunner",
-            "base.TotalWar",
-            "base.TheTheoryofEverything",
+            "base.TotalInsurrection",
+            "base.TheUnifiedTheorem",
             "base.TheFinalEvolution",
             "base.TheGreatOffering",
-            "base.AbsoluteDominion",
-            "base.PathofEnlightenment",
+            "base.TotalContainmentMandate",
+            "base.DoctrineofOrder",
             "base.JustWar",
-            "base.HitTeam",
+            "base.BreachCell",
             "base.SecurityOfficer",
-            "base.MassUpgrade"
+            "base.CombatRetrofit"
     ));
 
     public static final class ScenarioDefinition {
@@ -171,15 +171,15 @@ public final class TutorialScenarioCatalog {
 
     private static ScenarioDefinition buildChapter1() {
         List<String> playerDeck = Arrays.asList(
-                "base.TacticalBriefing", "base.Stormtrooper", "base.Sentry",
+                "base.TacticalBriefing", "base.CinderMilitant", "base.Sentry",
                 "base.ExplosiveShot", "base.TacticalBriefing",
-                "base.Stormtrooper", "base.Sentry", "base.ExplosiveShot",
-                "base.TacticalBriefing", "base.Stormtrooper"
+                "base.CinderMilitant", "base.Sentry", "base.ExplosiveShot",
+                "base.TacticalBriefing", "base.CinderMilitant"
         );
         List<String> opponentDeck = Arrays.asList(
-                "base.Sentry", "base.Stormtrooper", "base.TacticalBriefing",
-                "base.Sentry", "base.Stormtrooper",
-                "base.TacticalBriefing", "base.Sentry", "base.Stormtrooper"
+                "base.Sentry", "base.CinderMilitant", "base.TacticalBriefing",
+                "base.Sentry", "base.CinderMilitant",
+                "base.TacticalBriefing", "base.Sentry", "base.CinderMilitant"
         );
         List<TutorialStep> steps = Arrays.asList(
                 ackStep("ch1_opp_info",
@@ -233,12 +233,12 @@ public final class TutorialScenarioCatalog {
 
     private static ScenarioDefinition buildChapter2() {
         List<String> playerDeck = Arrays.asList(
-                "base.Stormtrooper", "base.Sentry", "base.ExplosiveShot",
-                "base.TacticalBriefing", "base.Stormtrooper", "base.Sentry"
+                "base.CinderMilitant", "base.Sentry", "base.ExplosiveShot",
+                "base.TacticalBriefing", "base.CinderMilitant", "base.Sentry"
         );
         List<String> opponentDeck = Arrays.asList(
-                "base.Sentry", "base.Stormtrooper", "base.TacticalBriefing",
-                "base.Sentry", "base.Stormtrooper", "base.TacticalBriefing"
+                "base.Sentry", "base.CinderMilitant", "base.TacticalBriefing",
+                "base.Sentry", "base.CinderMilitant", "base.TacticalBriefing"
         );
         BiConsumer<Game, UUID> setup = (game, playerId) -> {
             UUID oppId = game.getOpponentId(playerId);
@@ -246,7 +246,7 @@ public final class TutorialScenarioCatalog {
             game.setTutorialPlayerState(playerId, 30, 1, 1, new CounterMap<>(), 1);
             game.setTutorialPlayerState(oppId, 20, 1, 1, new CounterMap<>(), 1);
             game.placeTutorialCardInHand(playerId, "base.TacticalBriefing");
-            game.placeTutorialCardInHand(playerId, "base.Stormtrooper");
+            game.placeTutorialCardInHand(playerId, "base.CinderMilitant");
             game.placeTutorialCardInHand(playerId, "base.ExplosiveShot");
         };
         List<TutorialStep> steps = Arrays.asList(
@@ -268,9 +268,9 @@ public final class TutorialScenarioCatalog {
                         "Play Stormtrooper from your hand.",
                         "Stormtrooper is on the Stack. Notice {R}{R} Knowledge is untouched.",
                         "Play Stormtrooper from your hand.",
-                        "hand:base.Stormtrooper", Collections.singletonList("zone:play_area"), false,
-                        (g, p, m) -> isPlayOf(g, p, m, "base.Stormtrooper"),
-                        (g, p) -> g.getStackSize() > 0 || hasCardInPlay(g, p, "base.Stormtrooper")
+                        "hand:base.CinderMilitant", Collections.singletonList("zone:play_area"), false,
+                        (g, p, m) -> isPlayOf(g, p, m, "base.CinderMilitant"),
+                        (g, p) -> g.getStackSize() > 0 || hasCardInPlay(g, p, "base.CinderMilitant")
                 ),
                 new TutorialStep(
                         "ch2_resolve_stormtrooper",
@@ -281,7 +281,7 @@ public final class TutorialScenarioCatalog {
                         "Select Pass to resolve Cinder Militant from the Stack.",
                         "button:pass", Collections.singletonList("stack_item"), false,
                         (g, p, m) -> m.hasPass(),
-                        (g, p) -> hasCardInPlay(g, p, "base.Stormtrooper") && g.getStackSize() == 0
+                        (g, p) -> hasCardInPlay(g, p, "base.CinderMilitant") && g.getStackSize() == 0
                 ),
                 ackStep("ch2_persistent_check",
                         "Knowledge is persistent",
@@ -322,23 +322,23 @@ public final class TutorialScenarioCatalog {
 
     private static ScenarioDefinition buildChapter3() {
         List<String> playerDeck = Arrays.asList(
-                "base.Stormtrooper", "base.ExplosiveShot", "base.Prefire",
-                "base.FireAtWill", "base.BlitzRobbers", "base.TacticalBriefing"
+                "base.CinderMilitant", "base.ExplosiveShot", "base.IncendiaryDoctrine",
+                "base.BarricadeVolley", "base.ShockRaiders", "base.TacticalBriefing"
         );
         List<String> opponentDeck = Arrays.asList(
-                "base.Sentry", "base.Stormtrooper", "base.TacticalBriefing",
-                "base.Sentry", "base.Stormtrooper", "base.TacticalBriefing"
+                "base.Sentry", "base.CinderMilitant", "base.TacticalBriefing",
+                "base.Sentry", "base.CinderMilitant", "base.TacticalBriefing"
         );
         BiConsumer<Game, UUID> setup = (game, playerId) -> {
             UUID oppId = game.getOpponentId(playerId);
             game.setTutorialPhase(Phase.MAIN_BEFORE, playerId, playerId, 3);
             game.setTutorialPlayerState(playerId, 30, 7, 7, new CounterMap<>(Knowledge.RED, 2), 0);
             game.setTutorialPlayerState(oppId, 20, 2, 2, new CounterMap<>(Knowledge.YELLOW, 1), 0);
-            game.placeTutorialCardInPlay(playerId, "base.Stormtrooper", false, false);
-            game.placeTutorialCardInHand(playerId, "base.Prefire");
-            game.placeTutorialCardInHand(playerId, "base.FireAtWill");
+            game.placeTutorialCardInPlay(playerId, "base.CinderMilitant", false, false);
+            game.placeTutorialCardInHand(playerId, "base.IncendiaryDoctrine");
+            game.placeTutorialCardInHand(playerId, "base.BarricadeVolley");
             game.placeTutorialCardInHand(playerId, "base.ExplosiveShot");
-            game.placeTutorialCardInHand(playerId, "base.BlitzRobbers");
+            game.placeTutorialCardInHand(playerId, "base.ShockRaiders");
         };
         List<TutorialStep> steps = Arrays.asList(
                 new TutorialStep(
@@ -348,9 +348,9 @@ public final class TutorialScenarioCatalog {
                         "Play Incendiary Doctrine from your hand.",
                         "Incendiary Doctrine entered the Stack.",
                         "Play Incendiary Doctrine from your hand.",
-                        "hand:base.Prefire", Collections.singletonList("zone:play_area"), false,
-                        (g, p, m) -> isPlayOf(g, p, m, "base.Prefire"),
-                        (g, p) -> g.getStackSize() > 0 || hasCardInPlay(g, p, "base.Prefire")
+                        "hand:base.IncendiaryDoctrine", Collections.singletonList("zone:play_area"), false,
+                        (g, p, m) -> isPlayOf(g, p, m, "base.IncendiaryDoctrine"),
+                        (g, p) -> g.getStackSize() > 0 || hasCardInPlay(g, p, "base.IncendiaryDoctrine")
                 ),
                 new TutorialStep(
                         "ch3_resolve_asset",
@@ -361,7 +361,7 @@ public final class TutorialScenarioCatalog {
                         "Select Pass to resolve Incendiary Doctrine.",
                         "button:pass", Collections.singletonList("stack_item"), false,
                         (g, p, m) -> m.hasPass(),
-                        (g, p) -> hasCardInPlay(g, p, "base.Prefire") && g.getStackSize() == 0
+                        (g, p) -> hasCardInPlay(g, p, "base.IncendiaryDoctrine") && g.getStackSize() == 0
                 ),
                 new TutorialStep(
                         "ch3_play_slow_action",
@@ -370,8 +370,8 @@ public final class TutorialScenarioCatalog {
                         "Play Barricade Volley from your hand.",
                         "Barricade Volley is now waiting on the Stack.",
                         "Play Barricade Volley from your hand.",
-                        "hand:base.FireAtWill", Collections.singletonList("zone:play_area"), false,
-                        (g, p, m) -> isPlayOf(g, p, m, "base.FireAtWill"),
+                        "hand:base.BarricadeVolley", Collections.singletonList("zone:play_area"), false,
+                        (g, p, m) -> isPlayOf(g, p, m, "base.BarricadeVolley"),
                         (g, p) -> g.getStackSize() > 0
                 ),
                 new TutorialStep(
@@ -412,7 +412,7 @@ public final class TutorialScenarioCatalog {
                         "Shock Raiders in your hand is a Fast Unit—like Fast Actions, Fast Units can be played whenever you have initiative, even in combat or on your opponent's turn!",
                         "Tap Continue to finish Chapter 3.",
                         "Chapter 3 complete! You mastered Units, Assets, Slow/Fast Actions, and LIFO Stack resolution.",
-                        "hand:base.BlitzRobbers", Collections.emptyList())
+                        "hand:base.ShockRaiders", Collections.emptyList())
         );
         return new ScenarioDefinition(
                 CH3_CARD_TYPES, 3, "Units, Assets, Actions & Fast Timing", "Tactics Proctor",
@@ -424,12 +424,12 @@ public final class TutorialScenarioCatalog {
 
     private static ScenarioDefinition buildChapter4() {
         List<String> playerDeck = Arrays.asList(
-                "base.Sentry", "base.ProtectiveField", "base.Fortress",
-                "base.PathofEnlightenment", "base.Sentry", "base.ProtectiveField"
+                "base.Sentry", "base.ProtectiveField", "base.MobileFortress",
+                "base.DoctrineofOrder", "base.Sentry", "base.ProtectiveField"
         );
         List<String> opponentDeck = Arrays.asList(
-                "base.Stormtrooper", "base.BlitzRobbers", "base.TacticalBriefing",
-                "base.Stormtrooper", "base.BlitzRobbers", "base.TacticalBriefing"
+                "base.CinderMilitant", "base.ShockRaiders", "base.TacticalBriefing",
+                "base.CinderMilitant", "base.ShockRaiders", "base.TacticalBriefing"
         );
         BiConsumer<Game, UUID> setup = (game, playerId) -> {
             UUID oppId = game.getOpponentId(playerId);
@@ -437,9 +437,9 @@ public final class TutorialScenarioCatalog {
             game.setTutorialPlayerState(playerId, 20, 2, 2, new CounterMap<>(Knowledge.YELLOW, 2), 0);
             game.setTutorialPlayerState(oppId, 15, 2, 2, new CounterMap<>(Knowledge.RED, 2), 0);
             game.placeTutorialCardInPlay(playerId, "base.Sentry", false, false);
-            game.placeTutorialCardInPlay(playerId, "base.Fortress", false, false);
+            game.placeTutorialCardInPlay(playerId, "base.MobileFortress", false, false);
             game.placeTutorialCardInHand(playerId, "base.ProtectiveField");
-            game.placeTutorialCardInPlay(oppId, "base.Stormtrooper", false, false);
+            game.placeTutorialCardInPlay(oppId, "base.CinderMilitant", false, false);
         };
         List<TutorialStep> steps = Arrays.asList(
                 new TutorialStep(
@@ -526,12 +526,12 @@ public final class TutorialScenarioCatalog {
 
     private static ScenarioDefinition buildChapter5() {
         List<String> playerDeck = Arrays.asList(
-                "base.DiscardedSpecimen", "base.ExperimentalSerum", "base.JuniorResearcher",
-                "base.AcceleratedLearning", "base.ASoulforASoul", "base.PactKeeper"
+                "base.DiscardedSpecimen", "base.MutagenicSerum", "base.FieldObserver",
+                "base.AcceleratedCalibration", "base.ASoulforaSoul", "base.PactKeeper"
         );
         List<String> opponentDeck = Arrays.asList(
-                "base.Sentry", "base.Stormtrooper", "base.ProbabilityEngine",
-                "base.WeaponsDevelopmentFacility", "base.Sentry", "base.Stormtrooper"
+                "base.Sentry", "base.CinderMilitant", "base.ProbabilityEngine",
+                "base.ClandestineOrdnanceShop", "base.Sentry", "base.CinderMilitant"
         );
         BiConsumer<Game, UUID> setup = (game, playerId) -> {
             UUID oppId = game.getOpponentId(playerId);
@@ -539,7 +539,7 @@ public final class TutorialScenarioCatalog {
             game.setTutorialPlayerState(playerId, 25, 2, 2, new CounterMap<>(Knowledge.GREEN, 2), 0);
             game.setTutorialPlayerState(oppId, 20, 2, 2, new CounterMap<>(Knowledge.BLUE, 1), 0);
             game.placeTutorialCardInPlay(playerId, "base.DiscardedSpecimen", false, false);
-            game.placeTutorialCardInHand(playerId, "base.ExperimentalSerum");
+            game.placeTutorialCardInHand(playerId, "base.MutagenicSerum");
         };
         List<TutorialStep> steps = Arrays.asList(
                 new TutorialStep(
@@ -549,9 +549,9 @@ public final class TutorialScenarioCatalog {
                         "Play Mutagenic Serum targeting Discarded Specimen.",
                         "Mutagenic Serum is on the Stack targeting Discarded Specimen.",
                         "Cast Mutagenic Serum targeting Discarded Specimen.",
-                        "hand:base.ExperimentalSerum", Collections.singletonList("play:base.DiscardedSpecimen"), false,
-                        (g, p, m) -> isPlayOf(g, p, m, "base.ExperimentalSerum"),
-                        (g, p) -> g.getStackSize() > 0 || hasCardInPlay(g, p, "base.RecoveredAberration")
+                        "hand:base.MutagenicSerum", Collections.singletonList("play:base.DiscardedSpecimen"), false,
+                        (g, p, m) -> isPlayOf(g, p, m, "base.MutagenicSerum"),
+                        (g, p) -> g.getStackSize() > 0 || hasCardInPlay(g, p, "base.ReconstitutedSpecimen")
                 ),
                 new TutorialStep(
                         "ch5_resolve_serum",
@@ -573,14 +573,14 @@ public final class TutorialScenarioCatalog {
                         "Select Pass to complete the Transform checkpoint.",
                         "button:pass", Collections.singletonList("play:base.DiscardedSpecimen"), false,
                         (g, p, m) -> m.hasPass(),
-                        (g, p) -> hasCardInPlay(g, p, "base.RecoveredAberration")
+                        (g, p) -> hasCardInPlay(g, p, "base.ReconstitutedSpecimen")
                 ),
                 ackStep("ch5_inspect_transformed",
                         "Transform preserves identity & zone",
                         "Reconstituted Specimen kept the same battlefield slot and gains Trample. Asset Transforms follow clear rules: Asset-to-Unit Transforms (Probability Engine → Oracle of Singularity) enter ready, while Asset-to-Asset Transforms (Weapons Development Facility → Doomsday Arsenal) preserve depletion.",
                         "Tap Continue or Reconstituted Specimen.",
                         "Transform cards never start in decks as their destination form—only via live Transform.",
-                        "play:base.RecoveredAberration", Collections.emptyList()),
+                        "play:base.ReconstitutedSpecimen", Collections.emptyList()),
                 ackStep("ch5_factions",
                         "Five-Faction Identities",
                         "OMEN's five factions each specialize: Ash {R} (Blitz & burn), Aegis {Y} (Shields & Command), Chronos {B} (Forecast & card draw), Chimera {G} (Adapt & Trample), and Pact {P} (sacrifice & Debt).",
@@ -598,12 +598,12 @@ public final class TutorialScenarioCatalog {
 
     private static ScenarioDefinition buildChapter6() {
         List<String> playerDeck = Arrays.asList(
-                "set2.Bloodrunner", "base.TotalWar", "base.TheTheoryofEverything",
-                "base.TheFinalEvolution", "base.TheGreatOffering", "base.AbsoluteDominion"
+                "set2.Bloodrunner", "base.TotalInsurrection", "base.TheUnifiedTheorem",
+                "base.TheFinalEvolution", "base.TheGreatOffering", "base.TotalContainmentMandate"
         );
         List<String> opponentDeck = Arrays.asList(
-                "base.Sentry", "base.Stormtrooper", "base.TacticalBriefing",
-                "base.Sentry", "base.Stormtrooper", "base.TacticalBriefing"
+                "base.Sentry", "base.CinderMilitant", "base.TacticalBriefing",
+                "base.Sentry", "base.CinderMilitant", "base.TacticalBriefing"
         );
         BiConsumer<Game, UUID> setup = (game, playerId) -> {
             UUID oppId = game.getOpponentId(playerId);
@@ -692,24 +692,24 @@ public final class TutorialScenarioCatalog {
 
     private static ScenarioDefinition buildChapter7() {
         List<String> starterDeck = Arrays.asList(
-                "base.TacticalBriefing", "base.Stormtrooper", "base.Sentry",
-                "base.ExplosiveShot", "base.PathofEnlightenment",
-                "base.HitTeam", "base.ProtectiveField", "base.JustWar",
-                "base.SecurityOfficer", "base.Prefire", "base.MassUpgrade",
-                "base.Stormtrooper", "base.Sentry", "base.ExplosiveShot",
-                "base.TacticalBriefing", "base.HitTeam", "base.ProtectiveField",
-                "base.SecurityOfficer", "base.MassUpgrade", "base.JustWar",
-                "base.Stormtrooper", "base.Sentry", "base.ExplosiveShot",
-                "base.Prefire", "base.HitTeam"
+                "base.TacticalBriefing", "base.CinderMilitant", "base.Sentry",
+                "base.ExplosiveShot", "base.DoctrineofOrder",
+                "base.BreachCell", "base.ProtectiveField", "base.JustWar",
+                "base.SecurityOfficer", "base.IncendiaryDoctrine", "base.CombatRetrofit",
+                "base.CinderMilitant", "base.Sentry", "base.ExplosiveShot",
+                "base.TacticalBriefing", "base.BreachCell", "base.ProtectiveField",
+                "base.SecurityOfficer", "base.CombatRetrofit", "base.JustWar",
+                "base.CinderMilitant", "base.Sentry", "base.ExplosiveShot",
+                "base.IncendiaryDoctrine", "base.BreachCell"
         );
         List<String> aiDeck = Arrays.asList(
-                "base.PathofEnlightenment", "base.Sentry", "base.Stormtrooper",
+                "base.DoctrineofOrder", "base.Sentry", "base.CinderMilitant",
                 "base.JustWar", "base.SecurityOfficer",
-                "base.TacticalBriefing", "base.Sentry", "base.Stormtrooper",
-                "base.HitTeam", "base.ProtectiveField", "base.ExplosiveShot",
-                "base.Sentry", "base.Stormtrooper", "base.PathofEnlightenment",
-                "base.SecurityOfficer", "base.JustWar", "base.HitTeam",
-                "base.Sentry", "base.Stormtrooper", "base.TacticalBriefing"
+                "base.TacticalBriefing", "base.Sentry", "base.CinderMilitant",
+                "base.BreachCell", "base.ProtectiveField", "base.ExplosiveShot",
+                "base.Sentry", "base.CinderMilitant", "base.DoctrineofOrder",
+                "base.SecurityOfficer", "base.JustWar", "base.BreachCell",
+                "base.Sentry", "base.CinderMilitant", "base.TacticalBriefing"
         );
         BiConsumer<Game, UUID> setup = (game, playerId) -> {
             UUID oppId = game.getOpponentId(playerId);
