@@ -15,11 +15,13 @@
   - `Client/src/Codex/`
   - `Client/src/MainMenu/`
   - `Client/src/Cards/`
+  - `Client/src/GameBoard/`
+  - `Client/src/GlobalScripts/`
   - `Client/assets/lore/`
   - `Client/tests/`
   - `Scripts/test_lore_coherence.py`
   - `goals/OMEN-LORE-007.md`
-- **Conflicts With (Serialize):** Any goal editing `Guides/omen_cards.json` or `Client/src/MainMenu/`.
+- **Conflicts With (Serialize):** Any goal editing `Guides/omen_cards.json` or `Client/src/{MainMenu,GameBoard,Cards}/`. *(100% write-disjoint from parallel Server-only `OMEN-BALANCE-003`.)*
 
 ## Scope & Standing Invariants
 
@@ -28,9 +30,10 @@
 3. **In-Client Lore Codex (`Client/src/Codex/`):** Build a Dark Low Fantasy in-client Lore Codex linked from `MainMenu` and `CardPreview` character tags, letting players browse Factions, 10 Borderlands, 15 Character Dossiers, Timeline, and Vignettes inside Godot (`xvfb-run -a` verified).
 4. **Hand Card Studied Icon Placement (`Client/src/Cards/`):** Move the Studied icon on cards in hand (`Card.tscn` / `CardScript.gd`) to the **left corner** so it stays clearly visible when hand cards fan/overlap without colliding with the Essence cost or right-side elements, verified via Godot headless tests and `xvfb-run -a` screenshot inspection.
 5. **Suppress Redundant Keywords Already Present in Card Rules Text (`Client/src/Cards/`):** In `CardScript.gd` / `CardPreview.gd` keyword rendering, omit printing any keyword in the keyword bar/list when that keyword already appears in the card's rules text (e.g., `Command`, `Transform`, `Retaliate`, etc. via word-boundary matching), preventing duplicate keyword clutter while keeping standalone keywords (e.g., `Evasive`, `Vigilance`, `Haste`) intact; cover with Godot headless tests and `xvfb-run -a` inspection.
+6. **Remove `Auto:On` Button & Enforce Always-On Autopass (`Client/src/GameBoard/` & `Client/src/GlobalScripts/`):** Remove the `'Auto:On'` (`AutoPassButton`) toggle button from the game screen (and remove/disable any Options toggle that lets players turn off smart autopass), ensuring autopass is always enabled on desktop and mobile; update affected `suite_board_ux.gd` / `suite_touch_controls.gd` assertions cleanly and verify via `xvfb-run -a`.
 
 ## Acceptance Criteria
 
 - [ ] `Lore/glossary.md` matches `Guides/omen_cards.json` subtypes 100% (`Scripts/test_lore_coherence.py` passes); `base.ResearchLaboratory` cleanly renamed to `"Predictive Telemetry Lab"` across JSON, Java, Card Art, and tests (`artwork_audit.py --strict` passes).
 - [ ] Set 2 *Borderlands Escalation* arc, historical legends, and 5–10 in-world vignettes published in `Lore/` with zero legacy-terminology regressions.
-- [ ] In-Client Lore Codex browses Factions, Borderlands, Characters, Timeline, and Vignettes cleanly with CardPreview cross-links; Studied icon on hand cards is positioned in the left corner without overlap; keywords already present in card rules text (`Command`, `Transform`, `Retaliate`, etc.) are not redundantly printed (`xvfb-run -a` verified) and full local suites pass.
+- [ ] In-Client Lore Codex browses Factions, Borderlands, Characters, Timeline, and Vignettes cleanly with CardPreview cross-links; Studied icon on hand cards is positioned in the left corner without overlap; keywords already present in card rules text (`Command`, `Transform`, `Retaliate`, etc.) are not redundantly printed; `Auto:On` button is removed from the game screen and autopass stays always enabled (`xvfb-run -a` verified) and full local suites pass.
