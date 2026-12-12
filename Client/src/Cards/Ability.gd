@@ -26,5 +26,5 @@ func _refresh_text():
 	var t = _source_text.replacen("{~}", _card_name)
 	var icon_size = _icon_size if _icon_size > 0 else get_theme_font_size("normal_font_size")
 	for ent in CS.text_icons.keys():
-		t = t.replacen(ent, "[img="+str(icon_size)+"]"+CS.text_icons[ent]+"[/img]")
+		t = t.replacen(ent, "[img=%dx%d]%s[/img]" % [icon_size, icon_size, CS.text_icons[ent]])
 	set_text(t)

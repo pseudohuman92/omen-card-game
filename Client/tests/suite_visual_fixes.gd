@@ -389,4 +389,150 @@ static func run(ctx):
 	ctx.expect(all_hybrids_ok, "OMEN-ART-005: All 10 dual-color hybrid Borders/ frames resolve on dual-faction cards")
 	hybrid_view.queue_free()
 
+	# --- OMEN-CLIENT-POLISH-002: All 15 Live-Playtest Visual Polish Regressions ---
+	# 1. Battlefield Deck pile renders active OMEN card back with DeckOverlay count badge.
+	var polish_board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
+	polish_board.set_script(ctx.VisualTestBoard)
+	ctx.root.add_child(polish_board)
+	await ctx.get_tree().process_frame
+	var p_deck := polish_board._find_board_node("PlayerDeck") as Control
+	var o_deck := polish_board._find_board_node("OpponentDeck") as Control
+	var p_back := p_deck.get_node_or_null("CardBackTexture") as TextureRect if p_deck != null else null
+	var o_back := o_deck.get_node_or_null("CardBackTexture") as TextureRect if o_deck != null else null
+	var p_overlay := p_deck.get_node_or_null("DeckOverlay") as Control if p_deck != null else null
+	ctx.expect(is_instance_valid(p_back) and p_back.texture != null and is_instance_valid(o_back) and o_back.texture != null and is_instance_valid(p_overlay),
+		"POLISH-002 #1: PlayerDeck and OpponentDeck render active OMEN CardBackTexture with non-covering DeckOverlay badge")
+
+	# 2. Enlarged Knowledge cost icons on cards.
+	var CardCostArea = preload("res://src/GameBoard/CardCostArea.gd")
+	ctx.expect(CardCostArea.KNOWLEDGE_ICON_SIZE >= 36.0 and CardCostArea.KNOWLEDGE_OVERLAP_RATIO <= 0.42,
+		"POLISH-002 #2: CardCostArea enlarges Knowledge cost pip icons (>=36px) with reduced overlap")
+
+	# 3. All 27 Keyword icons exist at 128x128 RGBA.
+	var kw_ok := true
+	for kw in CS.KEYWORD_ICON_ORDER + ["Deploying", "Studied"]:
+		var kw_tex := load(CS.KEYWORD_ICON_DIR + kw.to_snake_case() + ".png") as Texture2D
+		if kw_tex == null or kw_tex.get_width() != 128 or kw_tex.get_height() != 128:
+			kw_ok = false
+			break
+	ctx.expect(kw_ok, "POLISH-002 #3: All high-contrast Keyword icons load as 128x128 RGBA textures")
+
+	# 4. High-visibility Attack icon (square 256x256 in Combat and Text/Combat).
+	var atk_combat := load("res://assets/card-components/Icons/Combat/Attack.png") as Texture2D
+	var atk_text := load("res://assets/card-components/Icons/Text/Combat/Attack.png") as Texture2D
+	ctx.expect(atk_combat != null and atk_combat.get_width() == 256 and atk_combat.get_height() == 256
+		and atk_text != null and atk_text.get_width() == 256 and atk_text.get_height() == 256,
+		"POLISH-002 #4: High-visibility Attack icon loads at uniform 256x256 square dimensions")
+
+	# 5. Ornate neutral Essence cost frame wired onto EssenceCostBadge.
+	var polish_card = _make_unit("p2-card-1", "Cinder Militant", "base", "4", GS.Types.Knowledge.RED, 4, 3, false, "Hand")
+	polish_card.set_canPlay(true)
+	polish_card.set_description("Command 2: Deal 2 {A} damage. Transform into an awakened form. {R}{B}{G}{P}{Y}")
+	polish_card.add_abilityKeywords("Blitz")
+	polish_card.add_abilityKeywords("Command")
+	polish_card.add_abilityKeywords("Transform")
+	var p2_st = polish_card.new_studiable()
+	p2_st.set_studied(true)
+	var p2_view = GS.CardScene.instantiate()
+	ctx.root.add_child(p2_view)
+	p2_view.size = Vector2(200, 280)
+	p2_view.setup(polish_card, false)
+	await ctx.get_tree().process_frame
+	var p2_cost_bg := p2_view.find_child("CostBG", true, false) as TextureRect
+	var p2_badge := p2_cost_bg.get_node_or_null("EssenceCostBadge") as Panel if p2_cost_bg != null else null
+	var p2_badge_sb := p2_badge.get_theme_stylebox("panel") if p2_badge != null else null
+	ctx.expect(p2_badge_sb is StyleBoxTexture and (p2_badge_sb as StyleBoxTexture).texture != null
+		and (p2_badge_sb as StyleBoxTexture).texture.resource_path.ends_with("essence_frame.png"),
+		"POLISH-002 #5: EssenceCostBadge uses ornate neutral essence_frame.png StyleBoxTexture")
+
+	# 6. Hand Card Studied icon positioned in left corner.
+	var p2_studied := p2_view.find_child("StudiedHandBadge", true, false) as TextureRect
+	ctx.expect(is_instance_valid(p2_studied) and p2_studied.visible and p2_studied.position.x < 10.0,
+		"POLISH-002 #6: Hand card StudiedHandBadge sits in left corner (x < 10) clear of right-side fan")
+
+	# 7. Redundant in-text keywords suppressed while standalone keywords remain.
+	var formatted_text: String = CS._card_text_with_keywords(polish_card)
+	var first_line := formatted_text.get_slice("\n", 0)
+	ctx.expect(first_line.contains("Blitz") and not first_line.contains("Command") and not first_line.contains("Transform"),
+		"POLISH-002 #7: Standalone keywords (Blitz) stay in keyword bar while in-text keywords (Command, Transform) are suppressed")
+
+	# 8. AutoPassButton removed from GameBoard & always-on autopass enforced.
+	ctx.expect(polish_board._find_board_node("AutoPassButton") == null,
+		"POLISH-002 #8: AutoPassButton ('AUTO: ON') is absent from GameBoard")
+
+	# 9. Slight depleted card rotation (15.0 deg) with widened non-overlapping separation.
+	var p2_unit_area := polish_board._find_board_node("PlayerUnitArea") as Container
+	var dep1 = _make_unit("p2-dep-1", "Cinder Militant", "base", "2", GS.Types.Knowledge.RED, 2, 2, true, "Play")
+	var dep2 = _make_unit("p2-dep-2", "Cinder Militant", "base", "2", GS.Types.Knowledge.RED, 2, 2, true, "Play")
+	dep2.set_name("Ash Vanguard")
+	p2_unit_area.sync_cards([dep1, dep2], true, true)
+	await ctx.get_tree().process_frame
+	var dep_sep := p2_unit_area.get_theme_constant("separation")
+	var dep_child := p2_unit_area.get_child(0) as Control if p2_unit_area.get_child_count() > 0 else null
+	ctx.expect(dep_child != null and absf(rad_to_deg(dep_child.rotation) - 15.0) <= 0.5 and dep_sep >= 48,
+		"POLISH-002 #9: Depleted battlefield cards rotate 15.0 deg center-pivoted with >=48px non-overlapping separation")
+
+	# 10. High-visibility luminous playable card border glow.
+	var p2_internal := p2_view.find_child("InternalContainer", true, false) as Card
+	p2_internal.set_border_color(Card.BORDER_READY)
+	var glow_sb := p2_internal.get_theme_stylebox("panel") as StyleBoxFlat
+	ctx.expect(glow_sb != null and glow_sb.border_width_left >= 6 and glow_sb.shadow_size >= 8,
+		"POLISH-002 #10: Playable card border renders luminous >=6px outline with >=8px outer glow shadow")
+
+	# 11. Redundant 'KNOWLEDGE' text label removed from InformationPanel.
+	var p_info := polish_board._find_board_node("PlayerInformationPanel") as Control
+	var has_knowledge_word := false
+	if p_info != null:
+		for ch in p_info.get_children():
+			if ch is Label and (ch as Label).text.strip_edges().to_upper() == "KNOWLEDGE":
+				has_knowledge_word = true
+	ctx.expect(p_info != null and not has_knowledge_word and p_info.get_node_or_null("PARALLAXIcon") != null,
+		"POLISH-002 #11: InformationPanel omits redundant 'KNOWLEDGE' text label while retaining faction icons")
+
+	# 12. Pop-out 3D Parallax shader compiles cleanly and drives tilt + Reduced Motion fallback.
+	var p2_parallax_card = _make_unit("p2-par-1", "Cinder Militant", "base", "2", GS.Types.Knowledge.BLUE, 2, 2, false, "Hand")
+	p2_parallax_card.set_parallax_enabled(true)
+	var par_view = GS.CardScene.instantiate()
+	ctx.root.add_child(par_view)
+	par_view.setup(p2_parallax_card, false)
+	var par_art := par_view.find_child("Artwork", true, false) as TextureRect
+	var par_ctrl := par_view.find_child("ParallaxController", true, false)
+	ctx.expect(par_art != null and par_art.material is ShaderMaterial and par_ctrl != null and par_ctrl.parallax_enabled,
+		"POLISH-002 #12: Reworked pop-out 3D Parallax shader mounts cleanly via ParallaxController")
+	par_view.queue_free()
+
+	# 13. Flush outer faction card border anchors & full-bleed Artwork.
+	var p2_frame := p2_view.find_child("FactionFrame", true, false) as TextureRect
+	var p2_art := p2_view.find_child("Artwork", true, false) as TextureRect
+	ctx.expect(p2_frame != null and p2_frame.anchor_left == 0.0 and p2_frame.anchor_top == 0.0
+		and p2_frame.anchor_right == 1.0 and p2_frame.anchor_bottom == 1.0
+		and p2_art != null and p2_art.anchor_left == 0.0 and p2_art.anchor_right == 1.0,
+		"POLISH-002 #13: FactionFrame stretches flush to full outer perimeter with full-bleed Artwork behind it")
+
+	# 14. Dark Low Fantasy card text box background + crisp ivory-white rules text contrast.
+	var p2_ability := p2_view.find_child("Ability", true, false) as RichTextLabel
+	var txt_col: Color = p2_ability.get_theme_color("default_color") if p2_ability != null else Color.BLACK
+	var bg_tex := load("res://assets/card-components/Backgrounds/card_text_antique.png") as Texture2D
+	ctx.expect(bg_tex != null and bg_tex.get_width() == 1774 and bg_tex.get_height() == 887 and txt_col.get_luminance() >= 0.75,
+		"POLISH-002 #14: Regenerated 1774x887 obsidian card text background pairs with high-contrast ivory-white text")
+
+	# 15. All 5 inline text faction icons normalized to identical 256x256 square dimensions + [img=WxH].
+	var faction_sizes_ok := true
+	for f_path in [
+		"res://assets/card-components/Icons/Text/Factions/Aegis_Order.png",
+		"res://assets/card-components/Icons/Text/Factions/Ash_Warfare.png",
+		"res://assets/card-components/Icons/Text/Factions/Covenant_Death.png",
+		"res://assets/card-components/Icons/Text/Factions/Parallax_Knowledge.png",
+		"res://assets/card-components/Icons/Text/Factions/Strain_Nature.png",
+	]:
+		var ft := load(f_path) as Texture2D
+		if ft == null or ft.get_width() != 256 or ft.get_height() != 256:
+			faction_sizes_ok = false
+			break
+	ctx.expect(faction_sizes_ok and p2_ability != null and p2_ability.text.contains("[img="),
+		"POLISH-002 #15: All 5 inline text faction icons are uniform 256x256 square textures rendered with [img=WxH]")
+
+	p2_view.queue_free()
+	polish_board.queue_free()
+
 	await ctx.get_tree().process_frame

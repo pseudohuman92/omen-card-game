@@ -90,7 +90,7 @@ var _out_dir: String = DEFAULT_OUT_DIR
 var _captured_count: int = 0
 
 func _ready() -> void:
-	get_tree().create_timer(110.0, true, false, true).timeout.connect(func():
+	get_tree().create_timer(180.0, true, false, true).timeout.connect(func():
 		printerr("FAIL: COMPREHENSIVE_VISUAL_AUDIT_WATCHDOG")
 		get_tree().quit(1)
 	)

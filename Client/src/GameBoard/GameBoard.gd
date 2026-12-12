@@ -100,6 +100,7 @@ func _apply_deck_card_backs() -> void:
 	var tex := GS.get_card_back_texture(O.card_back_accent_id, O.theme_id)
 	if tex == null:
 		return
+	var card_back_mod := O.get_card_back_modulate()
 	for deck_name in ["PlayerDeck", "OpponentDeck"]:
 		var deck_panel := _find_board_node(deck_name) as Control
 		if not is_instance_valid(deck_panel):
@@ -109,6 +110,11 @@ func _apply_deck_card_backs() -> void:
 			var dup := (sb as StyleBoxTexture).duplicate() as StyleBoxTexture
 			dup.texture = tex
 			deck_panel.add_theme_stylebox_override("panel", dup)
+		var back_tex := deck_panel.get_node_or_null("CardBackTexture") as TextureRect
+		if is_instance_valid(back_tex):
+			back_tex.texture = tex
+			var prev_alpha := back_tex.modulate.a
+			back_tex.modulate = Color(card_back_mod.r, card_back_mod.g, card_back_mod.b, prev_alpha)
 
 func _ready():
 	# The profile socket finds or starts a match; its response then opens the
@@ -309,7 +315,6 @@ func _apply_reference_board_composition():
 	_setup_deck_count_hover()
 	_setup_deck_and_void_badges()
 	_create_options_button()
-	_create_auto_pass_button()
 	_create_action_log_ui()
 	_setup_touch_scroll_containers()
 	_setup_loading_panel_touch()
@@ -343,65 +348,11 @@ func _apply_reference_board_composition():
 	_layout_board_hud()
 	O.apply_current_theme(self)
 
-func _create_auto_pass_button() -> void:
-	if not is_instance_valid(_action_buttons) or is_instance_valid(_auto_pass_button):
-		return
-	var btn := Button.new()
-	btn.name = "AutoPassButton"
-	btn.toggle_mode = true
-	btn.custom_minimum_size = Vector2(108.0, 46.0)
-	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	btn.theme = O.get_active_theme()
-	btn.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
-	btn.add_theme_font_size_override("font_size", 16)
-	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	btn.tooltip_text = "Toggle Auto-Pass when you have no legal actions"
-	btn.toggled.connect(_on_auto_pass_toggled)
-	btn.gui_input.connect(_on_auto_pass_gui_input)
-	_action_buttons.add_child(btn)
-	_action_buttons.move_child(btn, 0)
-	_auto_pass_button = btn
-	_sync_auto_pass_button()
-
 func _sync_auto_pass_button() -> void:
-	if not is_instance_valid(_auto_pass_button):
-		return
-	var spectating: bool = bool(GS.is_spectating_ai_match) or SocialStateStore.is_spectating() or tutorial_mode
-	_auto_pass_button.visible = not spectating
-	_auto_pass_button.set_pressed_no_signal(O.smart_pass)
-	_auto_pass_button.text = "AUTO: ON" if O.smart_pass else "AUTO: OFF"
-	_auto_pass_button.theme_type_variation = &"PrimaryButton" if O.smart_pass else &"GhostButton"
-
-func _on_auto_pass_toggled(pressed: bool) -> void:
-	if TouchInput.consume_suppressed_press(_auto_pass_button):
-		return
-	O.set_smart_pass(pressed)
-	SFX.play(&"ui_confirm" if pressed else &"ui_cancel")
-
-func _on_auto_pass_gui_input(event: InputEvent) -> void:
-	TouchInput.record_pointer_event(event)
-	if TouchInput.is_emulated_mouse(event):
-		return
-	if event is InputEventScreenTouch and is_instance_valid(_auto_pass_button):
-		if event.pressed:
-			if _auto_pass_touch_index == -1:
-				_auto_pass_touch_index = event.index
-				_auto_pass_touch_start = event.position
-		elif event.index == _auto_pass_touch_index:
-			var start_pos := _auto_pass_touch_start
-			_auto_pass_touch_index = -1
-			if not TouchInput.is_touch_canceled(event) \
-					and start_pos.distance_to(event.position) < TouchInput.DRAG_THRESHOLD \
-					and Rect2(Vector2.ZERO, _auto_pass_button.size).grow(12.0).has_point(event.position):
-				var next_val := not O.smart_pass
-				_auto_pass_button.set_pressed_no_signal(next_val)
-				TouchInput.suppress_press(_auto_pass_button)
-				O.set_smart_pass(next_val)
-				SFX.play(&"ui_confirm" if next_val else &"ui_cancel")
-				_auto_pass_button.accept_event()
+	# AutoPassButton removed in OMEN-CLIENT-POLISH-002; autopass is always enabled.
+	pass
 
 func _on_board_settings_changed() -> void:
-	_sync_auto_pass_button()
 	if not O.smart_pass:
 		_auto_pass_token += 1
 		auto_pass_pending = false
@@ -411,9 +362,28 @@ func _on_board_settings_changed() -> void:
 func _setup_deck_and_void_badges() -> void:
 	var tm := preload("res://src/Themes/ThemeManager.gd")
 	var badge_font: Font = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
+	var card_back_tex := GS.get_card_back_texture(O.card_back_accent_id, O.theme_id)
+	var card_back_mod := O.get_card_back_modulate()
 	for prefix in ["Opponent", "Player"]:
 		var deck := _find_board_node(prefix + "Deck") as Control
-		if is_instance_valid(deck) and deck.get_node_or_null(prefix + "DeckBadge") == null:
+		if is_instance_valid(deck) and deck.get_node_or_null("DeckOverlay") == null:
+			var back_tex := deck.get_node_or_null("CardBackTexture") as TextureRect
+			if back_tex == null:
+				back_tex = TextureRect.new()
+				back_tex.name = "CardBackTexture"
+				back_tex.texture = card_back_tex
+				back_tex.modulate = card_back_mod
+				back_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				back_tex.stretch_mode = TextureRect.STRETCH_SCALE
+				back_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				deck.add_child(back_tex)
+				deck.move_child(back_tex, 0)
+			# Wrap the bottom pill inside a full-rect Control so PanelContainer does not
+			# stretch the pill over the entire card back art.
+			var deck_overlay := Control.new()
+			deck_overlay.name = "DeckOverlay"
+			deck_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			deck.add_child(deck_overlay)
 			var pill := PanelContainer.new()
 			pill.name = prefix + "DeckBadge"
 			pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -435,10 +405,14 @@ func _setup_deck_and_void_badges() -> void:
 			lbl.add_theme_color_override("font_outline_color", Color("#080A0C"))
 			lbl.add_theme_constant_override("outline_size", 5)
 			pill.add_child(lbl)
-			deck.add_child(pill)
+			deck_overlay.add_child(pill)
 			_deck_count_badges[prefix] = lbl
 		var discard_click := _find_board_node(prefix + "DiscardClick") as Control
-		if is_instance_valid(discard_click) and discard_click.get_node_or_null(prefix + "VoidBadge") == null:
+		if is_instance_valid(discard_click) and discard_click.get_node_or_null("VoidOverlay") == null:
+			var void_overlay := Control.new()
+			void_overlay.name = "VoidOverlay"
+			void_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			discard_click.add_child(void_overlay)
 			var vpill := PanelContainer.new()
 			vpill.name = prefix + "VoidBadge"
 			vpill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -460,7 +434,7 @@ func _setup_deck_and_void_badges() -> void:
 			vlbl.add_theme_color_override("font_outline_color", Color("#080A0C"))
 			vlbl.add_theme_constant_override("outline_size", 5)
 			vpill.add_child(vlbl)
-			discard_click.add_child(vpill)
+			void_overlay.add_child(vpill)
 			_void_count_badges[prefix] = vlbl
 
 func _update_deck_and_void_badges(player, prefix: String) -> void:
@@ -470,6 +444,12 @@ func _update_deck_and_void_badges(player, prefix: String) -> void:
 	var deck_lbl := _deck_count_badges.get(prefix) as Label
 	if is_instance_valid(deck_lbl):
 		deck_lbl.text = "DECK %d" % deck_size
+	var deck := _find_board_node(prefix + "Deck") as Control
+	if is_instance_valid(deck):
+		var back_tex := deck.get_node_or_null("CardBackTexture") as TextureRect
+		if is_instance_valid(back_tex):
+			var base_mod := O.get_card_back_modulate()
+			back_tex.modulate = Color(base_mod.r, base_mod.g, base_mod.b, 0.28 if deck_size <= 0 else 1.0)
 	var void_lbl := _void_count_badges.get(prefix) as Label
 	if is_instance_valid(void_lbl):
 		void_lbl.text = ("VOID %d · P%d" % [void_size, purged_size]) if purged_size > 0 else ("VOID %d" % void_size)

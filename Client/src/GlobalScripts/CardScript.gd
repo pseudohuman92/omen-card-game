@@ -51,10 +51,11 @@ const KEYWORD_ICON_ORDER = [
 	"Command", "Mobilize", "Retaliate", "Shrapnel", "Transform",
 	"Insight", "Forecast", "Debt",
 ]
-const EDGE_ICON_SIZE = 28.0
-const EDGE_ICON_STEP = 30.0
+const EDGE_ICON_SIZE = 32.0
+const EDGE_ICON_STEP = 34.0
 const EDGE_ICON_TOP = 42.0
 const STUDIED_ICON_PATH = KEYWORD_ICON_DIR + "studied.png"
+const ESSENCE_FRAME_PATH = "res://assets/card-components/Icons/EssenceCost/essence_frame.png"
 const CARD_FRAME_DIR = "res://assets/card-components/Borders/"
 const NAMEPLATE_DIR = "res://assets/card-components/Nameplates/"
 const NAMEPLATE_TYPES = ["Unit", "Action", "Tome", "Asset"]
@@ -92,6 +93,8 @@ var _variant_art_textures: Dictionary = {}
 var _printed_stats: Dictionary = {}
 var _square_focal_crops: Dictionary = {}
 var _missing_art_texture: Texture2D = null
+var _essence_frame_texture: Texture2D = null
+var _keyword_regex_cache: Dictionary = {}
 
 func _ready():
 	# Bundled catalogue may not exist in a clean checkout. The downloader
@@ -217,7 +220,9 @@ func set_card_frame(card_view, card):
 	if card_view.name == "InternalContainer":
 		internal = card_view as Control
 	_set_card_border_visibility(internal, SHOW_CARD_BORDERS)
-	_set_card_border_visibility(card_image, SHOW_CARD_BORDERS)
+	# Hide CardImage's inner gray panel border when FactionFrame acts as the true outer perimeter.
+	_set_card_border_visibility(card_image, SHOW_CARD_BORDERS and not SHOW_CARD_IMAGE_BORDERS)
+	card_image.clip_contents = true
 	var artwork = card_image.get_node_or_null("Artwork") as Control
 	var frame = card_image.get_node_or_null("FactionFrame") as TextureRect
 	if frame == null:
@@ -237,19 +242,12 @@ func set_card_frame(card_view, card):
 			artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return
 	var frame_name := _resolve_card_frame_name(card)
-	var opening: Rect2 = CARD_FRAME_OPENING_BY_NAME[frame_name]
+	# Keep artwork full-bleed behind the flush outer faction border so there is zero inset gap.
 	if artwork:
-		if SHOW_CARD_IMAGE_BORDERS:
-			artwork.anchor_left = opening.position.x
-			artwork.anchor_top = opening.position.y
-			artwork.anchor_right = opening.position.x + opening.size.x
-			artwork.anchor_bottom = opening.position.y + opening.size.y
-			artwork.offset_left = 0.0
-			artwork.offset_top = 0.0
-			artwork.offset_right = 0.0
-			artwork.offset_bottom = 0.0
-		else:
-			artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.stretch_mode = TextureRect.STRETCH_SCALE
 	frame.texture = load(CARD_FRAME_DIR + frame_name + ".png")
 	frame.visible = SHOW_CARD_IMAGE_BORDERS
 
@@ -669,7 +667,7 @@ func set_card_property_icons(card_view, card):
 				icons.append([keyword, KEYWORD_ICON_DIR + keyword.to_snake_case() + ".png", numbered_values.get(keyword, 0)])
 	var in_hand: bool = card != null and (card.get_Zone() == "Hand" or card_view.find_parent("PlayerHand") != null)
 	_set_hand_badge(card_image, "Studied", STUDIED_ICON_PATH,
-		in_hand and card.get_studiable() != null and card.get_studiable().get_studied(), icon_size, true)
+		in_hand and card.get_studiable() != null and card.get_studiable().get_studied(), icon_size, false)
 	var column = card_image.get_node_or_null("CardPropertyIcons") as Control
 	if icons.is_empty():
 		if column:
@@ -757,7 +755,8 @@ func _set_hand_badge(card_image: Control, name: String, path: String, visible: b
 		badge.z_index = 8
 		card_image.add_child(badge)
 	badge.size = Vector2.ONE * size
-	badge.position = Vector2(card_image.size.x - size * 0.5 if right else -size * 0.5, -size * 0.65)
+	# Left-corner hand badge sits cleanly above the top-left rim, clear of Essence cost & fan overlap.
+	badge.position = Vector2(card_image.size.x - size * 0.5 if right else -size * 0.25, -size * 0.72)
 	badge.tooltip_text = name + (" " + str(value) if value > 0 else "")
 	var number = badge.get_node_or_null("ResearchValue") as Label
 	if value > 0:
@@ -779,21 +778,40 @@ func _set_hand_badge(card_image: Control, name: String, path: String, visible: b
 	badge.show()
 
 
+func _description_mentions_keyword(description: String, display_name: String) -> bool:
+	if description.is_empty() or display_name.is_empty():
+		return false
+	var key := display_name.to_lower()
+	var regex := _keyword_regex_cache.get(key) as RegEx
+	if regex == null:
+		regex = RegEx.new()
+		var escaped := key.replace("\\", "\\\\").replace(".", "\\.").replace("+", "\\+").replace("*", "\\*").replace("?", "\\?").replace("(", "\\(").replace(")", "\\)")
+		regex.compile("(?i)\\b" + escaped + "\\b")
+		_keyword_regex_cache[key] = regex
+	return regex.search(description) != null
+
+
 func _card_text_with_keywords(card) -> String:
+	var desc := str(card.get_description())
 	var keywords := PackedStringArray()
 	for name in card.get_abilityKeywords():
 		if name == "Research":
 			continue
-		keywords.append(name.to_snake_case().replace("_", " ").capitalize())
+		var display_name: String = name.to_snake_case().replace("_", " ").capitalize()
+		if _description_mentions_keyword(desc, display_name):
+			continue
+		keywords.append(display_name)
 	for keyword in card.get_numberedKeywords():
 		if keyword.get_name() == "Research":
 			continue
 		if keyword.get_value() > 0:
-			var name: String = keyword.get_name().to_snake_case().replace("_", " ").capitalize()
-			keywords.append("%s %d" % [name, keyword.get_value()])
+			var display_name: String = keyword.get_name().to_snake_case().replace("_", " ").capitalize()
+			if _description_mentions_keyword(desc, display_name):
+				continue
+			keywords.append("%s %d" % [display_name, keyword.get_value()])
 	if keywords.is_empty():
-		return card.get_description()
-	return ", ".join(keywords) + "\n" + card.get_description()
+		return desc
+	return ", ".join(keywords) + ("\n" + desc if not desc.is_empty() else "")
 
 
 func _format_card_type_line(card) -> String:
@@ -1038,6 +1056,7 @@ func set_cost_texture(background: TextureRect, cost):
 		if texture != null:
 			break
 	background.texture = texture
+	background.self_modulate = Color(1.0, 1.0, 1.0, 0.0)
 	background.show()
 	if fallback:
 		fallback.hide()
@@ -1045,29 +1064,39 @@ func set_cost_texture(background: TextureRect, cost):
 	if texture == null:
 		push_warning("Missing card cost texture for Essence " + value)
 
+func _get_essence_frame_texture() -> Texture2D:
+	if _essence_frame_texture != null:
+		return _essence_frame_texture
+	if ResourceLoader.exists(ESSENCE_FRAME_PATH, "Texture2D"):
+		_essence_frame_texture = load(ESSENCE_FRAME_PATH) as Texture2D
+	if _essence_frame_texture == null and FileAccess.file_exists(ESSENCE_FRAME_PATH):
+		var img := Image.new()
+		if img.load(ProjectSettings.globalize_path(ESSENCE_FRAME_PATH)) == OK and not img.is_empty():
+			_essence_frame_texture = ImageTexture.create_from_image(img)
+	return _essence_frame_texture
+
 func _apply_essence_cost_badge(background: TextureRect, value: String) -> void:
 	var badge := background.get_node_or_null("EssenceCostBadge") as Panel
 	if badge == null:
 		badge = Panel.new()
 		badge.name = "EssenceCostBadge"
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		badge.anchor_left = 0.08
-		badge.anchor_top = 0.08
-		badge.anchor_right = 0.92
-		badge.anchor_bottom = 0.92
-		badge.offset_left = 0.0
-		badge.offset_top = 0.0
-		badge.offset_right = 0.0
-		badge.offset_bottom = 0.0
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.055, 0.062, 0.072, 0.96)
-		style.border_color = Color("#E8C86E")
-		style.set_border_width_all(2)
-		style.set_corner_radius_all(999)
-		style.shadow_color = Color(0.0, 0.0, 0.0, 0.72)
-		style.shadow_size = 3
-		style.shadow_offset = Vector2(0, 1)
-		badge.add_theme_stylebox_override("panel", style)
+		badge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var frame_tex := _get_essence_frame_texture()
+		if frame_tex != null:
+			var tex_style := StyleBoxTexture.new()
+			tex_style.texture = frame_tex
+			badge.add_theme_stylebox_override("panel", tex_style)
+		else:
+			var style := StyleBoxFlat.new()
+			style.bg_color = Color(0.055, 0.062, 0.072, 0.96)
+			style.border_color = Color("#A89878")
+			style.set_border_width_all(2)
+			style.set_corner_radius_all(999)
+			style.shadow_color = Color(0.0, 0.0, 0.0, 0.72)
+			style.shadow_size = 3
+			style.shadow_offset = Vector2(0, 1)
+			badge.add_theme_stylebox_override("panel", style)
 		var lbl := Label.new()
 		lbl.name = "EssenceValueLabel"
 		lbl.set_meta("essence_cost_badge_label", true)
@@ -1111,12 +1140,12 @@ func update_essence_badge_typography(background: TextureRect) -> void:
 	var dim := minf(cur_size.x, cur_size.y)
 	if dim <= 1.0:
 		dim = 36.0
-	var diameter := roundf(dim * 0.86)
+	var diameter := roundf(dim * 0.98)
 	badge.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	badge.size = Vector2(diameter, diameter)
 	badge.position = (cur_size - badge.size) * 0.5
 	var multi_char := value_label.text.length() >= 2
-	var ratio := 0.56 if multi_char else 0.72
+	var ratio := 0.50 if multi_char else 0.66
 	var font_size := maxi(13 if multi_char else 16, roundi(dim * ratio))
 	value_label.add_theme_font_size_override("font_size", font_size)
 	value_label.add_theme_constant_override("outline_size", clampi(roundi(float(font_size) * 0.16), 2, 5))

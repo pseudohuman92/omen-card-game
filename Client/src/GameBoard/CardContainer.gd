@@ -62,7 +62,9 @@ func sync_cards(cards, square=false, setup=true):
 			_remove_view(key)
 	var battlefield_size: float = O.screen_size.y * O.square_card_height
 	if is_battlefield:
-		var min_sep := maxi(38, ceili(battlefield_size * 0.26))
+		# 13.5 deg square rotation protrudes ~0.103*S per side (~0.206*S combined);
+		# 0.34*S separation guarantees >=20px clear gap even with outer glows & stack badges.
+		var min_sep := maxi(48, ceili(battlefield_size * 0.34))
 		add_theme_constant_override("separation", min_sep)
 	for i in range(render_entries.size()):
 		var entry: Dictionary = render_entries[i]
