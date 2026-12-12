@@ -32,6 +32,8 @@ python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python
 | [`visual_compare.py`](visual_compare.py) | Compares existing Godot `VisualEvidence` PNG checkpoints against baseline renders without launching Godot |
 | [`NATIVE_ART_TOOLS.md`](NATIVE_ART_TOOLS.md) | Virtualenv setup guide for Pillow-based art and visual regression tools |
 | [`native-art-tools-requirements.txt`](native-art-tools-requirements.txt) | Pinned Pillow version requirement for `artwork_audit.py`, `client_asset_audit.py`, and `visual_compare.py` |
+| [`build_alt_art_styles_pdf.py`](build_alt_art_styles_pdf.py) | Reproducible 150-DPI Dark Low Fantasy PDF lookbook builder generating `Guides/docs/OMEN_Alternate_Card_Art_Styles.pdf` from `Card Art/concepts/alt_art_styles/` (`OMEN-ALT-ART-STYLES-001`) |
+| [`build_cosmetics_catalog_pdf.py`](build_cosmetics_catalog_pdf.py) | Reproducible 150-DPI Dark Low Fantasy PDF catalog builder generating `Guides/docs/OMEN_Purchasable_Cosmetics_Catalog.pdf` from `Card Art/concepts/cosmetics_catalog/` (`OMEN-ALT-ART-STYLES-001`) |
 
 ### Test Selection & Live Backend Integration
 | Script | Purpose & Usage |
