@@ -134,6 +134,24 @@ class CustomizationLayoutTests(unittest.TestCase):
             self.assertIn(f"name: {skill_name}", skill_md)
             self.assertIn("description:", skill_md)
 
+    def test_pages_workflow_uses_ubuntu_latest_auto_push_and_desktop_stays_manual(self):
+        pages_yml = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+        self.assertIn("runs-on: ubuntu-latest", pages_yml)
+        self.assertNotIn("self-hosted", pages_yml)
+        self.assertIn("push:", pages_yml)
+        self.assertIn("workflow_dispatch:", pages_yml)
+        self.assertIn("git init --object-format=sha256", pages_yml)
+        self.assertIn("Website/check-site.py", pages_yml)
+        self.assertIn("Website/smoke-test.cjs", pages_yml)
+        self.assertIn("actions/upload-pages-artifact@v3", pages_yml)
+        self.assertIn("actions/deploy-pages@v4", pages_yml)
+        for manual_wf in ("desktop-exports.yml", "desktop-native-smoke.yml"):
+            wf_path = REPO_ROOT / ".github" / "workflows" / manual_wf
+            if wf_path.is_file():
+                wf_text = wf_path.read_text(encoding="utf-8")
+                self.assertIn("workflow_dispatch:", wf_text)
+                self.assertNotRegex(wf_text, r"(?m)^\s+push:\s*$")
+
 
 class SafetyGateTests(unittest.TestCase):
     def test_blocks_deploy_scripts_but_allows_help_and_inspection(self):

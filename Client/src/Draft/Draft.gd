@@ -43,17 +43,35 @@ var _picked_cards := []
 var _picked_card_ids: Array[String] = []
 var _candidate_touch := {}
 var _touch_ring: CanvasLayer
+var _pick_timer_label: Label
+var _pick_deadline_unix_ms: int = 0
+var _pick_timeout_seconds: int = 0
+var _reconnecting_draft: bool = false
 
 func _ready() -> void:
+	var resume_draft_id: String = str(GS.draft_id)
+	var resume_player_id: String = str(GS.playerId)
+	_reconnecting_draft = not resume_draft_id.is_empty() and not resume_player_id.is_empty() \
+		and (GS.gameType == GS.Types.GameType.P2_DRAFT or GS.gameType == GS.Types.GameType.AI_DRAFT)
 	GS.close_connections()
 	GS.draft_pool_decklist.clear()
 	GS.draft_pool_cards.clear()
-	_ai_draft = GS.queue_type == GS.Types.GameType.AI_DRAFT
-	GS.queue_type = GS.Types.GameType.AI_DRAFT if _ai_draft else GS.Types.GameType.P2_DRAFT
+	if _reconnecting_draft:
+		_ai_draft = GS.gameType == GS.Types.GameType.AI_DRAFT
+		GS.queue_type = GS.gameType
+		GS.draft_id = resume_draft_id
+		GS.gameId = resume_draft_id
+		GS.playerId = resume_player_id
+	else:
+		_ai_draft = GS.queue_type == GS.Types.GameType.AI_DRAFT
+		GS.queue_type = GS.Types.GameType.AI_DRAFT if _ai_draft else GS.Types.GameType.P2_DRAFT
+		GS.draft_id = ""
 	GS.game_decklist = []
-	GS.draft_id = ""
 	GS.is_waiting = true
-	if preload("res://src/Runs/RunStateStore.gd").is_draft_for_tournament_run():
+	_ensure_pick_timer_label()
+	if _reconnecting_draft:
+		status_label.text = "Reconnecting to active draft..."
+	elif preload("res://src/Runs/RunStateStore.gd").is_draft_for_tournament_run():
 		status_label.text = "Preparing 7-Win Draft Run (%s)" % ("vs AI" if _ai_draft else "PvP Pod")
 	elif _ai_draft:
 		status_label.text = "Preparing AI draft"
@@ -65,7 +83,26 @@ func _ready() -> void:
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_render_decklist([])
-	_connect_profile()
+	if _reconnecting_draft:
+		_connect_draft()
+	else:
+		_connect_profile()
+
+func _ensure_pick_timer_label() -> void:
+	if is_instance_valid(_pick_timer_label):
+		return
+	var parent_node := progress_label.get_parent() if is_instance_valid(progress_label) else null
+	if not is_instance_valid(parent_node):
+		return
+	_pick_timer_label = Label.new()
+	_pick_timer_label.name = "PickTimerLabel"
+	_pick_timer_label.text = ""
+	_pick_timer_label.add_theme_font_override("font", PICK_FONT)
+	_pick_timer_label.add_theme_font_size_override("font_size", 20)
+	_pick_timer_label.add_theme_color_override("font_color", Color("#E2BE6A"))
+	parent_node.add_child(_pick_timer_label)
+	var idx: int = progress_label.get_index()
+	parent_node.move_child(_pick_timer_label, idx + 1)
 
 func _on_theme_changed(_theme_id: String = "") -> void:
 	O.apply_current_theme(self)
@@ -85,6 +122,23 @@ func _process(delta: float) -> void:
 	if is_instance_valid(GS.gameSocket):
 		GS.gameSocket._process(delta)
 	_update_candidate_long_press(delta)
+	_update_pick_timer_display()
+
+func _update_pick_timer_display() -> void:
+	if not is_instance_valid(_pick_timer_label):
+		return
+	if _pick_deadline_unix_ms <= 0 or _submitted:
+		return
+	var now_ms: int = int(Time.get_unix_time_from_system() * 1000.0)
+	var remaining_sec: int = maxi(0, int(ceil(float(_pick_deadline_unix_ms - now_ms) / 1000.0)))
+	if _pick_timeout_seconds > 0:
+		_pick_timer_label.text = "PICK TIMER  %ds / %ds" % [remaining_sec, _pick_timeout_seconds]
+	else:
+		_pick_timer_label.text = "PICK TIMER  %ds" % remaining_sec
+	if remaining_sec <= 10:
+		_pick_timer_label.add_theme_color_override("font_color", Color("#E07870"))
+	else:
+		_pick_timer_label.add_theme_color_override("font_color", Color("#E2BE6A"))
 
 func _update_candidate_long_press(delta: float) -> void:
 	if _candidate_touch.is_empty():
@@ -154,11 +208,29 @@ func _on_pick_requested(draft_state, candidates, message: String) -> void:
 	error_label.text = ""
 	retry_button.hide()
 	var count := _count_picks(draft_state.get_decklist())
-	var round_number := floori(float(count) / 2.0) + 1
-	var pick_number := count % 2 + 1
+	var round_number: int = int(draft_state.get_round_number())
+	if round_number <= 0:
+		round_number = floori(float(count) / 2.0) + 1
+	var pick_number: int = int(draft_state.get_pick_in_round())
+	if pick_number <= 0:
+		pick_number = count % 2 + 1
+	_pick_timeout_seconds = int(draft_state.get_pick_timeout_seconds())
+	var server_deadline: int = int(draft_state.get_pick_deadline_epoch_ms())
+	var server_remaining: int = int(draft_state.get_pick_remaining_seconds())
+	if server_deadline > 0:
+		_pick_deadline_unix_ms = server_deadline
+	elif server_remaining > 0:
+		_pick_deadline_unix_ms = int(Time.get_unix_time_from_system() * 1000.0) + server_remaining * 1000
+	else:
+		_pick_deadline_unix_ms = 0
 	status_label.text = "Choose a card"
 	progress_label.text = "ROUND %d / %d     PICK %d / 2" % [round_number, TOTAL_ROUNDS, pick_number]
-	instructions_label.text = message if not message.is_empty() else "Choose one of the cards below."
+	var base_msg: String = message if not message.is_empty() else "Choose one of the cards below."
+	if bool(draft_state.get_auto_picked()):
+		instructions_label.text = "Previous pick auto-selected on timer expiry. " + base_msg
+	else:
+		instructions_label.text = base_msg
+	_update_pick_timer_display()
 	_render_decklist(draft_state.get_decklist())
 	_clear_candidates()
 	candidate_cards.show()

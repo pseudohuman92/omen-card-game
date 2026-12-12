@@ -29,18 +29,24 @@ public class GameServerDraftQueueTest {
         server.drafts.put(draft.getId(), draft);
         UUID first = UUID.fromString(draft.toDraftState("first", false).getPlayerId());
         UUID second = UUID.fromString(draft.toDraftState("second", false).getPlayerId());
+        UUID firstOwner = UUID.randomUUID();
+        UUID secondOwner = UUID.randomUUID();
+        java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
+        owners.put(first, firstOwner);
+        owners.put(second, secondOwner);
+        server.draftSeatOwners.put(draft.getId(), owners);
         RecordingDraftEndpoint firstSocket = new RecordingDraftEndpoint();
         RecordingDraftEndpoint rejectedSocket = new RecordingDraftEndpoint();
         RecordingDraftEndpoint secondSocket = new RecordingDraftEndpoint();
 
-        server.addDraftConnection(draft.getId(), first, firstSocket);
+        server.addAuthenticatedDraftConnection(draft.getId(), first, firstOwner, firstSocket);
         assertNull("One participant must not start the draft", firstSocket.latest);
 
-        server.addDraftConnection(draft.getId(), UUID.randomUUID(), rejectedSocket);
+        server.addAuthenticatedDraftConnection(draft.getId(), UUID.randomUUID(), UUID.randomUUID(), rejectedSocket);
         assertTrue("An unknown participant socket must be rejected", rejectedSocket.closed);
         assertNull("An unknown participant must not occupy the second seat", firstSocket.latest);
 
-        server.addDraftConnection(draft.getId(), second, secondSocket);
+        server.addAuthenticatedDraftConnection(draft.getId(), second, secondOwner, secondSocket);
         assertNotNull("The real second participant should start the draft", firstSocket.latest);
         assertNotNull("The real second participant should receive their offer", secondSocket.latest);
         assertTrue(draft.isPlayer(first));
@@ -77,10 +83,14 @@ public class GameServerDraftQueueTest {
         GameServer server = new GameServer();
         UUID abandoned = UUID.randomUUID();
         UUID waiting = UUID.randomUUID();
-        server.P2DraftGameQueue.put(abandoned, new QueuePlayer("left", new String[] {"1;base.Bloodrunner"}));
-        server.P2DraftGameQueue.put(waiting, new QueuePlayer("still-here", new String[] {"1;base.Bloodrunner"}));
+        UUID leftSession = UUID.randomUUID();
+        UUID staySession = UUID.randomUUID();
+        GeneralEndpoint leftConn = new RecordingGeneralEndpoint();
+        server.sessionConnections.put(leftSession, leftConn);
+        server.P2DraftGameQueue.put(abandoned, new QueuePlayer("left", new String[] {"1;base.Bloodrunner"}, leftSession));
+        server.P2DraftGameQueue.put(waiting, new QueuePlayer("still-here", new String[] {"1;base.Bloodrunner"}, staySession));
 
-        server.removeConnection("left");
+        server.removeAuthenticatedConnection(leftSession, leftConn);
 
         assertFalse(server.P2DraftGameQueue.containsKey(abandoned));
         assertTrue(server.P2DraftGameQueue.containsKey(waiting));
@@ -89,15 +99,16 @@ public class GameServerDraftQueueTest {
     @Test public void staleProfileSocketCannotRemoveDraftMatchQueueEntry() {
         GameServer server = new GameServer();
         UUID draft = UUID.randomUUID();
-        GeneralEndpoint old = new GeneralEndpoint(), replacement = new GeneralEndpoint();
-        server.playerConnections.put("player", replacement);
-        server.P2DraftGameQueue.put(draft, new QueuePlayer("player", new String[] {"1;base.Bloodrunner"}));
+        UUID sessionId = UUID.randomUUID();
+        GeneralEndpoint old = new RecordingGeneralEndpoint(), replacement = new RecordingGeneralEndpoint();
+        server.sessionConnections.put(sessionId, replacement);
+        server.P2DraftGameQueue.put(draft, new QueuePlayer("player", new String[] {"1;base.Bloodrunner"}, sessionId));
 
-        server.removeConnection("player", old);
+        server.removeAuthenticatedConnection(sessionId, old);
         assertTrue(server.P2DraftGameQueue.containsKey(draft));
-        assertTrue(server.playerConnections.get("player") == replacement);
+        assertTrue(server.sessionConnections.get(sessionId) == replacement);
 
-        server.removeConnection("player", replacement);
+        server.removeAuthenticatedConnection(sessionId, replacement);
         assertFalse(server.P2DraftGameQueue.containsKey(draft));
     }
 
@@ -112,7 +123,10 @@ public class GameServerDraftQueueTest {
     }
 
     private static void completeAiDraft(GameServer server, Draft draft, UUID humanId, RecordingDraftEndpoint humanSocket) {
-        server.addDraftConnection(draft.getId(), humanId, humanSocket);
+        UUID owner = server.draftSeatOwners.getOrDefault(draft.getId(), java.util.Collections.emptyMap())
+                .getOrDefault(humanId, UUID.randomUUID());
+        server.draftSeatOwners.computeIfAbsent(draft.getId(), k -> new java.util.HashMap<>()).put(humanId, owner);
+        server.addAuthenticatedDraftConnection(draft.getId(), humanId, owner, humanSocket);
         for (int pick = 0; pick < Draft.TOTAL_ROUNDS * 2; pick++) {
             assertNotNull("Expected offer for pick " + pick, humanSocket.latest);
             assertTrue("Expected PickCard offer", humanSocket.latest.hasPickCard());
@@ -125,8 +139,11 @@ public class GameServerDraftQueueTest {
 
     private static void completeP2Draft(GameServer server, Draft draft, UUID firstId, RecordingDraftEndpoint firstSocket,
                                         UUID secondId, RecordingDraftEndpoint secondSocket) {
-        server.addDraftConnection(draft.getId(), firstId, firstSocket);
-        server.addDraftConnection(draft.getId(), secondId, secondSocket);
+        java.util.Map<UUID, UUID> owners = server.draftSeatOwners.computeIfAbsent(draft.getId(), k -> new java.util.HashMap<>());
+        UUID o1 = owners.computeIfAbsent(firstId, k -> UUID.randomUUID());
+        UUID o2 = owners.computeIfAbsent(secondId, k -> UUID.randomUUID());
+        server.addAuthenticatedDraftConnection(draft.getId(), firstId, o1, firstSocket);
+        server.addAuthenticatedDraftConnection(draft.getId(), secondId, o2, secondSocket);
         for (int pick = 0; pick < Draft.TOTAL_ROUNDS * 2; pick++) {
             UUID c1 = UUID.fromString(firstSocket.latest.getPickCard().getCandidates(0).getId());
             UUID d1 = UUID.fromString(firstSocket.latest.getPickCard().getDecisionId());
@@ -194,33 +211,36 @@ public class GameServerDraftQueueTest {
 
     @Test public void abandonedDraftsAreEvictedOnDisconnectSupersededStartAndTtl() {
         GameServer server = new GameServer();
+        server.setDraftReconnectGraceMillis(0L);
         RecordingGeneralEndpoint alice = new RecordingGeneralEndpoint();
         RecordingGeneralEndpoint bob = new RecordingGeneralEndpoint();
-        server.playerConnections.put("alice", alice);
-        server.playerConnections.put("bob", bob);
+        SessionRegistry.IssuedSession aliceSess = server.getSessionRegistry().createGuestSession("alice");
+        SessionRegistry.IssuedSession bobSess = server.getSessionRegistry().createGuestSession("bob");
+        server.addAuthenticatedConnection(aliceSess.record, aliceSess.rawToken, alice);
+        server.addAuthenticatedConnection(bobSess.record, bobSess.rawToken, bob);
 
         // 1. Starting a second AI draft evicts the player's prior AI draft.
-        server.joinQueue("alice", com.visitor.protocol.Types.GameType.AI_DRAFT, new String[0], new String[0], null);
+        server.joinQueue(aliceSess.record.sessionId, "alice", com.visitor.protocol.Types.GameType.AI_DRAFT, new String[0], new String[0], null, "");
         Draft firstAiDraft = server.drafts.values().iterator().next();
-        server.joinQueue("alice", com.visitor.protocol.Types.GameType.AI_DRAFT, new String[0], new String[0], null);
+        server.joinQueue(aliceSess.record.sessionId, "alice", com.visitor.protocol.Types.GameType.AI_DRAFT, new String[0], new String[0], null, "");
         assertFalse("Prior AI draft must be evicted when starting a new AI draft", server.drafts.containsKey(firstAiDraft.getId()));
         assertTrue(firstAiDraft.isClosed());
         assertTrue(server.drafts.size() == 1);
 
-        // 2. Disconnecting the sole human player evicts their AI draft.
+        // 2. Disconnecting the sole human player evicts their AI draft (when grace=0).
         Draft secondAiDraft = server.drafts.values().iterator().next();
-        server.removeConnection("alice");
+        server.removeAuthenticatedConnection(aliceSess.record.sessionId, alice);
         assertFalse("Abandoned AI draft must be evicted on profile disconnect", server.drafts.containsKey(secondAiDraft.getId()));
         assertTrue(secondAiDraft.isClosed());
 
         // 3. P2 draft stays alive while one human remains connected, then evicts once both disconnect.
-        server.playerConnections.put("alice", alice);
-        server.joinQueue("alice", com.visitor.protocol.Types.GameType.P2_DRAFT, new String[0], new String[0], null);
-        server.joinQueue("bob", com.visitor.protocol.Types.GameType.P2_DRAFT, new String[0], new String[0], null);
+        server.addAuthenticatedConnection(aliceSess.record, aliceSess.rawToken, alice);
+        server.joinQueue(aliceSess.record.sessionId, "alice", com.visitor.protocol.Types.GameType.P2_DRAFT, new String[0], new String[0], null, "");
+        server.joinQueue(bobSess.record.sessionId, "bob", com.visitor.protocol.Types.GameType.P2_DRAFT, new String[0], new String[0], null, "");
         Draft p2Draft = server.drafts.values().iterator().next();
-        server.removeConnection("alice");
+        server.removeAuthenticatedConnection(aliceSess.record.sessionId, alice);
         assertTrue("P2 draft remains alive while second human is still connected", server.drafts.containsKey(p2Draft.getId()));
-        server.removeConnection("bob");
+        server.removeAuthenticatedConnection(bobSess.record.sessionId, bob);
         assertFalse("P2 draft must be evicted once all humans disconnect", server.drafts.containsKey(p2Draft.getId()));
         assertTrue(p2Draft.isClosed());
 

@@ -8,6 +8,8 @@ const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const StoreState = preload("res://src/Store/StoreState.gd")
 const PrivateLobbyPanel = preload("res://src/MainMenu/PrivateLobbyPanel.gd")
+const AccountStateStore = preload("res://src/MainMenu/AccountStateStore.gd")
+const AccountPanel = preload("res://src/MainMenu/AccountPanel.gd")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 
 # The artwork worker is an autoload, so it survives menu navigation.
@@ -32,6 +34,10 @@ var _options_refs: Dictionary = {}
 var rank_badge_panel: PanelContainer
 var shard_balance_badge: PanelContainer
 var shard_balance_label: Label
+var account_button: Button
+var account_panel: Control
+var reconnect_banner: PanelContainer
+var reconnect_label: Label
 var format_toggle_row: HBoxContainer
 var bo1_format_button: Button
 var bo3_format_button: Button
@@ -49,10 +55,14 @@ func _ready() -> void:
 	_build_options_controls()
 	_build_rank_badge_panel()
 	_build_shard_balance_badge()
+	_build_account_controls()
 	_build_format_toggle()
+	_build_reconnect_banner()
 	_build_private_lobby_panel()
 	refresh_active_runs_badge()
 	refresh_store_balance_badge()
+	refresh_account_badge()
+	refresh_reconnect_banner()
 	O.apply_current_theme(self)
 	if not O.theme_changed.is_connected(_on_theme_changed):
 		O.theme_changed.connect(_on_theme_changed)
@@ -67,6 +77,104 @@ func _ready() -> void:
 	_refresh_art_status()
 	if not ArtDownload.has_started:
 		ArtDownload.start()
+
+func _build_account_controls() -> void:
+	if not is_instance_valid(account_button):
+		account_button = Button.new()
+		account_button.name = "MainMenuAccountButton"
+		account_button.text = "ACCOUNT"
+		account_button.theme_type_variation = &"GhostButton"
+		account_button.layout_mode = 1
+		account_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		account_button.offset_left = -564.0
+		account_button.offset_top = 24.0
+		account_button.offset_right = -396.0
+		account_button.offset_bottom = 72.0
+		account_button.add_theme_font_override("font", NAV_FONT)
+		account_button.add_theme_font_size_override("font_size", 17)
+		account_button.pressed.connect(open_account_panel)
+		add_child(account_button)
+	if not is_instance_valid(account_panel):
+		account_panel = AccountPanel.new()
+		account_panel.account_changed.connect(refresh_account_badge)
+		add_child(account_panel)
+
+func open_account_panel() -> void:
+	_build_account_controls()
+	if is_instance_valid(account_panel):
+		account_panel.open_panel()
+
+func refresh_account_badge() -> void:
+	if not is_instance_valid(account_button):
+		return
+	var summary: Dictionary = AccountStateStore.get_account_summary()
+	var dn: String = str(summary.get("display_name", ""))
+	if bool(summary.get("is_registered", false)) and not dn.is_empty():
+		account_button.text = dn.left(14).to_upper()
+	else:
+		account_button.text = "ACCOUNT"
+
+func _build_reconnect_banner() -> void:
+	if is_instance_valid(reconnect_banner):
+		return
+	var vbox := get_node_or_null("VBoxContainer") as VBoxContainer
+	if not is_instance_valid(vbox):
+		return
+	reconnect_banner = PanelContainer.new()
+	reconnect_banner.name = "ReconnectBanner"
+	reconnect_banner.visible = false
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#1A1F26")
+	sb.border_color = Color("#E6BC5A")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	reconnect_banner.add_theme_stylebox_override("panel", sb)
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10)
+	reconnect_banner.add_child(hbox)
+	reconnect_label = Label.new()
+	reconnect_label.name = "ReconnectBannerLabel"
+	reconnect_label.text = "Active match in progress"
+	reconnect_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reconnect_label.add_theme_font_override("font", NAV_FONT)
+	reconnect_label.add_theme_font_size_override("font_size", 17)
+	reconnect_label.add_theme_color_override("font_color", Color("#F3DFA8"))
+	hbox.add_child(reconnect_label)
+	var resume_btn := Button.new()
+	resume_btn.name = "ResumeSessionButton"
+	resume_btn.text = "RECONNECT"
+	resume_btn.theme_type_variation = &"PrimaryButton"
+	resume_btn.custom_minimum_size = Vector2(130, 38)
+	resume_btn.pressed.connect(_on_resume_session_pressed)
+	hbox.add_child(resume_btn)
+	vbox.add_child(reconnect_banner)
+	vbox.move_child(reconnect_banner, 0)
+
+func refresh_reconnect_banner() -> void:
+	if not is_instance_valid(reconnect_banner):
+		return
+	if AccountStateStore.has_pending_reconnect():
+		reconnect_banner.visible = true
+		if AccountStateStore.is_pending_draft_reconnect():
+			reconnect_label.text = "Active Draft in progress"
+		else:
+			reconnect_label.text = "Active Match in progress"
+	else:
+		reconnect_banner.visible = false
+
+func _on_resume_session_pressed() -> void:
+	if not AccountStateStore.has_pending_reconnect():
+		return
+	var is_draft: bool = AccountStateStore.is_pending_draft_reconnect()
+	AccountStateStore.consume_pending_reconnect()
+	if is_draft:
+		get_tree().change_scene_to_file("res://src/Draft/Draft.tscn")
+	else:
+		get_tree().change_scene_to_file("res://src/GameBoard/GameBoard.tscn")
 
 func _build_private_lobby_panel() -> void:
 	if is_instance_valid(private_lobby_panel):

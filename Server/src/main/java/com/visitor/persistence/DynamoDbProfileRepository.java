@@ -106,6 +106,12 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
             }
             item.put("storeTransactions", AttributeValue.fromL(txList));
         }
+        if (!profile.email.isEmpty()) {
+            item.put("email", AttributeValue.fromS(profile.email));
+        }
+        if (!profile.passwordHash.isEmpty()) {
+            item.put("passwordHash", AttributeValue.fromS(profile.passwordHash));
+        }
         client.putItem(PutItemRequest.builder()
                 .tableName(tableName)
                 .item(item)
@@ -372,11 +378,60 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
                 }
             }
         }
+        String email = parseString(item.get("email"), "");
+        String passwordHash = parseString(item.get("passwordHash"), "");
         return new PlayerProfileRecord(
                 playerId, displayName, createdAt, updatedAt,
                 played, won, lost, chapters, tutorialComplete,
                 constructed, draft, ownedVariants, selectedVariants,
-                cosmeticBalance, ownedCosmetics, equippedTheme, equippedCardBack, equippedEmote, storeTxs);
+                cosmeticBalance, ownedCosmetics, equippedTheme, equippedCardBack, equippedEmote, storeTxs,
+                email, passwordHash);
+    }
+
+    @Override
+    public Optional<PlayerProfileRecord> findByEmail(String normalizedEmail) {
+        if (normalizedEmail == null || normalizedEmail.isBlank()) {
+            return Optional.empty();
+        }
+        String key = normalizedEmail.trim().toLowerCase(java.util.Locale.ROOT);
+        software.amazon.awssdk.services.dynamodb.model.ScanResponse resp = client.scan(
+                software.amazon.awssdk.services.dynamodb.model.ScanRequest.builder()
+                        .tableName(tableName)
+                        .filterExpression("email = :email")
+                        .expressionAttributeValues(Collections.singletonMap(":email", AttributeValue.fromS(key)))
+                        .limit(50)
+                        .build());
+        if (resp.hasItems() && !resp.items().isEmpty()) {
+            return Optional.of(fromItem(resp.items().get(0)));
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public PlayerProfileRecord registerAccount(UUID playerId,
+                                               String normalizedEmail,
+                                               String passwordHash,
+                                               String displayName,
+                                               long updatedAtEpochMs) {
+        String key = normalizedEmail == null ? "" : normalizedEmail.trim().toLowerCase(java.util.Locale.ROOT);
+        synchronized (lockFor(playerId)) {
+            Optional<PlayerProfileRecord> owner = findByEmail(key);
+            if (owner.isPresent() && !owner.get().playerId.equals(playerId)) {
+                throw new IllegalStateException("Email is already registered");
+            }
+            PlayerProfileRecord current = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
+            return upsert(current.withRegisteredCredentials(key, passwordHash, displayName, updatedAtEpochMs));
+        }
+    }
+
+    @Override
+    public PlayerProfileRecord updateDisplayName(UUID playerId, String displayName, long updatedAtEpochMs) {
+        synchronized (lockFor(playerId)) {
+            PlayerProfileRecord current = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
+            return upsert(current.withDisplayName(displayName, updatedAtEpochMs));
+        }
     }
 
     private static String parseString(AttributeValue val, String fallback) {

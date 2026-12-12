@@ -1,5 +1,22 @@
 name: Deploy Omen website
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Website/**'
+      - 'Guides/omen_cards.json'
+      - 'Card Art/**'
+      - 'Client/assets/ui/omen_components/logo/**'
+      - 'Client/assets/card-backs/**'
+      - 'Client/assets/card-components/Icons/**'
+      - 'Client/assets/backgrounds/**'
+      - 'Client/assets/fonts/**'
+      - 'Client/assets/icons/**'
+      - 'Client/assets/ui/kit/**'
+      - 'Client/assets/ui/emotes/**'
+      - 'Client/assets/tutorial/screenshots/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: [self-hosted, linux, omen-local]
+    runs-on: ubuntu-latest
     steps:
       - name: Check out SHA-256 repository
         shell: bash
@@ -38,7 +55,7 @@ jobs:
           find _site -type f \( -name '*.import' -o -name '*.zip' \) -delete
           rm -f _site/sync-art.py
           touch _site/.nojekyll
-          python3 -m pip install --user Pillow
+          python3 -m pip install --user --break-system-packages Pillow || python3 -m pip install --user Pillow
           python3 Website/optimise-art.py _site
       - name: Validate website source
         run: |
@@ -57,7 +74,7 @@ jobs:
           path: _site
   deploy:
     needs: build
-    runs-on: [self-hosted, linux, omen-local]
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -10,6 +10,7 @@ signal series_next_game_started(series_state, game_state, ai_id)
 signal series_state_updated(series_state)
 signal emote_received(sender_id: String, emote_id: String, sent_at_ms: int)
 signal spectator_status_updated(status_dict)
+signal connection_status_updated(status_dict)
 
 func _resolve_bo3_or_default_url() -> String:
 	var base: String = GS.get_server_base()
@@ -109,6 +110,17 @@ func decode_proto_message(data):
 			# Do not clobber GS.is_waiting, GS.pending_decision, or delta revisions.
 			var ev = probe.get_emoteEvent()
 			emote_received.emit(ev.get_sender_id(), ev.get_emote_id(), int(ev.get_sent_at_ms()))
+			return
+		elif probe.has_connectionStatusUpdate():
+			# Out-of-band PvP disconnect grace countdown: never clobber GS.is_waiting or pending_decision.
+			var cs = probe.get_connectionStatusUpdate()
+			connection_status_updated.emit({
+				"player_id": str(cs.get_player_id()),
+				"disconnected": bool(cs.get_disconnected()),
+				"forfeit_deadline_epoch_ms": int(cs.get_forfeit_deadline_epoch_ms()),
+				"remaining_seconds": int(cs.get_remaining_seconds()),
+				"status_message": str(cs.get_status_message()),
+			})
 			return
 		elif probe.has_spectatorStatusUpdate():
 			# Out-of-band spectator count / Bo3 sideboarding metadata: never clobber GS.is_waiting.

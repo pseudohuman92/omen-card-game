@@ -232,6 +232,15 @@ public final class Bo3Series {
         }
     }
 
+    public synchronized GameEndpointInterface getConnection(UUID seatId) {
+        return seatId == null ? null : connections.get(seatId);
+    }
+
+    public UUID getOpponentSeatId(UUID seatId) {
+        SeatState opp = getOpponent(seatId);
+        return opp == null ? null : opp.seatId;
+    }
+
     public synchronized void removeConnection(UUID seatId, GameEndpointInterface expected) {
         if (seatId != null) {
             connections.remove(seatId, expected);

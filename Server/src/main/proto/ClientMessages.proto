@@ -111,6 +111,25 @@ message JoinSpectate {
     string match_or_room_code = 1;
 }
 
+message Logout {
+    bool all_devices = 1;
+}
+
+message UpgradeAccount {
+    string email = 1;
+    string password = 2;
+    string display_name = 3;
+}
+
+message AccountLogin {
+    string email = 1;
+    string password = 2;
+}
+
+message UpdateDisplayName {
+    string display_name = 1;
+}
+
 message ClientMessage {
     oneof payload {
         JoinQueue                       joinQueue = 1;
@@ -133,6 +152,10 @@ message ClientMessage {
         JoinPrivateLobby                joinPrivateLobby = 18;
         CancelPrivateLobby              cancelPrivateLobby = 19;
         JoinSpectate                    joinSpectate = 20;
+        Logout                          logout = 21;
+        UpgradeAccount                  upgradeAccount = 22;
+        AccountLogin                    accountLogin = 23;
+        UpdateDisplayName               updateDisplayName = 24;
     }
 }
 

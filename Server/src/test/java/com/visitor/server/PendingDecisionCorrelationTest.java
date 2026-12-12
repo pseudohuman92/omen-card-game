@@ -103,8 +103,8 @@ public class PendingDecisionCorrelationTest {
         server.games.put(game.getId(), game);
         a = new CaptureEndpoint();
         b = new CaptureEndpoint();
-        done(server.addGameConnection(game.getId(), f.player.getId(), a));
-        done(server.addGameConnection(game.getId(), f.opponent.getId(), b));
+        done(server.addGameConnections(game.getId(), a, f.player.getId()));
+        done(server.addGameConnections(game.getId(), b, f.opponent.getId()));
         done(game.executeControl(game::updatePlayers));
         a.messages.clear();
         a.prompts.clear();
@@ -161,7 +161,7 @@ public class PendingDecisionCorrelationTest {
                                 .setGame(game.toGameState(f.player.getId(), false))).build())));
 
         CaptureEndpoint reconnected = new CaptureEndpoint();
-        done(server.addGameConnection(game.getId(), f.player.getId(), reconnected));
+        done(server.addGameConnections(game.getId(), reconnected, f.player.getId()));
         ServerGameMessage replayed = reconnected.prompts.poll(3, TimeUnit.SECONDS);
         assertNotNull("Reconnect must replay active SelectFrom prompt", replayed);
         assertTrue(replayed.hasSelectFrom());
@@ -199,7 +199,7 @@ public class PendingDecisionCorrelationTest {
         UUID.fromString(decisionId);
 
         CaptureEndpoint reconnected = new CaptureEndpoint();
-        done(server.addGameConnection(game.getId(), f.player.getId(), reconnected));
+        done(server.addGameConnections(game.getId(), reconnected, f.player.getId()));
         ServerGameMessage replayed = reconnected.prompts.poll(3, TimeUnit.SECONDS);
         assertNotNull("Reconnect must replay active Forecast prompt", replayed);
         assertTrue(replayed.hasOrderCards());
@@ -263,7 +263,7 @@ public class PendingDecisionCorrelationTest {
         UUID.fromString(id1);
 
         CaptureEndpoint reconnected = new CaptureEndpoint();
-        done(server.addGameConnection(game.getId(), f.player.getId(), reconnected));
+        done(server.addGameConnections(game.getId(), reconnected, f.player.getId()));
         ServerGameMessage replayed1 = reconnected.prompts.poll(3, TimeUnit.SECONDS);
         assertNotNull(replayed1);
         assertEquals(id1, replayed1.getSelectXValue().getDecisionId());
@@ -306,7 +306,7 @@ public class PendingDecisionCorrelationTest {
         UUID.fromString(decisionId);
 
         CaptureEndpoint reconnected = new CaptureEndpoint();
-        done(server.addGameConnection(game.getId(), f.player.getId(), reconnected));
+        done(server.addGameConnections(game.getId(), reconnected, f.player.getId()));
         ServerGameMessage replayed = reconnected.prompts.poll(3, TimeUnit.SECONDS);
         assertNotNull(replayed);
         assertTrue(replayed.hasSelectKnowledge());
@@ -437,7 +437,9 @@ public class PendingDecisionCorrelationTest {
         try {
             UUID alice = UUID.fromString(draft.toDraftState("alice", false).getPlayerId());
             CaptureDraftEndpoint firstConn = new CaptureDraftEndpoint();
-            server.addDraftConnection(draft.getId(), alice, firstConn);
+            UUID owner = UUID.randomUUID();
+            server.draftSeatOwners.put(draft.getId(), java.util.Collections.singletonMap(alice, owner));
+            server.addAuthenticatedDraftConnection(draft.getId(), alice, owner, firstConn);
             assertNotNull(firstConn.latest);
             assertTrue(firstConn.latest.hasPickCard());
             String decisionId1 = firstConn.latest.getPickCard().getDecisionId();

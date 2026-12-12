@@ -396,6 +396,10 @@ public final class PrivateLobbyManager {
         return code.isEmpty() ? null : waitingByCode.get(code);
     }
 
+    public synchronized int activeLobbyCount() {
+        return waitingByCode.size();
+    }
+
     public synchronized void clear() {
         waitingByCode.clear();
         waitingCodeByHostSession.clear();

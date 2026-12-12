@@ -191,9 +191,10 @@ public class ServerObservabilityTest {
 
         // Post-shutdown admission guards.
         RecordingGeneralEndpoint lateProfile = new RecordingGeneralEndpoint();
-        server.addConnection("LateUser", lateProfile);
+        SessionRegistry.IssuedSession lateSession = server.getSessionRegistry().createGuestSession("LateUser");
+        server.addAuthenticatedConnection(lateSession.record, lateSession.rawToken, lateProfile);
         assertTrue(lateProfile.closedForShutdown.get());
-        assertFalse(server.playerConnections.containsKey("LateUser"));
+        assertFalse(server.sessionConnections.containsKey(lateSession.record.sessionId));
         server.joinQueue("LateUser", Types.GameType.P2_DRAFT, new String[0], new String[0], null);
         assertTrue(server.P2DraftQueue.isEmpty());
     }

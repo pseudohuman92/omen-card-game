@@ -407,6 +407,12 @@ message DraftState {
     repeated string decklist = 2;
     bool completed = 3;
     string playerId = 4;
+    int64 pick_deadline_epoch_ms = 5;
+    int32 pick_remaining_seconds = 6;
+    int32 pick_timeout_seconds = 7;
+    bool auto_picked = 8;
+    int32 round_number = 9;
+    int32 pick_in_round = 10;
 }
 
 enum RankLadder {

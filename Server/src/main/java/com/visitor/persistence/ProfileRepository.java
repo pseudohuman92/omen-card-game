@@ -36,5 +36,27 @@ public interface ProfileRepository {
                                                 String equippedCardBackId,
                                                 String equippedEmoteId,
                                                 long updatedAtEpochMs);
+
+    default Optional<PlayerProfileRecord> findByEmail(String normalizedEmail) {
+        return Optional.empty();
+    }
+
+    default PlayerProfileRecord registerAccount(UUID playerId,
+                                                String normalizedEmail,
+                                                String passwordHash,
+                                                String displayName,
+                                                long updatedAtEpochMs) {
+        PlayerProfileRecord existing = findById(playerId)
+                .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
+        return upsert(existing.withRegisteredCredentials(normalizedEmail, passwordHash, displayName, updatedAtEpochMs));
+    }
+
+    default PlayerProfileRecord updateDisplayName(UUID playerId,
+                                                  String displayName,
+                                                  long updatedAtEpochMs) {
+        PlayerProfileRecord existing = findById(playerId)
+                .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
+        return upsert(existing.withDisplayName(displayName, updatedAtEpochMs));
+    }
 }
 

@@ -145,6 +145,17 @@ public class GameServer {
         }
     }
 
+    public static final long DEFAULT_DRAFT_RECONNECT_GRACE_MILLIS =
+            Math.max(0L, Long.getLong("omen.draftReconnectGraceMillis", 60_000L));
+    public static final long DEFAULT_PVP_DISCONNECT_GRACE_MILLIS =
+            Math.max(100L, Long.getLong("omen.pvpDisconnectGraceMillis", 90_000L));
+    public static final long DEFAULT_COMPLETED_BO3_TTL_MILLIS =
+            Math.max(1_000L, Long.getLong("omen.completedBo3TtlMillis", 15L * 60L * 1000L));
+    private static final long DEFAULT_HYGIENE_SWEEP_INTERVAL_MILLIS =
+            Math.max(1_000L, Long.getLong("omen.hygieneSweepIntervalMillis", 30_000L));
+    private static final int MAX_FAILED_LOGINS_PER_WINDOW = 5;
+    private static final long FAILED_LOGIN_WINDOW_MILLIS = 60_000L;
+
     private final PersistenceConfig persistenceConfig;
     private final PersistenceProvider persistenceProvider;
     private final AsyncMatchLogWriter asyncMatchLogWriter;
@@ -156,6 +167,7 @@ public class GameServer {
     final ConcurrentMap<UUID, GameMetadata> gameMetadata;
     public final ConcurrentMap<UUID, Bo3Series> bo3Series = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, Bo3Series> completedBo3Series = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, Long> completedBo3SeriesTimestamps = new ConcurrentHashMap<>();
     public ConcurrentMap<UUID, Draft> drafts;
     final ConcurrentMap<UUID, java.util.Map<UUID, UUID>> draftSeatOwners;
     public ConcurrentMap<UUID, TutorialSession> tutorialSessions;
@@ -178,14 +190,23 @@ public class GameServer {
     private final RunMatchmakingQueue draftBo3RunMatchmaker;
     private final PrivateLobbyManager privateLobbyManager;
     private final EmoteRateLimiter emoteRateLimiter;
+    private final IpConnectionLimiter ipConnectionLimiter = new IpConnectionLimiter();
+    private final QueueDodgeTracker queueDodgeTracker;
+    private final ConcurrentMap<String, java.util.Deque<Long>> failedAccountLogins = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, ScheduledFuture<?>> draftReconnectGraceFutures = new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, ScheduledFuture<?>> pvpDisconnectGraceFutures = new ConcurrentHashMap<>();
     private final com.visitor.store.CosmeticStoreService cosmeticStoreService;
     private final ScheduledExecutorService matchmakingSweepExecutor;
     private final ScheduledExecutorService bo3TimerExecutor;
+    private final ScheduledExecutorService hygieneExecutor;
     private final ConcurrentMap<UUID, MatchRankSettlement> matchRankSettlements = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, MatchRunSettlement> matchRunSettlements = new ConcurrentHashMap<>();
     private final Set<String> claimedDraftSeats = ConcurrentHashMap.newKeySet();
     private volatile long draftTtlMillis = DEFAULT_DRAFT_TTL_MILLIS;
     private volatile long tutorialTtlMillis = DEFAULT_TUTORIAL_TTL_MILLIS;
+    private volatile long draftReconnectGraceMillis = DEFAULT_DRAFT_RECONNECT_GRACE_MILLIS;
+    private volatile long pvpDisconnectGraceMillis = DEFAULT_PVP_DISCONNECT_GRACE_MILLIS;
+    private volatile long completedBo3TtlMillis = DEFAULT_COMPLETED_BO3_TTL_MILLIS;
     private final long startedAtEpochMs;
     private final AtomicBoolean shuttingDown = new AtomicBoolean(false);
     private final AtomicReference<Thread> shutdownHook = new AtomicReference<>();
@@ -234,6 +255,7 @@ public class GameServer {
         this.draftBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
         this.privateLobbyManager = new PrivateLobbyManager(() -> this.clockMillis.getAsLong());
         this.emoteRateLimiter = new EmoteRateLimiter(() -> this.clockMillis.getAsLong());
+        this.queueDodgeTracker = new QueueDodgeTracker(() -> this.clockMillis.getAsLong());
         this.cosmeticStoreService = new com.visitor.store.CosmeticStoreService(
                 this.persistenceProvider.profiles(), () -> this.clockMillis.getAsLong());
         this.bo3TimerExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -243,6 +265,11 @@ public class GameServer {
         });
         this.matchmakingSweepExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "omen-matchmaking-sweep");
+            t.setDaemon(true);
+            return t;
+        });
+        this.hygieneExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "omen-hygiene-sweep");
             t.setDaemon(true);
             return t;
         });
@@ -256,6 +283,15 @@ public class GameServer {
                 }
             }
         }, 2000L, 2000L, TimeUnit.MILLISECONDS);
+        this.hygieneExecutor.scheduleWithFixedDelay(() -> {
+            if (!shuttingDown.get()) {
+                try {
+                    runHygieneSweep(clockMillis.getAsLong());
+                } catch (RuntimeException ex) {
+                    LOG.log(Level.WARNING, "Hygiene sweep error", ex);
+                }
+            }
+        }, DEFAULT_HYGIENE_SWEEP_INTERVAL_MILLIS, DEFAULT_HYGIENE_SWEEP_INTERVAL_MILLIS, TimeUnit.MILLISECONDS);
     }
 
     public void setClockMillis(LongSupplier clockMillis) {
@@ -351,6 +387,114 @@ public class GameServer {
         return playerConnections.size() + sessionConnections.size();
     }
 
+    public int getActiveBo3SeriesCount() {
+        return bo3Series.size();
+    }
+
+    public int getCompletedBo3SeriesCount() {
+        return completedBo3Series.size();
+    }
+
+    public int getBo1ConstructedQueueDepth() {
+        return Bo1ConstructedQueue.size();
+    }
+
+    public int getBo3ConstructedQueueDepth() {
+        return Bo3ConstructedQueue.size();
+    }
+
+    public int getP2DraftQueueDepth() {
+        return P2DraftQueue.size();
+    }
+
+    public int getP2DraftGameQueueDepth() {
+        return P2DraftGameQueue.size();
+    }
+
+    public int getP2Bo3DraftGameQueueDepth() {
+        return P2Bo3DraftGameQueue.size();
+    }
+
+    public int getRunQueueTotalDepth() {
+        return constructedRunMatchmaker.size()
+                + draftRunMatchmaker.size()
+                + constructedBo3RunMatchmaker.size()
+                + draftBo3RunMatchmaker.size();
+    }
+
+    public int getActivePrivateLobbyCount() {
+        return privateLobbyManager.activeLobbyCount();
+    }
+
+    public int getMatchLogPendingCount() {
+        return asyncMatchLogWriter.pendingCount();
+    }
+
+    public int getMatchLogFlushedCount() {
+        return asyncMatchLogWriter.flushedCount();
+    }
+
+    public int getMatchLogDroppedCount() {
+        return asyncMatchLogWriter.droppedCount();
+    }
+
+    public int getMatchLogFailedCount() {
+        return asyncMatchLogWriter.failedCount();
+    }
+
+    public void setDraftReconnectGraceMillis(long graceMillis) {
+        this.draftReconnectGraceMillis = Math.max(0L, graceMillis);
+    }
+
+    public void setPvpDisconnectGraceMillis(long graceMillis) {
+        this.pvpDisconnectGraceMillis = Math.max(50L, graceMillis);
+    }
+
+    public void setCompletedBo3TtlMillis(long ttlMillis) {
+        this.completedBo3TtlMillis = Math.max(100L, ttlMillis);
+    }
+
+    public QueueDodgeTracker getQueueDodgeTracker() {
+        return queueDodgeTracker;
+    }
+
+    public IpConnectionLimiter getIpConnectionLimiter() {
+        return ipConnectionLimiter;
+    }
+
+    public boolean tryAcquireIpConnection(String clientIp) {
+        return ipConnectionLimiter.tryAcquire(clientIp);
+    }
+
+    public void releaseIpConnection(String clientIp) {
+        ipConnectionLimiter.release(clientIp);
+    }
+
+    /** Executes periodic TTL hygiene across sessions, drafts, tutorials, completed Bo3 series, and rate-limit buckets. */
+    public synchronized int runHygieneSweep(long nowMillis) {
+        int evicted = 0;
+        evicted += sessionRegistry.evictExpired();
+        evicted += evictAbandonedDrafts(nowMillis);
+        evicted += evictAbandonedTutorials(nowMillis);
+        evicted += evictExpiredCompletedBo3Series(nowMillis);
+        ipConnectionLimiter.evictIdle();
+        queueDodgeTracker.evictExpired();
+        return evicted;
+    }
+
+    public synchronized int evictExpiredCompletedBo3Series(long nowMillis) {
+        int evicted = 0;
+        for (Map.Entry<UUID, Long> entry : new ArrayList<>(completedBo3SeriesTimestamps.entrySet())) {
+            if (nowMillis - entry.getValue() >= completedBo3TtlMillis) {
+                completedBo3SeriesTimestamps.remove(entry.getKey());
+                if (completedBo3Series.remove(entry.getKey()) != null) {
+                    evicted++;
+                }
+            }
+        }
+        return evicted;
+    }
+
     public boolean isReady() {
         return !shuttingDown.get() && persistenceProvider.isHealthy();
     }
@@ -427,6 +571,15 @@ public class GameServer {
         synchronized (this) {
             matchmakingSweepExecutor.shutdownNow();
             bo3TimerExecutor.shutdownNow();
+            hygieneExecutor.shutdownNow();
+            for (ScheduledFuture<?> f : draftReconnectGraceFutures.values()) {
+                if (f != null) f.cancel(false);
+            }
+            draftReconnectGraceFutures.clear();
+            for (ScheduledFuture<?> f : pvpDisconnectGraceFutures.values()) {
+                if (f != null) f.cancel(false);
+            }
+            pvpDisconnectGraceFutures.clear();
             privateLobbyManager.clear();
             matchRankSettlements.clear();
             matchRunSettlements.clear();
@@ -443,6 +596,7 @@ public class GameServer {
             activeBo3 = new ArrayList<>(bo3Series.values());
             bo3Series.clear();
             completedBo3Series.clear();
+            completedBo3SeriesTimestamps.clear();
             activeGames = new ArrayList<>(games.values());
             games.clear();
             gameMetadata.clear();
@@ -1012,6 +1166,9 @@ public class GameServer {
         PlayerProfileRecord profile = ensureGuestProfile(record.sessionId, record.displayName);
         UUID ownedGameId = null;
         UUID ownedPlayerId = null;
+        Types.GameType ownedGameType = Types.GameType.NOGAME;
+        String ownedAiId = "";
+        String ownedSeriesId = "";
         for (java.util.Map.Entry<UUID, GameMetadata> entry : gameMetadata.entrySet()) {
             UUID gid = entry.getKey();
             Game game = games.get(gid);
@@ -1025,11 +1182,47 @@ public class GameServer {
                 if (record.sessionId.equals(seat.getValue())) {
                     ownedGameId = gid;
                     ownedPlayerId = seat.getKey();
+                    ownedGameType = entry.getValue().gameType != null
+                            ? entry.getValue().gameType : Types.GameType.NOGAME;
+                    if (activeSeries != null && !activeSeries.isCompleted()) {
+                        ownedSeriesId = gid.toString();
+                        if (activeSeries.getAiSeatId() != null) {
+                            ownedAiId = activeSeries.getAiSeatId().toString();
+                        }
+                    } else if (game != null) {
+                        UUID aiSeat = game.getOpponentId(ownedPlayerId);
+                        if (aiSeat != null && game.isAiPlayer(aiSeat)) {
+                            ownedAiId = aiSeat.toString();
+                        }
+                    }
                     break;
                 }
             }
             if (ownedGameId != null) {
                 break;
+            }
+        }
+        if (ownedGameId == null) {
+            for (Draft draft : drafts.values()) {
+                if (draft.isClosed() || draft.isCompleted()) {
+                    continue;
+                }
+                java.util.Map<UUID, UUID> owners = draftSeatOwners.get(draft.getId());
+                if (owners == null) {
+                    continue;
+                }
+                for (java.util.Map.Entry<UUID, UUID> seat : owners.entrySet()) {
+                    if (record.sessionId.equals(seat.getValue())) {
+                        ownedGameId = draft.getId();
+                        ownedPlayerId = seat.getKey();
+                        ownedGameType = draft.isAiDraft() ? Types.GameType.AI_DRAFT : Types.GameType.P2_DRAFT;
+                        cancelDraftReconnectGrace(draft.getId());
+                        break;
+                    }
+                }
+                if (ownedGameId != null) {
+                    break;
+                }
             }
         }
         PlayerRankRecord constructedRank = profile != null ? profile.constructedRank : PlayerRankRecord.initial();
@@ -1048,13 +1241,17 @@ public class GameServer {
         List<String> ownedCosmetics = cosmeticStoreService.computeOwnedItemIds(profile);
         String equippedTheme = profile != null ? profile.equippedThemeId : PlayerProfileRecord.DEFAULT_THEME_ID;
         String equippedCardBack = profile != null ? profile.equippedCardBackId : PlayerProfileRecord.DEFAULT_CARD_BACK_ID;
+        String effectiveDisplayName = (profile != null && !profile.displayName.isBlank())
+                ? profile.displayName : record.displayName;
+        boolean isRegistered = profile != null && profile.isRegistered();
+        String accountEmail = isRegistered ? profile.email : "";
         try {
             connection.send(ServerMessage.newBuilder().setLoginResponse(LoginResponse.newBuilder()
                     .setGameId(ownedGameId != null ? ownedGameId.toString() : "")
                     .setPlayerId(ownedPlayerId != null ? ownedPlayerId.toString() : "")
                     .setSessionToken(rawToken != null ? rawToken : "")
                     .setSessionId(record.sessionId.toString())
-                    .setDisplayName(record.displayName)
+                    .setDisplayName(effectiveDisplayName)
                     .setConstructedRank(RatingCalculator.toProto(constructedRank))
                     .setDraftRank(RatingCalculator.toProto(draftRank))
                     .addAllActiveRuns(activeRunProtos)
@@ -1063,7 +1260,12 @@ public class GameServer {
                     .setCosmeticCurrencyBalance(shardBalance)
                     .addAllOwnedCosmetics(ownedCosmetics)
                     .setEquippedThemeId(equippedTheme)
-                    .setEquippedCardBackId(equippedCardBack)));
+                    .setEquippedCardBackId(equippedCardBack)
+                    .setGameType(ownedGameType)
+                    .setAiId(ownedAiId)
+                    .setSeriesId(ownedSeriesId)
+                    .setIsRegistered(isRegistered)
+                    .setAccountEmail(accountEmail)));
         } catch (IOException | EncodeException ex) {
             LOG.log(SEVERE, "Failed to send login response sessionId=" + record.sessionId, ex);
         }
@@ -1312,10 +1514,12 @@ public class GameServer {
         draftRunMatchmaker.removeBySession(sessionId);
         constructedBo3RunMatchmaker.removeBySession(sessionId);
         draftBo3RunMatchmaker.removeBySession(sessionId);
+        boolean dodgedPvpQueue = false;
         for (int i = 0; i < Bo1ConstructedQueue.size(); i++) {
             QueuePlayer p = Bo1ConstructedQueue.get(i);
             if (sessionId.equals(p.sessionId)) {
                 Bo1ConstructedQueue.remove(p);
+                dodgedPvpQueue = true;
                 i--;
             }
         }
@@ -1323,6 +1527,7 @@ public class GameServer {
             QueuePlayer p = Bo3ConstructedQueue.get(i);
             if (sessionId.equals(p.sessionId)) {
                 Bo3ConstructedQueue.remove(p);
+                dodgedPvpQueue = true;
                 i--;
             }
         }
@@ -1330,27 +1535,75 @@ public class GameServer {
             QueuePlayer p = P2DraftQueue.get(i);
             if (sessionId.equals(p.sessionId)) {
                 P2DraftQueue.remove(p);
+                dodgedPvpQueue = true;
                 i--;
             }
+        }
+        if (dodgedPvpQueue) {
+            queueDodgeTracker.recordQueueDodge(sessionId);
         }
         P2DraftGameQueue.entrySet().removeIf(entry -> sessionId.equals(entry.getValue().sessionId));
         P2Bo3DraftGameQueue.entrySet().removeIf(entry -> sessionId.equals(entry.getValue().sessionId));
         for (Draft draft : new ArrayList<>(drafts.values())) {
             java.util.Map<UUID, UUID> owners = draftSeatOwners.get(draft.getId());
             if (owners != null && owners.containsValue(sessionId)) {
-                boolean anyOwnerConnected = false;
-                for (UUID ownerSession : owners.values()) {
-                    if (ownerSession != null && sessionConnections.containsKey(ownerSession)) {
-                        anyOwnerConnected = true;
-                        break;
-                    }
-                }
-                if (!anyOwnerConnected) {
-                    evictDraft(draft.getId());
+                if (!hasAnyConnectedDraftOwner(draft, owners)) {
+                    scheduleDraftReconnectGraceEviction(draft.getId());
                 }
             }
         }
-        evictAbandonedDrafts(System.currentTimeMillis());
+        evictAbandonedDrafts(clockMillis.getAsLong());
+    }
+
+    private boolean hasAnyConnectedDraftOwner(Draft draft, java.util.Map<UUID, UUID> owners) {
+        if (draft == null || draft.isClosed()) return false;
+        if (draft.hasAnyConnectedHuman()) return true;
+        if (owners != null) {
+            for (UUID ownerSession : owners.values()) {
+                if (ownerSession != null && sessionConnections.containsKey(ownerSession)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void cancelDraftReconnectGrace(UUID draftId) {
+        if (draftId == null) return;
+        ScheduledFuture<?> prev = draftReconnectGraceFutures.remove(draftId);
+        if (prev != null) {
+            prev.cancel(false);
+        }
+    }
+
+    private void scheduleDraftReconnectGraceEviction(UUID draftId) {
+        if (draftId == null || isShuttingDown()) return;
+        long graceMs = this.draftReconnectGraceMillis;
+        if (graceMs <= 0L) {
+            evictDraft(draftId);
+            return;
+        }
+        if (draftReconnectGraceFutures.containsKey(draftId)) {
+            return;
+        }
+        if (hygieneExecutor.isShutdown()) {
+            return;
+        }
+        ScheduledFuture<?> future = hygieneExecutor.schedule(() -> {
+            draftReconnectGraceFutures.remove(draftId);
+            synchronized (GameServer.this) {
+                Draft draft = drafts.get(draftId);
+                java.util.Map<UUID, UUID> owners = draftSeatOwners.get(draftId);
+                if (draft != null && !draft.isClosed() && !hasAnyConnectedDraftOwner(draft, owners)) {
+                    LOG.info(() -> "Draft reconnect grace expired; evicting draftId=" + draftId);
+                    evictDraft(draftId);
+                }
+            }
+        }, graceMs, TimeUnit.MILLISECONDS);
+        ScheduledFuture<?> existing = draftReconnectGraceFutures.putIfAbsent(draftId, future);
+        if (existing != null) {
+            future.cancel(false);
+        }
     }
 
     private GeneralEndpoint resolveProfileConnection(UUID sessionId, String username) {
@@ -1373,69 +1626,197 @@ public class GameServer {
         }
     }
 
-    synchronized void addConnection(String username, GeneralEndpoint connection) {
-        if (isShuttingDown()) {
-            LOG.warning(() -> "Rejected profile connection during shutdown player=" + EndpointSecuritySupport.sanitizeForLog(username));
-            connection.closeForShutdown();
+    /** Explicit logout: revokes current device token (or all tokens for account when {@code allDevices=true}). */
+    public synchronized void handleLogout(UUID sessionId, String tokenHashHex, boolean allDevices, GeneralEndpoint connection) {
+        if (sessionId == null) {
             return;
         }
+        if (allDevices) {
+            sessionRegistry.invalidate(sessionId);
+        } else if (tokenHashHex != null && !tokenHashHex.isEmpty()) {
+            sessionRegistry.revokeTokenHash(tokenHashHex);
+        } else {
+            sessionRegistry.invalidate(sessionId);
+        }
+        removeAuthenticatedConnection(sessionId, connection);
+        if (connection != null) {
+            try {
+                connection.send(ServerMessage.newBuilder().setLogoutResponse(
+                        ServerMessages.LogoutResponse.newBuilder()
+                                .setSuccess(true)
+                                .setStatusMessage(allDevices ? "Logged out from all devices." : "Logged out.")));
+            } catch (IOException | EncodeException ex) {
+                LOG.log(Level.FINE, "Could not send LogoutResponse sessionId=" + sessionId, ex);
+            }
+        }
+    }
+
+    /** Upgrades an authenticated guest profile to a registered email/password account (salted PBKDF2). */
+    public synchronized ServerMessages.AccountResponse upgradeGuestAccount(UUID sessionId,
+                                                                           String currentDisplayName,
+                                                                           String rawEmail,
+                                                                           String password,
+                                                                           String requestedDisplayName,
+                                                                           GeneralEndpoint connection) {
+        if (sessionId == null) {
+            return sendAccountError(connection, "Authentication required.");
+        }
+        String normalizedEmail = normalizeAndValidateEmail(rawEmail);
+        if (normalizedEmail == null) {
+            return sendAccountError(connection, "Please enter a valid email address.");
+        }
+        if (password == null || password.length() < 8 || password.length() > 128) {
+            return sendAccountError(connection, "Password must be 8 to 128 characters.");
+        }
+        String nextName = (requestedDisplayName != null && !requestedDisplayName.isBlank())
+                ? EndpointSecuritySupport.sanitizeDisplayName(requestedDisplayName, sessionId)
+                : EndpointSecuritySupport.sanitizeDisplayName(currentDisplayName, sessionId);
+        String passwordHash = PasswordHasher.hash(password);
+        long now = clockMillis.getAsLong();
+        PlayerProfileRecord updated;
         try {
-            GeneralEndpoint previous = playerConnections.put(username, connection);
-            if (previous != null && previous != connection) {
-                previous.closeReplaced();
-            }
-            connection.send(ServerMessage.newBuilder().setLoginResponse(LoginResponse.newBuilder()
-                    .setGameId("")
-                    .setPlayerId("")));
+            updated = persistenceProvider.profiles().registerAccount(
+                    sessionId, normalizedEmail, passwordHash, nextName, now);
+        } catch (IllegalStateException dup) {
+            return sendAccountError(connection, "An account with that email already exists.");
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to register account sessionId=" + sessionId, ex);
+            return sendAccountError(connection, "Could not upgrade account right now.");
+        }
+        sessionRegistry.updateDisplayName(sessionId, updated.displayName);
+        if (connection != null) {
+            connection.updatePlayerName(updated.displayName);
+        }
+        ServerMessages.AccountResponse resp = ServerMessages.AccountResponse.newBuilder()
+                .setSuccess(true)
+                .setDisplayName(updated.displayName)
+                .setEmail(updated.email)
+                .setIsRegistered(true)
+                .setSessionId(sessionId.toString())
+                .build();
+        sendAccountResponse(connection, resp);
+        return resp;
+    }
+
+    /** Authenticates a registered email/password account and issues a fresh per-device session token. */
+    public synchronized SessionRegistry.IssuedSession authenticateRegisteredAccount(String rawEmail,
+                                                                                    String password,
+                                                                                    GeneralEndpoint connection) {
+        String normalizedEmail = normalizeAndValidateEmail(rawEmail);
+        if (normalizedEmail == null || password == null || password.isEmpty()) {
+            sendAccountError(connection, "Invalid email or password.");
+            return null;
+        }
+        if (isAccountLoginThrottled(normalizedEmail)) {
+            sendAccountError(connection, "Too many failed login attempts. Please wait a minute.");
+            return null;
+        }
+        java.util.Optional<PlayerProfileRecord> found = persistenceProvider.profiles().findByEmail(normalizedEmail);
+        if (found.isEmpty() || !found.get().isRegistered()
+                || !PasswordHasher.verify(password, found.get().passwordHash)) {
+            recordFailedAccountLogin(normalizedEmail);
+            sendAccountError(connection, "Invalid email or password.");
+            return null;
+        }
+        failedAccountLogins.remove(normalizedEmail);
+        PlayerProfileRecord profile = found.get();
+        SessionRegistry.IssuedSession issued = sessionRegistry.createSessionForPlayer(
+                profile.playerId, profile.displayName);
+        ServerMessages.AccountResponse resp = ServerMessages.AccountResponse.newBuilder()
+                .setSuccess(true)
+                .setDisplayName(profile.displayName)
+                .setEmail(profile.email)
+                .setIsRegistered(true)
+                .setSessionToken(issued.rawToken)
+                .setSessionId(profile.playerId.toString())
+                .build();
+        sendAccountResponse(connection, resp);
+        return issued;
+    }
+
+    /** Updates an authenticated player's sanitized display name across profile and active sessions. */
+    public synchronized ServerMessages.AccountResponse updateDisplayName(UUID sessionId,
+                                                                         String requestedDisplayName,
+                                                                         GeneralEndpoint connection) {
+        if (sessionId == null) {
+            return sendAccountError(connection, "Authentication required.");
+        }
+        if (requestedDisplayName == null || requestedDisplayName.trim().isEmpty()) {
+            return sendAccountError(connection, "Display name cannot be empty.");
+        }
+        String sanitized = EndpointSecuritySupport.sanitizeDisplayName(requestedDisplayName, sessionId);
+        long now = clockMillis.getAsLong();
+        PlayerProfileRecord updated = persistenceProvider.profiles().updateDisplayName(sessionId, sanitized, now);
+        sessionRegistry.updateDisplayName(sessionId, updated.displayName);
+        if (connection != null) {
+            connection.updatePlayerName(updated.displayName);
+        }
+        ServerMessages.AccountResponse resp = ServerMessages.AccountResponse.newBuilder()
+                .setSuccess(true)
+                .setDisplayName(updated.displayName)
+                .setEmail(updated.email)
+                .setIsRegistered(updated.isRegistered())
+                .setSessionId(sessionId.toString())
+                .build();
+        sendAccountResponse(connection, resp);
+        return resp;
+    }
+
+    private boolean isAccountLoginThrottled(String normalizedEmail) {
+        java.util.Deque<Long> attempts = failedAccountLogins.get(normalizedEmail);
+        if (attempts == null) return false;
+        long cutoff = clockMillis.getAsLong() - FAILED_LOGIN_WINDOW_MILLIS;
+        while (!attempts.isEmpty() && attempts.peekFirst() <= cutoff) {
+            attempts.pollFirst();
+        }
+        return attempts.size() >= MAX_FAILED_LOGINS_PER_WINDOW;
+    }
+
+    private void recordFailedAccountLogin(String normalizedEmail) {
+        long now = clockMillis.getAsLong();
+        java.util.Deque<Long> attempts = failedAccountLogins.computeIfAbsent(
+                normalizedEmail, k -> new java.util.ArrayDeque<>());
+        long cutoff = now - FAILED_LOGIN_WINDOW_MILLIS;
+        while (!attempts.isEmpty() && attempts.peekFirst() <= cutoff) {
+            attempts.pollFirst();
+        }
+        attempts.addLast(now);
+    }
+
+    private static String normalizeAndValidateEmail(String rawEmail) {
+        if (rawEmail == null) return null;
+        String trimmed = rawEmail.trim().toLowerCase(java.util.Locale.ROOT);
+        if (trimmed.length() < 5 || trimmed.length() > 120 || trimmed.contains(" ")) {
+            return null;
+        }
+        int at = trimmed.indexOf('@');
+        if (at <= 0 || at != trimmed.lastIndexOf('@') || at >= trimmed.length() - 3) {
+            return null;
+        }
+        String domain = trimmed.substring(at + 1);
+        int dot = domain.lastIndexOf('.');
+        if (dot <= 0 || dot >= domain.length() - 1) {
+            return null;
+        }
+        return trimmed;
+    }
+
+    private ServerMessages.AccountResponse sendAccountError(GeneralEndpoint connection, String errorMessage) {
+        ServerMessages.AccountResponse resp = ServerMessages.AccountResponse.newBuilder()
+                .setSuccess(false)
+                .setErrorMessage(errorMessage == null ? "Account error." : errorMessage)
+                .build();
+        sendAccountResponse(connection, resp);
+        return resp;
+    }
+
+    private void sendAccountResponse(GeneralEndpoint connection, ServerMessages.AccountResponse resp) {
+        if (connection == null) return;
+        try {
+            connection.send(ServerMessage.newBuilder().setAccountResponse(resp));
         } catch (IOException | EncodeException ex) {
-            LOG.log(SEVERE, "Failed to send login response player=" + EndpointSecuritySupport.sanitizeForLog(username), ex);
+            LOG.log(Level.FINE, "Could not send AccountResponse", ex);
         }
-    }
-
-    synchronized void removeConnection(String username) {
-        playerConnections.remove(username);
-        for (int i = 0; i < Bo1ConstructedQueue.size(); i++) {
-            QueuePlayer p = Bo1ConstructedQueue.get(i);
-            if (p.username.equals(username)) {
-                Bo1ConstructedQueue.remove(p);
-                i--;
-            }
-        }
-        for (int i = 0; i < Bo3ConstructedQueue.size(); i++) {
-            QueuePlayer p = Bo3ConstructedQueue.get(i);
-            if (p.username.equals(username)) {
-                Bo3ConstructedQueue.remove(p);
-                i--;
-            }
-        }
-        for (int i = 0; i < P2DraftQueue.size(); i++) {
-            QueuePlayer p = P2DraftQueue.get(i);
-            if (p.username.equals(username)) {
-                P2DraftQueue.remove(p);
-                i--;
-            }
-        }
-        P2DraftGameQueue.entrySet().removeIf(entry -> entry.getValue().username.equals(username));
-        P2Bo3DraftGameQueue.entrySet().removeIf(entry -> entry.getValue().username.equals(username));
-        for (Draft draft : new ArrayList<>(drafts.values())) {
-            if (draft.hasHumanPlayer(username)) {
-                boolean anyHumanConnected = false;
-                for (String human : draft.getHumanPlayerNames()) {
-                    if (playerConnections.containsKey(human)) {
-                        anyHumanConnected = true;
-                        break;
-                    }
-                }
-                if (!anyHumanConnected) {
-                    evictDraft(draft.getId());
-                }
-            }
-        }
-        evictAbandonedDrafts(System.currentTimeMillis());
-    }
-
-    synchronized void removeConnection(String username, GeneralEndpoint connection) {
-        if (playerConnections.get(username) == connection) removeConnection(username);
     }
 
     CompletableFuture<Void> addAuthenticatedGameConnection(UUID gameID, UUID playerId, UUID sessionId,
@@ -1443,10 +1824,7 @@ public class GameServer {
         Game game = games.get(gameID);
         Bo3Series series = bo3Series.get(gameID);
         GameMetadata meta = gameMetadata.get(gameID);
-        boolean validType = meta != null && (meta.gameType == Types.GameType.BO1_CONSTRUCTED
-                || meta.gameType == Types.GameType.P2_DRAFT_GAME
-                || meta.gameType == Types.GameType.BO3_CONSTRUCTED
-                || meta.gameType == Types.GameType.P2_BO3_DRAFT_GAME);
+        boolean validType = meta != null && isPvpMatchType(meta.gameType);
         boolean exists = game != null || (series != null && !series.isCompleted());
         if (sessionId == null || !exists || meta == null || isShuttingDown()
                 || !validType
@@ -1454,7 +1832,19 @@ public class GameServer {
             connection.closeUnauthorized();
             return CompletableFuture.completedFuture(null);
         }
+        cancelPvpDisconnectGrace(gameID, playerId, true);
         return addGameConnections(gameID, connection, playerId);
+    }
+
+    private static boolean isPvpMatchType(Types.GameType type) {
+        return type == Types.GameType.BO1_CONSTRUCTED
+                || type == Types.GameType.P2_DRAFT_GAME
+                || type == Types.GameType.BO3_CONSTRUCTED
+                || type == Types.GameType.P2_BO3_DRAFT_GAME;
+    }
+
+    private static boolean isPvpQueueType(Types.GameType type) {
+        return isPvpMatchType(type) || type == Types.GameType.P2_DRAFT;
     }
 
     CompletableFuture<Void> addAuthenticatedAiConnection(UUID gameID, UUID playerId, UUID aiId, UUID sessionId,
@@ -1492,10 +1882,6 @@ public class GameServer {
             return CompletableFuture.completedFuture(null);
         }
         return addGameConnections(gameID, connection, playerId, aiId);
-    }
-
-    CompletableFuture<Void> addGameConnection(UUID gameID, UUID playerId, GameEndpointInterface connection) {
-        return addGameConnections(gameID, connection, playerId);
     }
 
     CompletableFuture<Void> addGameConnections(UUID gameID, GameEndpointInterface connection, UUID... players) {
@@ -1558,8 +1944,132 @@ public class GameServer {
             series.removeConnection(playerId, expected);
         }
         Game game = games.get(gameID);
-        if (game == null) return CompletableFuture.completedFuture(null);
-        return observe(game.executeControl(() -> game.removeConnection(playerId, expected)));
+        GameMetadata meta = gameMetadata.get(gameID);
+        boolean isPvp = meta != null && isPvpMatchType(meta.gameType);
+        if (game == null) {
+            if (isPvp && series != null && !series.isCompleted() && series.isSideboarding()
+                    && series.getConnection(playerId) == null) {
+                schedulePvpDisconnectGrace(gameID, playerId);
+            }
+            return CompletableFuture.completedFuture(null);
+        }
+        return observe(game.executeControl(() -> {
+            game.removeConnection(playerId, expected);
+            if (isPvp && !game.isEnded() && !isShuttingDown() && game.connections.get(playerId) == null) {
+                schedulePvpDisconnectGrace(gameID, playerId);
+            }
+        }));
+    }
+
+    private static String disconnectKey(UUID gameID, UUID playerId) {
+        return gameID + ":" + playerId;
+    }
+
+    private void cancelPvpDisconnectGrace(UUID gameID, UUID playerId, boolean notifyOpponent) {
+        if (gameID == null || playerId == null) return;
+        ScheduledFuture<?> prev = pvpDisconnectGraceFutures.remove(disconnectKey(gameID, playerId));
+        if (prev != null) {
+            prev.cancel(false);
+            if (notifyOpponent) {
+                notifyOpponentConnectionStatus(gameID, playerId, false, 0L, 0, "Opponent reconnected.");
+            }
+        }
+    }
+
+    private void schedulePvpDisconnectGrace(UUID gameID, UUID playerId) {
+        if (gameID == null || playerId == null || isShuttingDown() || hygieneExecutor.isShutdown()) {
+            return;
+        }
+        String key = disconnectKey(gameID, playerId);
+        if (pvpDisconnectGraceFutures.containsKey(key)) {
+            return;
+        }
+        long graceMs = this.pvpDisconnectGraceMillis;
+        long nowMs = clockMillis.getAsLong();
+        long deadlineMs = nowMs + graceMs;
+        int remainingSec = (int) Math.max(1L, (graceMs + 999L) / 1000L);
+        ScheduledFuture<?> future = hygieneExecutor.schedule(
+                () -> executePvpDisconnectForfeit(gameID, playerId),
+                graceMs,
+                TimeUnit.MILLISECONDS);
+        ScheduledFuture<?> existing = pvpDisconnectGraceFutures.putIfAbsent(key, future);
+        if (existing != null) {
+            future.cancel(false);
+            return;
+        }
+        notifyOpponentConnectionStatus(gameID, playerId, true, deadlineMs, remainingSec,
+                "Opponent disconnected. Auto-forfeit in " + remainingSec + "s if they do not reconnect.");
+    }
+
+    private void executePvpDisconnectForfeit(UUID gameID, UUID playerId) {
+        pvpDisconnectGraceFutures.remove(disconnectKey(gameID, playerId));
+        if (isShuttingDown()) return;
+        GameMetadata meta = gameMetadata.get(gameID);
+        UUID ownerSessionId = meta != null ? meta.seatOwners.get(playerId) : null;
+        Bo3Series series = bo3Series.get(gameID);
+        if (series != null && !series.isCompleted()) {
+            if (series.getConnection(playerId) != null) {
+                return;
+            }
+            Game activeGame = games.get(gameID);
+            if (activeGame != null && activeGame.connections.get(playerId) != null) {
+                return;
+            }
+            if (ownerSessionId != null) {
+                queueDodgeTracker.recordDisconnectForfeit(ownerSessionId);
+            }
+            LOG.info(() -> "PvP Bo3 disconnect grace expired; forfeiting seriesId=" + gameID + " playerId=" + playerId);
+            forfeitBo3Series(gameID, playerId, ServerGameMessages.GameEndReason.GAME_END_DISCONNECT);
+            return;
+        }
+        Game game = games.get(gameID);
+        if (game == null || game.isEnded()) {
+            return;
+        }
+        observe(game.executeControl(() -> {
+            if (game.isEnded() || game.connections.get(playerId) != null) {
+                return;
+            }
+            if (ownerSessionId != null) {
+                queueDodgeTracker.recordDisconnectForfeit(ownerSessionId);
+            }
+            LOG.info(() -> "PvP match disconnect grace expired; forfeiting matchId=" + gameID + " playerId=" + playerId);
+            game.gameEnd(playerId, false, ServerGameMessages.GameEndReason.GAME_END_DISCONNECT);
+        }));
+    }
+
+    private void notifyOpponentConnectionStatus(UUID gameID, UUID subjectPlayerId,
+                                                boolean disconnected, long deadlineEpochMs,
+                                                int remainingSeconds, String statusMessage) {
+        ServerGameMessage.Builder msg = ServerGameMessage.newBuilder()
+                .setConnectionStatusUpdate(ServerGameMessages.ConnectionStatusUpdate.newBuilder()
+                        .setPlayerId(subjectPlayerId.toString())
+                        .setDisconnected(disconnected)
+                        .setForfeitDeadlineEpochMs(deadlineEpochMs)
+                        .setRemainingSeconds(remainingSeconds)
+                        .setStatusMessage(statusMessage == null ? "" : statusMessage));
+        Bo3Series series = bo3Series.get(gameID);
+        if (series != null && series.isSideboarding()) {
+            UUID oppId = series.getOpponentSeatId(subjectPlayerId);
+            GameEndpointInterface oppConn = oppId == null ? null : series.getConnection(oppId);
+            if (oppConn != null) {
+                try {
+                    oppConn.send(msg, oppId);
+                } catch (IOException | EncodeException ignored) {
+                }
+            }
+            return;
+        }
+        Game game = games.get(gameID);
+        if (game == null || game.isEnded()) return;
+        UUID oppId = game.getOpponentId(subjectPlayerId);
+        GameEndpointInterface oppConn = oppId == null ? null : game.connections.get(oppId);
+        if (oppConn != null) {
+            try {
+                oppConn.send(msg, oppId);
+            } catch (IOException | EncodeException ignored) {
+            }
+        }
     }
 
     private void registerGame(Game game, GameMetadata metadata, Runnable notifyPlayers) {
@@ -1607,6 +2117,13 @@ public class GameServer {
         }
         if (sessionId != null) {
             enforceSessionConcurrencyLimits(sessionId, gameType);
+            if (isPvpQueueType(gameType)) {
+                long cooldownMs = queueDodgeTracker.remainingCooldownMillis(sessionId);
+                if (cooldownMs > 0L) {
+                    long sec = Math.max(1L, (cooldownMs + 999L) / 1000L);
+                    throw new IllegalArgumentException("Queue cooldown active: please wait " + sec + "s");
+                }
+            }
         }
         switch (gameType) {
             case AI_BO1_CONSTRUCTED:
@@ -2333,6 +2850,7 @@ public class GameServer {
             privateLobbyManager.unregisterActiveMatch(seriesId);
             emoteRateLimiter.clearMatch(seriesId);
             completedBo3Series.put(seriesId, series);
+        completedBo3SeriesTimestamps.put(seriesId, clockMillis.getAsLong());
             UUID seriesWinnerSeatId = series.getSeriesWinnerSeatId();
             attachFinalBo3Settlements(seriesId, meta, seriesWinnerSeatId,
                     primarySeatId, primaryBuilder, secondarySeatId, secondaryBuilder);
@@ -2594,6 +3112,7 @@ public class GameServer {
         privateLobbyManager.unregisterActiveMatch(seriesId);
         emoteRateLimiter.clearMatch(seriesId);
         completedBo3Series.put(seriesId, series);
+        completedBo3SeriesTimestamps.put(seriesId, clockMillis.getAsLong());
 
         Game activeGame = games.remove(seriesId);
         GameMetadata meta = gameMetadata.remove(seriesId);
@@ -4321,6 +4840,7 @@ public class GameServer {
             connection.close();
             return;
         }
+        cancelDraftReconnectGrace(draftID);
         draft.addConnection(playerId, connection);
         try {
             connection.resendLastMessage();
@@ -4329,18 +4849,15 @@ public class GameServer {
         }
     }
 
-    synchronized public void addDraftConnection(UUID draftID, UUID playerId, DraftEndpoint connection) {
-        Draft draft = drafts.get(draftID);
-        if (draft == null || isShuttingDown() || !draft.isPlayer(playerId)) {
-            connection.close();
-            return;
-        }
-        draft.addConnection(playerId, connection);
-    }
-
     synchronized public void removeDraftConnection(UUID draftID, UUID playerId, DraftEndpoint connection) {
         Draft draft = drafts.get(draftID);
-        if (draft != null) draft.removeConnection(playerId, connection);
+        if (draft != null) {
+            draft.removeConnection(playerId, connection);
+            java.util.Map<UUID, UUID> owners = draftSeatOwners.get(draftID);
+            if (!draft.isClosed() && !draft.isCompleted() && !hasAnyConnectedDraftOwner(draft, owners)) {
+                scheduleDraftReconnectGraceEviction(draftID);
+            }
+        }
     }
 
     public void dispatchDraftPick(UUID draftID, UUID playerId, UUID cardId, UUID decisionId) {

@@ -19,6 +19,7 @@ enum GameEndReason {
     GAME_END_TIMEOUT = 4;
     GAME_END_DEBT = 5;
     GAME_END_ALT_VICTORY = 6;
+    GAME_END_DISCONNECT = 7;
 }
 
 //This will be send when a player loses a game
@@ -151,6 +152,14 @@ message SpectatorStatusUpdate {
     SeriesStateP series = 6;
 }
 
+message ConnectionStatusUpdate {
+    string player_id = 1;
+    bool disconnected = 2;
+    int64 forfeit_deadline_epoch_ms = 3;
+    int32 remaining_seconds = 4;
+    string status_message = 5;
+}
+
 message ServerGameMessage {
     oneof payload {
         UpdateGameStateP         updateGameStateP = 1;
@@ -169,5 +178,6 @@ message ServerGameMessage {
         SeriesNextGame          seriesNextGame = 14;
         EmoteEvent              emoteEvent = 15;
         SpectatorStatusUpdate   spectatorStatusUpdate = 16;
+        ConnectionStatusUpdate  connectionStatusUpdate = 17;
     }
 }
