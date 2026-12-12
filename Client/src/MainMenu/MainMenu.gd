@@ -10,6 +10,7 @@ const StoreState = preload("res://src/Store/StoreState.gd")
 const PrivateLobbyPanel = preload("res://src/MainMenu/PrivateLobbyPanel.gd")
 const AccountStateStore = preload("res://src/MainMenu/AccountStateStore.gd")
 const AccountPanel = preload("res://src/MainMenu/AccountPanel.gd")
+const DeckSelectOverlay = preload("res://src/DeckSelect/DeckSelectOverlay.gd")
 const ThemeManager = preload("res://src/Themes/ThemeManager.gd")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 
@@ -43,6 +44,7 @@ var format_toggle_row: HBoxContainer
 var bo1_format_button: Button
 var bo3_format_button: Button
 var private_lobby_panel: Control
+var deck_select_overlay: CanvasLayer
 
 func _ready() -> void:
 	super._ready()
@@ -60,6 +62,7 @@ func _ready() -> void:
 	_build_format_toggle()
 	_build_reconnect_banner()
 	_build_private_lobby_panel()
+	_build_deck_select_overlay()
 	refresh_active_runs_badge()
 	refresh_store_balance_badge()
 	refresh_account_badge()
@@ -440,3 +443,28 @@ func _on_art_retry_pressed() -> void:
 
 func _art_is_complete(total: int, completed: int, failed_count: int, problem: String) -> bool:
 	return total > 0 and completed >= total and failed_count == 0 and problem.is_empty()
+
+func _build_deck_select_overlay() -> void:
+	if is_instance_valid(deck_select_overlay):
+		return
+	deck_select_overlay = DeckSelectOverlay.new()
+	deck_select_overlay.deck_selected.connect(_on_main_menu_deck_selected)
+	deck_select_overlay.deck_edit_requested.connect(_on_main_menu_deck_edit_requested)
+	add_child(deck_select_overlay)
+
+func open_deck_selector(options: Dictionary = {}) -> void:
+	_build_deck_select_overlay()
+	if is_instance_valid(deck_select_overlay):
+		deck_select_overlay.open_picker(options)
+
+func _on_main_menu_deck_selected(deck_summary: Dictionary) -> void:
+	if is_instance_valid(play_multi_button) and play_multi_button.has_method("_on_deck_selected"):
+		play_multi_button._on_deck_selected(deck_summary)
+
+func _on_main_menu_deck_edit_requested(deck_summary: Dictionary) -> void:
+	GS.draft_pool_decklist.clear()
+	GS.draft_pool_cards.clear()
+	RunStateStore.clear_draft_run_edit()
+	GS.set_meta("pending_edit_deck_summary", deck_summary.duplicate(true))
+	get_tree().call_deferred("change_scene_to_file", "res://src/DeckBuilder/DeckBuilder.tscn")
+

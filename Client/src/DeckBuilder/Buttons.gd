@@ -1,6 +1,7 @@
 extends Button
 
 const DeckSideboardFile = preload("res://src/DeckBuilder/DeckSideboardFile.gd")
+const DeckCatalog = preload("res://src/DeckSelect/DeckCatalog.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 
 func _on_pressed():
@@ -31,30 +32,15 @@ func save():
 	if deck_name.is_empty():
 		CS.show_error("Enter a deck name before saving.")
 		return
-	var path = "user://" + deck_name.validate_filename() + ".deck"
+	var path := DeckCatalog.user_deck_path(deck_name)
 	var res := DeckSideboardFile.write_deck_file(path, deck_name, GS.decklist, Bo3StateStore.get_editor_sideboard())
 	if not bool(res.get("ok", false)):
 		CS.show_error(str(res.get("error", "Could not save deck.")))
 
 func load_():
-	var dialog := find_parent("DeckBuilder").find_child("LoadDeckDialog") as FileDialog
-	if not is_instance_valid(dialog):
-		return
-	var has_saved := false
-	if not OS.has_feature("web"):
-		for filename in DirAccess.get_files_at("user://"):
-			if filename.get_extension().to_lower() == "deck":
-				has_saved = true
-				break
-	if has_saved:
-		dialog.access = FileDialog.ACCESS_USERDATA
-		dialog.current_dir = "user://"
-	else:
-		dialog.access = FileDialog.ACCESS_RESOURCES
-		dialog.current_dir = "res://decks"
-	dialog.clear_filters()
-	dialog.add_filter("*.deck", "OMEN decks")
-	dialog.show()
+	var builder := find_parent("DeckBuilder")
+	if is_instance_valid(builder) and builder.has_method("open_load_deck_selector"):
+		builder.open_load_deck_selector()
 
 func _resolve_entries_from_collection(entries: Array) -> Dictionary:
 	var CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")

@@ -7,6 +7,8 @@ extends Control
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
+const DeckAnalyticsPanel = preload("res://src/DeckBuilder/DeckAnalyticsPanel.gd")
+const DeckRowPreviewHelper = preload("res://src/GlobalScripts/DeckRowPreviewHelper.gd")
 const MODAL_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_modal.tres")
 const INSET_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_inset.tres")
 const MAIN_THEME = preload("res://src/Themes/MainTheme.tres")
@@ -21,6 +23,7 @@ const FACTION_ACCENTS := {
 	"Y": Color("#E2BE6A"),
 	"C": Color("#636E77"),
 }
+const COLOR_SORT_ORDER := {"B": 0, "G": 1, "P": 2, "R": 3, "Y": 4, "C": 5}
 
 signal sideboard_submitted(main_lines: Array, sideboard_lines: Array, ready: bool)
 signal forfeit_series_requested()
@@ -33,6 +36,7 @@ var _reg_sb_counts: Dictionary = {}
 var _locked := false
 var _received_msec := 0
 var _initial_remaining_sec := 120
+var _sort_mode: String = "cost"
 
 var dimmer: ColorRect
 var modal_panel: PanelContainer
@@ -41,6 +45,8 @@ var score_pill_label: Label
 var starter_badge_panel: PanelContainer
 var starter_badge_label: Label
 var timer_label: Label
+var analytics_panel: PanelContainer
+var sort_buttons: Dictionary = {}
 var main_header_label: Label
 var main_status_label: Label
 var main_list: VBoxContainer
@@ -196,6 +202,54 @@ func _build_ui() -> void:
 	error_banner_label.add_theme_font_size_override("font_size", 16)
 	error_banner_label.add_theme_color_override("font_color", Color("#E07870"))
 	root_vbox.add_child(error_banner_label)
+
+	# ── Live Main-Deck Analytics + Sort Controls ────────────────────────────
+	var analytics_row := HBoxContainer.new()
+	analytics_row.name = "SideboardAnalyticsRow"
+	analytics_row.add_theme_constant_override("separation", 12)
+	root_vbox.add_child(analytics_row)
+
+	analytics_panel = DeckAnalyticsPanel.new()
+	analytics_panel.compact_mode = true
+	analytics_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	analytics_row.add_child(analytics_panel)
+
+	var sort_box := VBoxContainer.new()
+	sort_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	sort_box.add_theme_constant_override("separation", 4)
+	analytics_row.add_child(sort_box)
+
+	var sort_lbl := Label.new()
+	sort_lbl.text = "SORT LISTS"
+	sort_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sort_lbl.add_theme_font_override("font", NAV_FONT)
+	sort_lbl.add_theme_font_size_override("font_size", 12)
+	sort_lbl.add_theme_color_override("font_color", Color("#9EA6A8"))
+	sort_box.add_child(sort_lbl)
+
+	var sort_btn_row := HBoxContainer.new()
+	sort_btn_row.add_theme_constant_override("separation", 4)
+	sort_box.add_child(sort_btn_row)
+	for mode_info in [
+		{"key": "cost", "label": "COST"},
+		{"key": "color", "label": "COLOR"},
+		{"key": "name", "label": "NAME"},
+	]:
+		var sbtn := Button.new()
+		sbtn.name = "SortBy_" + str(mode_info["key"])
+		sbtn.text = str(mode_info["label"])
+		sbtn.custom_minimum_size = Vector2(64, 44)
+		sbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		sbtn.add_theme_font_override("font", NAV_FONT)
+		sbtn.add_theme_font_size_override("font_size", 13)
+		var m_key: String = str(mode_info["key"])
+		sbtn.pressed.connect(func():
+			SFX.play(&"ui_confirm")
+			set_sort_mode(m_key)
+		)
+		sort_btn_row.add_child(sbtn)
+		sort_buttons[m_key] = sbtn
+	_update_sort_button_visuals()
 
 	# ── Split Columns: Main Deck (Left) & Sideboard (Right) ─────────────────
 	var columns := HBoxContainer.new()
@@ -381,9 +435,56 @@ func _refresh_all() -> void:
 	_refresh_counts_and_buttons()
 	_update_timer_display()
 
+func set_sort_mode(mode: String) -> void:
+	if mode != "cost" and mode != "color" and mode != "name":
+		return
+	_sort_mode = mode
+	_update_sort_button_visuals()
+	_rebuild_lists()
+
+func get_sort_mode() -> String:
+	return _sort_mode
+
+func _update_sort_button_visuals() -> void:
+	for k in sort_buttons.keys():
+		var btn: Button = sort_buttons[k]
+		if is_instance_valid(btn):
+			btn.theme_type_variation = &"PrimaryButton" if k == _sort_mode else &"GhostButton"
+
 func _rebuild_lists() -> void:
 	_populate_zone_list(main_list, _main_counts, true)
 	_populate_zone_list(sb_list, _sb_counts, false)
+	if is_instance_valid(analytics_panel):
+		analytics_panel.update_from_count_map(_main_counts)
+
+func _sort_card_keys(keys: Array) -> Array:
+	var sorted := keys.duplicate()
+	sorted.sort_custom(func(a, b) -> bool:
+		var ma := Bo3StateStore.resolve_card_meta(str(a))
+		var mb := Bo3StateStore.resolve_card_meta(str(b))
+		var ca_str := str(ma.get("cost", "0"))
+		var cb_str := str(mb.get("cost", "0"))
+		var ca := ca_str.to_int() if ca_str.is_valid_int() else 0
+		var cb := cb_str.to_int() if cb_str.is_valid_int() else 0
+		var cola: int = int(COLOR_SORT_ORDER.get(str(ma.get("color", "C")), 5))
+		var colb: int = int(COLOR_SORT_ORDER.get(str(mb.get("color", "C")), 5))
+		var na := str(ma.get("name", str(a))).to_lower()
+		var nb := str(mb.get("name", str(b))).to_lower()
+		if _sort_mode == "cost":
+			if ca != cb:
+				return ca < cb
+			if cola != colb:
+				return cola < colb
+			return na < nb
+		elif _sort_mode == "color":
+			if cola != colb:
+				return cola < colb
+			if ca != cb:
+				return ca < cb
+			return na < nb
+		return na < nb
+	)
+	return sorted
 
 func _populate_zone_list(container: VBoxContainer, counts: Dictionary, is_main: bool) -> void:
 	if not is_instance_valid(container):
@@ -391,8 +492,7 @@ func _populate_zone_list(container: VBoxContainer, counts: Dictionary, is_main: 
 	for child in container.get_children():
 		container.remove_child(child)
 		child.queue_free()
-	var keys := counts.keys()
-	keys.sort()
+	var keys := _sort_card_keys(counts.keys())
 	if keys.is_empty():
 		var empty_lbl := Label.new()
 		empty_lbl.text = "No cards in Main Deck." if is_main else "Sideboard is empty."
@@ -412,6 +512,7 @@ func _make_card_row(card_key: String, qty: int, is_main: bool) -> PanelContainer
 	var meta := Bo3StateStore.resolve_card_meta(card_key)
 	var accent: Color = FACTION_ACCENTS.get(str(meta.get("color", "C")), FACTION_ACCENTS["C"])
 	var row := PanelContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tm := preload("res://src/Themes/ThemeManager.gd")
 	row.add_theme_stylebox_override("panel", tm.make_textured_pill(Color.WHITE.lerp(accent, 0.24), 10.0, 5.0))
 
@@ -462,6 +563,7 @@ func _make_card_row(card_key: String, qty: int, is_main: bool) -> PanelContainer
 			move_to_main(card_key, 1)
 	)
 	hbox.add_child(move_btn)
+	DeckRowPreviewHelper.attach(row, card_key, true, true)
 	return row
 
 func get_main_count() -> int:

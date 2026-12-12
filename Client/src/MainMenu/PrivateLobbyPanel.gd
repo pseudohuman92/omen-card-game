@@ -58,7 +58,7 @@ var _watch_action_btn: Button
 # Shared banner & file dialog
 var _status_banner: PanelContainer
 var _status_label: Label
-var _deck_file_dialog: FileDialog
+var _deck_select_overlay: CanvasLayer
 var _deck_browse_target := "create"
 
 var _active_tab := "create"
@@ -314,16 +314,12 @@ func _build_ui() -> void:
 	_status_label.add_theme_font_size_override("font_size", 16)
 	_status_banner.add_child(_status_label)
 
-	# Deck browser file dialog
-	_deck_file_dialog = FileDialog.new()
-	_deck_file_dialog.name = "PrivateLobbyDeckDialog"
-	_deck_file_dialog.title = "Choose Deck"
-	_deck_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	_deck_file_dialog.access = FileDialog.ACCESS_RESOURCES if OS.has_feature("web") else FileDialog.ACCESS_USERDATA
-	_deck_file_dialog.size = Vector2i(620, 520)
-	_deck_file_dialog.add_filter("*.deck", "OMEN decks")
-	_deck_file_dialog.file_selected.connect(_on_deck_file_selected)
-	add_child(_deck_file_dialog)
+	# Dedicated In-Game Deck Selection Screen (replaces system FileDialog)
+	var DeckSelectOverlay = preload("res://src/DeckSelect/DeckSelectOverlay.gd")
+	_deck_select_overlay = DeckSelectOverlay.new()
+	_deck_select_overlay.name = "PrivateLobbyDeckSelectOverlay"
+	_deck_select_overlay.deck_selected.connect(_on_deck_summary_selected)
+	add_child(_deck_select_overlay)
 
 func _make_tab_button(node_name: String, label: String, tab_key: String) -> Button:
 	var btn := Button.new()
@@ -782,26 +778,21 @@ func _update_deck_summaries() -> void:
 
 func _open_deck_browser(target: String) -> void:
 	_deck_browse_target = target
-	if not is_instance_valid(_deck_file_dialog):
+	if not is_instance_valid(_deck_select_overlay):
 		return
-	if OS.has_feature("web"):
-		_deck_file_dialog.access = FileDialog.ACCESS_RESOURCES
-		_deck_file_dialog.current_dir = "res://decks"
-	else:
-		_deck_file_dialog.access = FileDialog.ACCESS_USERDATA
-		_deck_file_dialog.current_dir = "user://"
-	_deck_file_dialog.popup_centered()
+	_deck_select_overlay.open_picker({
+		"title": "CHOOSE PRIVATE LOBBY DECK",
+		"subtitle": "Constructed · 45+ Main Deck · Up to 15 Sideboard",
+		"require_legal": true,
+		"show_edit_action": false,
+	})
 
-func _on_deck_file_selected(path: String) -> void:
-	var parsed: Dictionary = DeckSideboardFile.read_deck_file(path)
-	if parsed.has("error"):
-		show_status_banner(str(parsed["error"]), true)
-		return
+func _on_deck_summary_selected(deck_summary: Dictionary) -> void:
 	var entry := {
-		"label": path.get_file().get_basename() + " (Selected)",
-		"path": path,
-		"lines": parsed.get("lines", []),
-		"sideboard_lines": parsed.get("sideboard_lines", []),
+		"label": str(deck_summary.get("name", "Deck")) + " (Selected)",
+		"path": str(deck_summary.get("path", "")),
+		"lines": deck_summary.get("lines", []),
+		"sideboard_lines": deck_summary.get("sideboard_lines", []),
 	}
 	_available_decks.insert(0, entry)
 	if _deck_browse_target == "join":
@@ -811,6 +802,18 @@ func _on_deck_file_selected(path: String) -> void:
 	_populate_deck_option(_create_deck_option, _selected_create_deck)
 	_populate_deck_option(_join_deck_option, _selected_join_deck)
 	_update_deck_summaries()
+
+func _on_deck_file_selected(path: String) -> void:
+	var parsed: Dictionary = DeckSideboardFile.read_deck_file(path)
+	if parsed.has("error"):
+		show_status_banner(str(parsed["error"]), true)
+		return
+	_on_deck_summary_selected({
+		"name": str(parsed.get("name", path.get_file().get_basename())),
+		"path": path,
+		"lines": parsed.get("lines", []),
+		"sideboard_lines": parsed.get("sideboard_lines", []),
+	})
 
 func _on_copy_room_code_pressed() -> void:
 	if _waiting_room_code.is_empty():

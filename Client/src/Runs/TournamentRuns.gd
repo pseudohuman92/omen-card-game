@@ -115,7 +115,7 @@ var completion_detail_label: Label
 var completion_new_run_button: Button
 var completion_close_button: Button
 
-var deck_file_dialog: FileDialog
+var deck_select_overlay: CanvasLayer
 
 func _ready() -> void:
 	var preferred := RunStateStore.consume_preferred_tab()
@@ -663,20 +663,16 @@ func _build_ui() -> void:
 	deck_list_vbox.add_theme_constant_override("separation", 6)
 	deck_scroll.add_child(deck_list_vbox)
 
-	# ── Modals & File Dialog ────────────────────────────────────────────────
+	# ── Modals & Deck Selection Screen ──────────────────────────────────────
 	_build_resign_modal()
 	_build_completion_modal()
 
-	deck_file_dialog = FileDialog.new()
-	deck_file_dialog.name = "DeckFileDialog"
-	deck_file_dialog.title = "Choose Constructed Run Deck"
-	deck_file_dialog.initial_position = Window.WINDOW_INITIAL_POSITION_CENTER_MAIN_WINDOW_SCREEN
-	deck_file_dialog.size = Vector2i(640, 560)
-	deck_file_dialog.ok_button_text = "Lock Deck & Enter"
-	deck_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	deck_file_dialog.access = FileDialog.ACCESS_USERDATA
-	deck_file_dialog.file_selected.connect(_on_deck_file_selected)
-	add_child(deck_file_dialog)
+	var DeckSelectOverlay = preload("res://src/DeckSelect/DeckSelectOverlay.gd")
+	deck_select_overlay = DeckSelectOverlay.new()
+	deck_select_overlay.name = "RunsDeckSelectOverlay"
+	deck_select_overlay.deck_selected.connect(_on_deck_summary_selected)
+	deck_select_overlay.deck_edit_requested.connect(_on_runs_deck_edit_requested)
+	add_child(deck_select_overlay)
 
 func _build_resign_modal() -> void:
 	resign_overlay = Control.new()
@@ -1283,6 +1279,10 @@ func _add_deck_card_row(line: String, muted: bool) -> void:
 		cost_lbl.add_theme_color_override("font_color", Color("#F3DFA8") if not muted else accent)
 		row.add_child(cost_lbl)
 
+	var DeckRowPreviewHelper = preload("res://src/GlobalScripts/DeckRowPreviewHelper.gd")
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	DeckRowPreviewHelper.attach(panel, card_key, true, true)
+
 ## Opens the Trophy / Elimination / Resigned completion summary modal.
 func show_completion_modal(run: Dictionary) -> void:
 	if run.is_empty():
@@ -1442,33 +1442,35 @@ func _on_confirm_resign_pressed() -> void:
 
 func _on_start_constructed_pressed() -> void:
 	SFX.play(&"ui_confirm")
-	if OS.has_feature("web"):
-		deck_file_dialog.access = FileDialog.ACCESS_RESOURCES
-		deck_file_dialog.current_dir = "res://decks"
-	else:
-		var has_saved_deck := false
-		for filename in DirAccess.get_files_at("user://"):
-			if filename.get_extension().to_lower() == "deck":
-				has_saved_deck = true
-				break
-		if has_saved_deck:
-			deck_file_dialog.access = FileDialog.ACCESS_USERDATA
-			deck_file_dialog.current_dir = "user://"
-		else:
-			# Desktop parity: expose bundled starter decks in Client/decks/ when user:// has no saved decks.
-			deck_file_dialog.access = FileDialog.ACCESS_RESOURCES
-			deck_file_dialog.current_dir = "res://decks"
-	deck_file_dialog.clear_filters()
-	deck_file_dialog.add_filter("*.deck", "OMEN decks")
-	deck_file_dialog.show()
+	if not is_instance_valid(deck_select_overlay):
+		return
+	deck_select_overlay.open_picker({
+		"title": "CHOOSE CONSTRUCTED RUN DECK",
+		"subtitle": "Best-of-3 Run · 45+ Main · Up to 15 Sideboard" if _selected_bo3 else "7-Win Constructed Run · 45+ Card Deck",
+		"require_legal": true,
+		"show_edit_action": true,
+	})
+
+func _on_deck_summary_selected(deck_summary: Dictionary) -> void:
+	var lines: Array = deck_summary.get("lines", [])
+	var sideboard_lines: Array = deck_summary.get("sideboard_lines", [])
+	_submit_constructed_run_deck(lines, sideboard_lines)
+
+func _on_runs_deck_edit_requested(deck_summary: Dictionary) -> void:
+	GS.draft_pool_decklist.clear()
+	GS.draft_pool_cards.clear()
+	RunStateStore.clear_draft_run_edit()
+	GS.set_meta("pending_edit_deck_summary", deck_summary.duplicate(true))
+	get_tree().call_deferred("change_scene_to_file", "res://src/DeckBuilder/DeckBuilder.tscn")
 
 func _on_deck_file_selected(path: String) -> void:
 	var result = DeckSideboardFile.read_deck_file(path)
 	if result.has("error"):
 		_set_feedback(str(result.error), true)
 		return
-	var lines: Array = result.get("lines", [])
-	var sideboard_lines: Array = result.get("sideboard_lines", [])
+	_submit_constructed_run_deck(result.get("lines", []), result.get("sideboard_lines", []))
+
+func _submit_constructed_run_deck(lines: Array, sideboard_lines: Array) -> void:
 	var total := RunStateStore.count_deck_cards(lines)
 	if total < 45:
 		_set_feedback("Constructed Runs require at least 45 cards (selected deck has %d)." % total, true)

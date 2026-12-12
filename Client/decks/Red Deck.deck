@@ -1,17 +1,22 @@
-Red Deck
-3;base.TacticalBriefing
-3;base.ShockRaiders
-3;base.ExplosiveShot
-3;base.PuncturingRounds
+Ash Blitz
+3;base.UrbanWarfareManual
+3;base.ImprovisedDemolitions
+3;base.CheapShot
 3;base.CinderMilitant
+3;base.ExplosiveShot
+3;base.ShockRaiders
 3;base.BarricadeVolley
-3;base.IncendiaryStrike
 3;base.BreachCell
+3;base.DemolitionCharge
 3;base.FieldTactician
-3;base.StrikeCellSafehouse
-3;base.TroopCarrier
-3;base.ScorchedEarth
+3;base.IncendiaryStrike
+3;base.RecklessMercenary
+3;base.CinderRowBreacher
 3;base.InsurgentCommander
-3;base.IncendiaryDoctrine
-3;base.SalvageOrdnanceShop
-3;base.AlchemicalCataclysm
+3;base.OrdnanceVanguard
+# Sideboard
+3;base.PuncturingRounds
+3;base.CombatSupplies
+3;base.BurntheBarricades
+3;base.ScorchedEarth
+3;base.AshfrontSiegebreaker

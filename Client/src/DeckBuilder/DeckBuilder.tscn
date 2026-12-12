@@ -509,16 +509,6 @@ icon = ExtResource("23_back_icon")
 expand_icon = true
 script = ExtResource("6_w0hd3")
 
-[node name="LoadDeckDialog" type="FileDialog" parent="."]
-title = "Open a File"
-initial_position = 2
-size = Vector2i(800, 600)
-content_scale_size = Vector2i(1000, 800)
-ok_button_text = "Open"
-dialog_hide_on_ok = true
-file_mode = 0
-access = 1
-
 [connection signal="gui_input" from="MainContainer" to="MainContainer" method="_on_gui_input"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/<" to="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/<" method="_on_pressed"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/>" to="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/>" method="_on_pressed"]
@@ -540,4 +530,3 @@ access = 1
 [connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Load" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Load" method="_on_pressed"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/New" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/New" method="_on_pressed"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Back" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Back" method="_on_pressed"]
-[connection signal="file_selected" from="LoadDeckDialog" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Load" method="_on_file_dialog_file_selected"]

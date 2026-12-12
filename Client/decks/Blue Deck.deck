@@ -1,17 +1,22 @@
-Blue Deck
-3;base.Xenoengineering
+Parallax Control
+3;base.PrinciplesofPrediction
+3;base.AdvancedCognitiveTheory
 3;base.AcceleratedCalibration
 3;base.FieldObserver
-3;base.CognitiveTransduction
 3;base.CognitiveConverter
+3;base.CognitiveTransduction
 3;base.NeuralShutdown
-3;base.ProbabilityEngine
 3;base.PredictiveResearchLab
+3;base.SignalInterruption
 3;base.CognitiveSuppression
-3;base.ExperimentalBreakthrough
 3;base.ExperimentalDrone
 3;base.NeuralAnalyst
 3;base.PhaseDisruptor
-3;base.QuantumTechnician
 3;base.SpatialDisplacement
 3;base.RealityArchitect
+# Sideboard
+3;base.ComplianceHold
+3;base.ProbabilityEngine
+3;base.ExperimentalBreakthrough
+3;base.NeuralOverload
+3;base.CognitiveDirector

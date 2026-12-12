@@ -354,14 +354,6 @@ theme_override_fonts/font = ExtResource("5_nav_font")
 theme_override_font_sizes/font_size = 20
 text = "CLOSE"
 
-[node name="FileDialog" type="FileDialog" parent="." unique_id=683069732]
-title = "Open a File"
-initial_position = 2
-size = Vector2i(600, 600)
-ok_button_text = "Open"
-file_mode = 0
-access = 1
-
 [connection signal="pressed" from="OptionsButton" to="." method="_on_options_pressed"]
 [connection signal="pressed" from="VBoxContainer/DeckBuilder" to="VBoxContainer/DeckBuilder" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/CosmeticsStore" to="VBoxContainer/CosmeticsStore" method="_on_pressed"]
@@ -373,7 +365,6 @@ access = 1
 [connection signal="pressed" from="VBoxContainer/PlayMulti" to="VBoxContainer/PlayMulti" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayAI" to="VBoxContainer/PlayAI" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayAIVsAI" to="VBoxContainer/PlayAIVsAI" method="_on_pressed"]
-[connection signal="file_selected" from="FileDialog" to="VBoxContainer/PlayMulti" method="_on_file_dialog_file_selected"]
 [connection signal="pressed" from="ArtDownloadStatus/ArtDownloadVBox/ArtDownloadRow/ArtDownloadRetry" to="." method="_on_art_retry_pressed"]
 [connection signal="value_changed" from="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxVolume" to="." method="_on_sfx_volume_changed"]
 [connection signal="pressed" from="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/CloseOptions" to="." method="_on_close_options_pressed"]

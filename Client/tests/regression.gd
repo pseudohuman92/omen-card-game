@@ -86,6 +86,7 @@ func run():
 		match suite[0]:
 			"menu_and_assets": await check_menu_and_assets()
 			"deck_collection": await check_deck_collection()
+			"deck_ux": await check_deck_ux()
 			"socket_transport": await check_socket_transport_suite()
 			"incremental_updates": await check_incremental_updates()
 			"zone_movement": await check_zone_movement()
@@ -456,6 +457,10 @@ func check_menu_and_assets():
 
 func check_deck_collection():
 	await load("res://tests/suite_deck_collection.gd").run(self)
+	await load("res://tests/suite_deck_ux.gd").run(self)
+
+func check_deck_ux():
+	await load("res://tests/suite_deck_ux.gd").run(self)
 
 func check_socket_transport_suite():
 	await load("res://tests/suite_socket_transport.gd").run(self)

@@ -9,6 +9,9 @@ const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const DeckClipboard = preload("res://src/DeckBuilder/DeckClipboard.gd")
 const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 const CardVariantPickerModal = preload("res://src/DeckBuilder/CardVariantPickerModal.gd")
+const DeckSelectOverlay = preload("res://src/DeckSelect/DeckSelectOverlay.gd")
+const DeckAnalyticsPanel = preload("res://src/DeckBuilder/DeckAnalyticsPanel.gd")
+const DeckRowPreviewHelper = preload("res://src/GlobalScripts/DeckRowPreviewHelper.gd")
 const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const MODAL_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_modal.tres")
@@ -20,6 +23,15 @@ const MAX_DECK_SIZE := 40
 const CONSTRUCTED_MIN_MAIN := 45
 const CONSTRUCTED_MAX_SIDEBOARD := 15
 const CONSTRUCTED_MAX_COPIES := 3
+
+const KEYWORD_FILTER_OPTIONS := [
+	"All Keywords", "Adapt", "Blitz", "Command", "Deadly", "Debt", "Decay",
+	"Defender", "Drain", "Evasive", "FirstStrike", "Forecast", "Harvest",
+	"Insight", "Killer", "Lifelink", "Mobilize", "Reach", "Regenerate",
+	"Retaliate", "Shrapnel", "Trample", "Transform", "Unblockable", "Vigilance",
+]
+const COST_FILTER_OPTIONS := ["All Costs", "0", "1", "2", "3", "4", "5", "6+"]
+const STAT_FILTER_OPTIONS := ["Any", "1+", "2+", "3+", "4+", "5+"]
 
 var _base_panel_margins := Vector4(20.0, 20.0, 20.0, 20.0)
 var _draft_mode := false
@@ -40,6 +52,15 @@ var deck_count_label: Label
 var error_label: Label
 var page_status_label: Label
 var set_filter_button: OptionButton
+var deep_filter_bar: HBoxContainer
+var keyword_filter_button: OptionButton
+var subtype_filter_button: OptionButton
+var cost_filter_button: OptionButton
+var atk_filter_button: OptionButton
+var hp_filter_button: OptionButton
+var clear_filters_button: Button
+var deck_analytics_panel: PanelContainer
+var deck_select_overlay: CanvasLayer
 var zone_tabs_row: HBoxContainer
 var main_tab_button: Button
 var sideboard_tab_button: Button
@@ -89,7 +110,10 @@ func _ready():
 	page_status_label = find_child("PageStatus", true, false) as Label
 	set_filter_button = find_child("SetFilter", true, false) as OptionButton
 	_setup_set_filter()
+	_setup_deep_filters()
 	_setup_zone_tabs()
+	_setup_analytics_panel()
+	_setup_deck_select_overlay()
 	_setup_clipboard_controls()
 	_setup_variant_picker()
 	_setup_draft_run_controls()
@@ -300,6 +324,218 @@ func _on_set_filter_selected(index: int) -> void:
 		coll.set_filter = SET_FILTER_OPTIONS[index].code
 		coll.page = 0
 		coll.populate()
+
+func _setup_deep_filters() -> void:
+	var filter_panel := find_child("FilterBarPanel", true, false) as Control
+	var coll_col := filter_panel.get_parent() as VBoxContainer if is_instance_valid(filter_panel) else null
+	if not is_instance_valid(coll_col) or coll_col.get_node_or_null("DeepFilterBar") != null:
+		return
+	deep_filter_bar = HBoxContainer.new()
+	deep_filter_bar.name = "DeepFilterBar"
+	deep_filter_bar.add_theme_constant_override("separation", 8)
+
+	keyword_filter_button = OptionButton.new()
+	keyword_filter_button.name = "KeywordFilter"
+	keyword_filter_button.custom_minimum_size = Vector2(142, 38)
+	keyword_filter_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for kw in KEYWORD_FILTER_OPTIONS:
+		keyword_filter_button.add_item(kw)
+	keyword_filter_button.select(0)
+	keyword_filter_button.item_selected.connect(func(idx: int):
+		var coll := find_child("Collection", true, false)
+		if is_instance_valid(coll):
+			coll.keyword_filter = "" if idx <= 0 else KEYWORD_FILTER_OPTIONS[idx]
+			coll.page = 0
+			coll.populate()
+	)
+	deep_filter_bar.add_child(keyword_filter_button)
+
+	subtype_filter_button = OptionButton.new()
+	subtype_filter_button.name = "SubtypeFilter"
+	subtype_filter_button.custom_minimum_size = Vector2(132, 38)
+	subtype_filter_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	subtype_filter_button.add_item("All Subtypes")
+	subtype_filter_button.select(0)
+	subtype_filter_button.item_selected.connect(func(idx: int):
+		var coll := find_child("Collection", true, false)
+		if is_instance_valid(coll):
+			coll.subtype_filter = "" if idx <= 0 else subtype_filter_button.get_item_text(idx)
+			coll.page = 0
+			coll.populate()
+	)
+	deep_filter_bar.add_child(subtype_filter_button)
+
+	cost_filter_button = OptionButton.new()
+	cost_filter_button.name = "CostFilter"
+	cost_filter_button.custom_minimum_size = Vector2(106, 38)
+	for c_opt in COST_FILTER_OPTIONS:
+		cost_filter_button.add_item(c_opt)
+	cost_filter_button.select(0)
+	cost_filter_button.item_selected.connect(func(idx: int):
+		var coll := find_child("Collection", true, false)
+		if is_instance_valid(coll):
+			coll.cost_filter = "all" if idx <= 0 else COST_FILTER_OPTIONS[idx]
+			coll.page = 0
+			coll.populate()
+	)
+	deep_filter_bar.add_child(cost_filter_button)
+
+	atk_filter_button = OptionButton.new()
+	atk_filter_button.name = "MinAttackFilter"
+	atk_filter_button.custom_minimum_size = Vector2(96, 38)
+	for i in range(STAT_FILTER_OPTIONS.size()):
+		atk_filter_button.add_item("ATK " + STAT_FILTER_OPTIONS[i])
+	atk_filter_button.select(0)
+	atk_filter_button.item_selected.connect(func(idx: int):
+		var coll := find_child("Collection", true, false)
+		if is_instance_valid(coll):
+			coll.min_attack_filter = -1 if idx <= 0 else idx
+			coll.page = 0
+			coll.populate()
+	)
+	deep_filter_bar.add_child(atk_filter_button)
+
+	hp_filter_button = OptionButton.new()
+	hp_filter_button.name = "MinHealthFilter"
+	hp_filter_button.custom_minimum_size = Vector2(96, 38)
+	for i in range(STAT_FILTER_OPTIONS.size()):
+		hp_filter_button.add_item("HP " + STAT_FILTER_OPTIONS[i])
+	hp_filter_button.select(0)
+	hp_filter_button.item_selected.connect(func(idx: int):
+		var coll := find_child("Collection", true, false)
+		if is_instance_valid(coll):
+			coll.min_health_filter = -1 if idx <= 0 else idx
+			coll.page = 0
+			coll.populate()
+	)
+	deep_filter_bar.add_child(hp_filter_button)
+
+	clear_filters_button = Button.new()
+	clear_filters_button.name = "ClearDeepFiltersButton"
+	clear_filters_button.text = "CLEAR"
+	clear_filters_button.theme_type_variation = &"GhostButton"
+	clear_filters_button.custom_minimum_size = Vector2(76, 38)
+	clear_filters_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	clear_filters_button.pressed.connect(clear_all_deep_filters)
+	deep_filter_bar.add_child(clear_filters_button)
+
+	coll_col.add_child(deep_filter_bar)
+	coll_col.move_child(deep_filter_bar, filter_panel.get_index() + 1)
+
+func _populate_subtype_options() -> void:
+	if not is_instance_valid(subtype_filter_button):
+		return
+	var seen: Dictionary = {}
+	for card in GS.collection:
+		if card == null:
+			continue
+		for st in card.get_subtypes():
+			var s := str(st).strip_edges()
+			if not s.is_empty():
+				seen[s] = true
+	var subtypes := seen.keys()
+	subtypes.sort()
+	subtype_filter_button.clear()
+	subtype_filter_button.add_item("All Subtypes")
+	for s in subtypes:
+		subtype_filter_button.add_item(str(s))
+	subtype_filter_button.select(0)
+
+func clear_all_deep_filters() -> void:
+	SFX.play(&"ui_cancel")
+	if is_instance_valid(set_filter_button):
+		set_filter_button.select(0)
+	if is_instance_valid(keyword_filter_button):
+		keyword_filter_button.select(0)
+	if is_instance_valid(subtype_filter_button):
+		subtype_filter_button.select(0)
+	if is_instance_valid(cost_filter_button):
+		cost_filter_button.select(0)
+	if is_instance_valid(atk_filter_button):
+		atk_filter_button.select(0)
+	if is_instance_valid(hp_filter_button):
+		hp_filter_button.select(0)
+	var search_edit := find_child("Search", true, false) as LineEdit
+	if is_instance_valid(search_edit):
+		search_edit.text = ""
+	var coll := find_child("Collection", true, false)
+	if is_instance_valid(coll):
+		coll.clear_deep_filters()
+		coll.populate()
+
+func _setup_analytics_panel() -> void:
+	var deck_scroll := find_child("DecklistScroll", true, false) as Control
+	var sidebar_vbox := deck_scroll.get_parent() as VBoxContainer if is_instance_valid(deck_scroll) else null
+	if not is_instance_valid(sidebar_vbox) or sidebar_vbox.get_node_or_null("DeckAnalyticsPanel") != null:
+		return
+	deck_analytics_panel = DeckAnalyticsPanel.new()
+	deck_analytics_panel.compact_mode = false
+	sidebar_vbox.add_child(deck_analytics_panel)
+	sidebar_vbox.move_child(deck_analytics_panel, deck_scroll.get_index())
+
+func _setup_deck_select_overlay() -> void:
+	if is_instance_valid(deck_select_overlay):
+		return
+	deck_select_overlay = DeckSelectOverlay.new()
+	deck_select_overlay.name = "DeckBuilderDeckSelectOverlay"
+	deck_select_overlay.deck_selected.connect(load_deck_summary)
+	deck_select_overlay.deck_edit_requested.connect(load_deck_summary)
+	add_child(deck_select_overlay)
+
+func open_load_deck_selector() -> void:
+	_setup_deck_select_overlay()
+	if is_instance_valid(deck_select_overlay):
+		deck_select_overlay.open_picker({
+			"title": "LOAD DECK",
+			"subtitle": "Select any saved, starter, or cloud deck to edit in DeckBuilder",
+			"require_legal": false,
+			"show_edit_action": false,
+		})
+
+func load_deck_summary(deck_summary: Dictionary) -> bool:
+	if deck_summary.is_empty():
+		return false
+	var lines: Array = deck_summary.get("lines", [])
+	var sb_lines: Array = deck_summary.get("sideboard_lines", [])
+	var deck_name := str(deck_summary.get("name", "Loaded Deck")).strip_edges()
+	var main_cards := _resolve_lines_for_editor(lines)
+	var sb_cards := _resolve_lines_for_editor(sb_lines)
+	GS.decklist = main_cards
+	Bo3StateStore.set_editor_sideboard(sb_cards)
+	GS.deck_name = deck_name
+	var deck_name_edit := find_child("DeckName", true, false) as LineEdit
+	if is_instance_valid(deck_name_edit):
+		deck_name_edit.text = deck_name
+	GS.decklist_changed = true
+	update_deck_count()
+	_set_clipboard_feedback("Loaded '%s' (%d Main / %d SB)." % [deck_name, main_cards.size(), sb_cards.size()], false)
+	return true
+
+func _resolve_lines_for_editor(lines: Array) -> Array:
+	var cards: Array = []
+	for raw_line in lines:
+		var line := str(raw_line).strip_edges()
+		var sep := line.find(";")
+		if sep <= 0:
+			continue
+		var qty := maxi(1, line.substr(0, sep).to_int())
+		var token := line.substr(sep + 1).strip_edges()
+		var parsed := CardVariantCatalog.parse_deck_card_token(token)
+		var card_key := str(parsed.get("card_token", token)).strip_edges()
+		var proto = DeckRowPreviewHelper.resolve_card_proto(card_key)
+		if proto == null:
+			continue
+		var art_id := CardVariantCatalog.sanitize_art_variant_id(card_key, str(parsed.get("art_variant_id", "")))
+		var foil := CardVariantCatalog.sanitize_foil_style(parsed.get("foil_style", CardVariantCatalog.FOIL_STANDARD))
+		var textless := bool(parsed.get("textless", false))
+		var parallax := bool(parsed.get("parallax_enabled", false))
+		var resolved = proto
+		if not art_id.is_empty() or foil != CardVariantCatalog.FOIL_STANDARD or textless or parallax:
+			resolved = CardVariantCatalog.clone_card_with_cosmetics(proto, art_id, foil, textless, parallax)
+		for _i in range(qty):
+			cards.append(resolved)
+	cards.sort_custom(CS.compare_cost_name_cardP)
+	return cards
 
 func _setup_clipboard_controls() -> void:
 	var buttons_box := find_child("Buttons", true, false) as VBoxContainer
@@ -864,6 +1100,11 @@ func _set_draft_error(msg: String) -> void:
 func update_deck_count() -> void:
 	if not _draft_mode:
 		_update_zone_tab_visuals()
+	if is_instance_valid(deck_analytics_panel):
+		if _draft_mode:
+			deck_analytics_panel.update_from_count_map(_selected)
+		else:
+			deck_analytics_panel.update_from_cards(get_active_zone_cards())
 	if not is_instance_valid(deck_count_label):
 		return
 	var count := _deck_size()
@@ -1007,6 +1248,12 @@ func got_collection(coll):
 		if card != null and not CardVariantCatalog.has_nonstandard_cosmetics(card):
 			CardVariantCatalog.apply_saved_preference_to_card(card)
 	GS.collection.sort_custom(CS.compare_color_cost_name_cardP)
+	_populate_subtype_options()
+	if GS.has_meta("pending_edit_deck_summary"):
+		var pending = GS.get_meta("pending_edit_deck_summary")
+		GS.remove_meta("pending_edit_deck_summary")
+		if pending is Dictionary and not pending.is_empty():
+			load_deck_summary(pending)
 	find_child("Collection").populate()
 
 func _process(_delta):
