@@ -32,7 +32,17 @@ Activate dormant `OMEN-DB-001` repositories (`DeckRepository`, `MatchLogReposito
 
 ## Acceptance Criteria
 
-- [ ] Cloud decks (with Bo3 sideboards) sync cleanly via `DeckRepository` across reconnects/devices with offline fallback.
-- [ ] Every Bo1 and Bo3 game persists its own unique replay + summary in `MatchLogRepository` and updates `PlayerProfileRecord` W/L counters accurately.
-- [ ] Profile, Match History, and Interactive Replay Viewer screens implemented and visually verified via `xvfb-run -a`.
-- [ ] Pass full Server, Protocol, Client, Integration (`--port 0`), and Python verification suites.
+- [x] Cloud decks (with Bo3 sideboards) sync cleanly via `DeckRepository` across reconnects/devices with offline fallback.
+- [x] Every Bo1 and Bo3 game persists its own unique replay + summary in `MatchLogRepository` and updates `PlayerProfileRecord` W/L counters accurately.
+- [x] Profile, Match History, and Interactive Replay Viewer screens implemented and visually verified via `xvfb-run -a`.
+- [x] Pass full Server, Protocol, Client, Integration (`--port 0`), and Python verification suites.
+
+## Local Verification (2026-12-12)
+
+- `python3 Scripts/protocol_schema.py --check` — PASS (5/5 GDScript bindings match authoritative `.proto`)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py server` — PASS (`tests=1665, failures=0, errors=0, skipped=0`)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py client --suite all` — PASS (`11/11` suites including `suite_history_replay.gd`)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python` — PASS (`tests=120, failures=0, errors=0, skipped=0`)
+- `python3 Scripts/run_backend_integration.py --root . --report /tmp/history001_int.json --port 0 --scenario full` — PASS (`checks=146, failures=0`)
+- `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path Client --resolution 1920x1080 res://tests/history_replay_visual_check.tscn` — PASS (`HISTORY_REPLAY_VISUAL_CHECK_PASS`; `/tmp/history_profile_check.png` & `/tmp/history_replay_check.png` inspected locally)
+

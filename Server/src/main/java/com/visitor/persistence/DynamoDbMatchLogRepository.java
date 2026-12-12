@@ -190,6 +190,27 @@ public final class DynamoDbMatchLogRepository implements MatchLogRepository {
                 item.put("rankDeltas", AttributeValue.fromM(deltasMap));
             }
         }
+        if (summary.seriesId != null) {
+            item.put("seriesId", AttributeValue.fromS(summary.seriesId.toString()));
+        }
+        if (summary.gameNumber > 0) {
+            item.put("gameNumber", AttributeValue.fromN(Integer.toString(summary.gameNumber)));
+        }
+        if (!summary.participantFactions.isEmpty()) {
+            Map<String, AttributeValue> facMap = new LinkedHashMap<>();
+            for (Map.Entry<String, List<String>> e : summary.participantFactions.entrySet()) {
+                if (e.getKey() != null && e.getValue() != null && !e.getValue().isEmpty()) {
+                    List<AttributeValue> fl = new ArrayList<>(e.getValue().size());
+                    for (String f : e.getValue()) {
+                        fl.add(AttributeValue.fromS(f));
+                    }
+                    facMap.put(e.getKey(), AttributeValue.fromL(fl));
+                }
+            }
+            if (!facMap.isEmpty()) {
+                item.put("participantFactions", AttributeValue.fromM(facMap));
+            }
+        }
         return item;
     }
 
@@ -244,9 +265,29 @@ public final class DynamoDbMatchLogRepository implements MatchLogRepository {
                 }
             }
         }
+        UUID seriesId = item.containsKey("seriesId") && item.get("seriesId").s() != null
+                ? UUID.fromString(item.get("seriesId").s()) : null;
+        int gameNumber = (int) parseLong(item.get("gameNumber"), 0L);
+        Map<String, List<String>> participantFactions = new LinkedHashMap<>();
+        if (item.containsKey("participantFactions") && item.get("participantFactions").hasM()) {
+            for (Map.Entry<String, AttributeValue> e : item.get("participantFactions").m().entrySet()) {
+                if (e.getValue() != null && e.getValue().hasL()) {
+                    List<String> fl = new ArrayList<>();
+                    for (AttributeValue fv : e.getValue().l()) {
+                        if (fv.s() != null && !fv.s().isBlank()) {
+                            fl.add(fv.s());
+                        }
+                    }
+                    if (!fl.isEmpty()) {
+                        participantFactions.put(e.getKey(), fl);
+                    }
+                }
+            }
+        }
         return new MatchSummaryRecord(
                 matchId, gameType, matchSeed, startedAt, endedAt, turnCount,
-                winner, endReason, participants, names, replayPointer, expiresAt, rankDeltas);
+                winner, endReason, participants, names, replayPointer, expiresAt, rankDeltas,
+                seriesId, gameNumber, participantFactions);
     }
 
     private static long parseLong(AttributeValue val, long fallback) {

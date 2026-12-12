@@ -469,4 +469,5 @@ static func run(ctx):
 	await load("res://tests/suite_coherence.gd").run(ctx)
 	await load("res://tests/suite_modes_001.gd").run(ctx)
 	await load("res://tests/suite_auth_login.gd").run(ctx)
+	await load("res://tests/suite_history_replay.gd").run(ctx)
 

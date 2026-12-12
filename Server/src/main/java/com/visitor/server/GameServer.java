@@ -21,6 +21,7 @@ import com.visitor.persistence.PersistenceFactory;
 import com.visitor.persistence.PersistenceProvider;
 import com.visitor.persistence.PlayerProfileRecord;
 import com.visitor.persistence.PlayerRankRecord;
+import com.visitor.persistence.SavedDeckRecord;
 import com.visitor.persistence.TournamentRunRecord;
 import com.visitor.protocol.ClientGameMessages;
 import com.visitor.protocol.ClientGameMessages.TutorialControl;
@@ -543,6 +544,33 @@ public class GameServer {
         return evicted;
     }
 
+    static final int MAX_COMPLETED_BO3_SERIES = 512;
+
+    private synchronized void recordCompletedBo3Series(UUID seriesId, Bo3Series series) {
+        if (seriesId == null || series == null) {
+            return;
+        }
+        long now = clockMillis.getAsLong();
+        evictExpiredCompletedBo3Series(now);
+        completedBo3Series.put(seriesId, series);
+        completedBo3SeriesTimestamps.put(seriesId, now);
+        while (completedBo3Series.size() > MAX_COMPLETED_BO3_SERIES) {
+            UUID oldestId = null;
+            long oldestTs = Long.MAX_VALUE;
+            for (Map.Entry<UUID, Long> entry : completedBo3SeriesTimestamps.entrySet()) {
+                if (entry.getValue() < oldestTs) {
+                    oldestTs = entry.getValue();
+                    oldestId = entry.getKey();
+                }
+            }
+            if (oldestId == null) {
+                break;
+            }
+            completedBo3SeriesTimestamps.remove(oldestId);
+            completedBo3Series.remove(oldestId);
+        }
+    }
+
     public synchronized int evictExpiredCompletedBo3Series(long nowMillis) {
         int evicted = 0;
         for (Map.Entry<UUID, Long> entry : new ArrayList<>(completedBo3SeriesTimestamps.entrySet())) {
@@ -923,9 +951,13 @@ public class GameServer {
     }
 
     private Game newRecordedGame(UUID fixedGameId) {
+        return newRecordedGame(fixedGameId, UUID.randomUUID());
+    }
+
+    private Game newRecordedGame(UUID fixedGameId, UUID recordingMatchId) {
         Game game = new Game(fixedGameId);
         game.setOwnerServer(this);
-        game.enableRecording(UUID.randomUUID());
+        game.enableRecording(recordingMatchId != null ? recordingMatchId : UUID.randomUUID());
         return game;
     }
 
@@ -3269,7 +3301,7 @@ public class GameServer {
         Bo3Series series = new Bo3Series(seriesId, seriesType, isDraft, seat1, seat2, clockMillis.getAsLong());
         bo3Series.put(seriesId, series);
 
-        Game game1 = newRecordedGame(seriesId);
+        Game game1 = newRecordedGame(seriesId, series.getCurrentGameMatchId());
         LOG.info(() -> "Starting Bo3 series seriesId=" + seriesId + " type=" + seriesType
                 + " private=" + privateMatch + " roomCode=" + safeRoomCode
                 + " players=" + EndpointSecuritySupport.sanitizeForLog(username1)
@@ -3390,8 +3422,7 @@ public class GameServer {
             bo3Series.remove(seriesId, series);
             privateLobbyManager.unregisterActiveMatch(seriesId);
             emoteRateLimiter.clearMatch(seriesId);
-            completedBo3Series.put(seriesId, series);
-        completedBo3SeriesTimestamps.put(seriesId, clockMillis.getAsLong());
+            recordCompletedBo3Series(seriesId, series);
             UUID seriesWinnerSeatId = series.getSeriesWinnerSeatId();
             attachFinalBo3Settlements(seriesId, meta, seriesWinnerSeatId,
                     primarySeatId, primaryBuilder, secondarySeatId, secondaryBuilder);
@@ -3414,6 +3445,29 @@ public class GameServer {
             series.clearSpectatorConnections();
             return false;
         }
+
+        // Persist intermediate Bo3 game (Game 1 or Game 2) with its own unique matchId linked by seriesId.
+        UUID gameMatchId = series.getCurrentGameMatchId();
+        int finishedGameNumber = series.getCurrentGameNumber();
+        long gameStartedAt = series.getCurrentGameStartedAtEpochMs();
+        Map<String, String> participantNames = collectParticipantNames(meta, finishedGame);
+        Map<String, List<String>> participantFactions = collectParticipantFactions(meta, finishedGame);
+        Map<UUID, List<String>> humanFactions = collectHumanFactions(meta, finishedGame);
+        enqueueCompletedMatchLog(
+                gameMatchId != null ? gameMatchId : UUID.randomUUID(),
+                seriesId,
+                finishedGameNumber,
+                gameStartedAt,
+                meta,
+                finishedGame.getMatchSeed(),
+                finishedGame.currentGlobalTurn(),
+                gameWinnerSeatId,
+                reason != null ? reason.name() : "",
+                participantNames,
+                participantFactions,
+                humanFactions,
+                finishedGame.getMatchLogPath(),
+                false);
 
         // Series continues into between-game sideboarding on the SAME open WebSockets.
         deliverBo3EndpointMessage(finishedGame.connections.get(primarySeatId), primaryBuilder, primarySeatId);
@@ -3588,9 +3642,9 @@ public class GameServer {
         if (shuttingDown.get() || series == null || bo3Series.get(series.seriesId) != series || !series.isSideboarding()) {
             return;
         }
-        int gameNum = series.beginNextGame();
+        int gameNum = series.beginNextGame(clockMillis.getAsLong());
         UUID startingSeatId = series.getNextStartingPlayerId();
-        Game nextGame = newRecordedGame(series.seriesId);
+        Game nextGame = newRecordedGame(series.seriesId, series.getCurrentGameMatchId());
         LOG.info(() -> "Starting Bo3 Game " + gameNum + " seriesId=" + series.seriesId
                 + " starterSeat=" + startingSeatId);
         nextGame.addToHistory("Game Type: Best-of-3 (" + series.seriesType + ") — Game " + gameNum);
@@ -3677,8 +3731,7 @@ public class GameServer {
         bo3Series.remove(seriesId, series);
         privateLobbyManager.unregisterActiveMatch(seriesId);
         emoteRateLimiter.clearMatch(seriesId);
-        completedBo3Series.put(seriesId, series);
-        completedBo3SeriesTimestamps.put(seriesId, clockMillis.getAsLong());
+        recordCompletedBo3Series(seriesId, series);
 
         Game activeGame = games.remove(seriesId);
         GameMetadata meta = gameMetadata.remove(seriesId);
@@ -3764,17 +3817,27 @@ public class GameServer {
             replayFile = activeGame.getMatchLogPath();
             activeGame.close();
         }
-        Map<String, String> participantNames = new LinkedHashMap<>();
-        if (meta != null) {
-            for (Map.Entry<UUID, UUID> seatOwner : meta.seatOwners.entrySet()) {
-                UUID sessionOwnerId = seatOwner.getValue();
-                SessionRegistry.SessionRecord rec = sessionRegistry.getBySessionId(sessionOwnerId);
-                if (rec != null && sessionOwnerId != null) {
-                    participantNames.put(sessionOwnerId.toString(), rec.displayName);
-                }
-            }
-        }
-        enqueueCompletedMatchLog(seriesId, meta, matchSeed, turnCount, winnerSeatId, participantNames, replayFile);
+        Map<String, String> participantNames = collectParticipantNames(meta, activeGame);
+        Map<String, List<String>> participantFactions = collectParticipantFactions(meta, activeGame);
+        Map<UUID, List<String>> humanFactions = collectHumanFactions(meta, activeGame);
+        UUID forfeitMatchId = activeGame != null && series.getCurrentGameMatchId() != null
+                ? series.getCurrentGameMatchId()
+                : UUID.randomUUID();
+        enqueueCompletedMatchLog(
+                forfeitMatchId,
+                seriesId,
+                series.getCurrentGameNumber(),
+                series.getCurrentGameStartedAtEpochMs(),
+                meta,
+                matchSeed,
+                turnCount,
+                winnerSeatId,
+                effectiveReason.name(),
+                participantNames,
+                participantFactions,
+                humanFactions,
+                replayFile,
+                true);
         return true;
     }
 
@@ -3952,6 +4015,7 @@ public class GameServer {
         privateLobbyManager.unregisterActiveMatch(gameID);
         Game game = games.get(gameID);
         GameMetadata meta = gameMetadata.remove(gameID);
+        Bo3Series completedSeries = completedBo3Series.get(gameID);
         if (game != null) {
             observe(game.executeControl(() -> {
                 Path replayFile = game.getMatchLogPath();
@@ -3959,24 +4023,38 @@ public class GameServer {
                 UUID winnerSeatId = game.getWinnerId();
                 int turnCount = game.currentGlobalTurn();
                 long matchSeed = game.getMatchSeed();
-                Map<String, String> participantNames = new LinkedHashMap<>();
-                if (meta != null) {
-                    for (Map.Entry<UUID, UUID> seatOwner : meta.seatOwners.entrySet()) {
-                        UUID sessionOwnerId = seatOwner.getValue();
-                        SessionRegistry.SessionRecord rec = sessionRegistry.getBySessionId(sessionOwnerId);
-                        if (rec != null && sessionOwnerId != null) {
-                            participantNames.put(sessionOwnerId.toString(), rec.displayName);
-                        }
-                    }
-                }
+                Map<String, String> participantNames = collectParticipantNames(meta, game);
+                Map<String, List<String>> participantFactions = collectParticipantFactions(meta, game);
+                Map<UUID, List<String>> humanFactions = collectHumanFactions(meta, game);
                 games.remove(gameID, game);
                 if (!bo3Series.containsKey(gameID)) {
                     emoteRateLimiter.clearMatch(gameID);
                 }
                 game.close();
                 if (ended && (meta == null || meta.gameType != TUTORIAL)) {
-                    enqueueCompletedMatchLog(gameID, meta, matchSeed, turnCount, winnerSeatId,
-                            participantNames, replayFile);
+                    UUID persistMatchId = (completedSeries != null && completedSeries.getCurrentGameMatchId() != null)
+                            ? completedSeries.getCurrentGameMatchId()
+                            : gameID;
+                    UUID seriesId = completedSeries != null ? gameID : null;
+                    int gameNumber = completedSeries != null ? completedSeries.getCurrentGameNumber() : 0;
+                    long startedAtOverride = completedSeries != null
+                            ? completedSeries.getCurrentGameStartedAtEpochMs()
+                            : (meta != null ? meta.startedAtEpochMs : 0L);
+                    enqueueCompletedMatchLog(
+                            persistMatchId,
+                            seriesId,
+                            gameNumber,
+                            startedAtOverride,
+                            meta,
+                            matchSeed,
+                            turnCount,
+                            winnerSeatId,
+                            "",
+                            participantNames,
+                            participantFactions,
+                            humanFactions,
+                            replayFile,
+                            true);
                 } else {
                     matchRankSettlements.remove(gameID);
                     matchRunSettlements.remove(gameID);
@@ -4508,15 +4586,117 @@ public class GameServer {
         return resp;
     }
 
+    private Map<String, String> collectParticipantNames(GameMetadata meta, Game game) {
+        Map<String, String> names = new LinkedHashMap<>();
+        if (meta != null) {
+            for (Map.Entry<UUID, UUID> seatOwner : meta.seatOwners.entrySet()) {
+                UUID sessionOwnerId = seatOwner.getValue();
+                if (sessionOwnerId != null) {
+                    SessionRegistry.SessionRecord rec = sessionRegistry.getBySessionId(sessionOwnerId);
+                    if (rec != null && rec.displayName != null && !rec.displayName.isBlank()) {
+                        names.put(sessionOwnerId.toString(), rec.displayName);
+                    }
+                }
+            }
+        }
+        if (game != null) {
+            for (Player p : game.getPlayersSnapshot()) {
+                if (p == null || p.getId() == null) continue;
+                UUID ownerId = (meta != null && meta.seatOwners != null) ? meta.seatOwners.get(p.getId()) : null;
+                String key = ownerId != null ? ownerId.toString() : p.getId().toString();
+                if (!names.containsKey(key) && p.username != null && !p.username.isBlank()) {
+                    names.put(key, p.username);
+                }
+            }
+        }
+        return names;
+    }
+
+    private static List<String> extractPlayerFactions(Player p) {
+        if (p == null) {
+            return Collections.emptyList();
+        }
+        Set<Types.Knowledge> seen = new java.util.LinkedHashSet<>();
+        if (p.knowledgePool != null) {
+            for (Map.Entry<Types.Knowledge, Integer> e : p.knowledgePool.entrySet()) {
+                if (e.getValue() != null && e.getValue() > 0) {
+                    seen.add(e.getKey());
+                }
+            }
+        }
+        List<Iterable<com.visitor.card.Card>> zones = Arrays.asList(
+                p.deck, p.hand, p.playArea, p.discardPile);
+        for (Iterable<com.visitor.card.Card> zone : zones) {
+            if (zone == null) continue;
+            for (com.visitor.card.Card card : zone) {
+                if (card == null || card.knowledge == null) continue;
+                for (Map.Entry<Types.Knowledge, Integer> e : card.knowledge.entrySet()) {
+                    if (e.getValue() != null && e.getValue() > 0) {
+                        seen.add(e.getKey());
+                    }
+                }
+            }
+        }
+        List<String> out = new ArrayList<>();
+        if (seen.contains(Types.Knowledge.BLUE)) out.add("B");
+        if (seen.contains(Types.Knowledge.GREEN)) out.add("G");
+        if (seen.contains(Types.Knowledge.PURPLE)) out.add("P");
+        if (seen.contains(Types.Knowledge.RED)) out.add("R");
+        if (seen.contains(Types.Knowledge.YELLOW)) out.add("Y");
+        return out;
+    }
+
+    private Map<String, List<String>> collectParticipantFactions(GameMetadata meta, Game game) {
+        Map<String, List<String>> factions = new LinkedHashMap<>();
+        if (game == null) {
+            return factions;
+        }
+        for (Player p : game.getPlayersSnapshot()) {
+            if (p == null || p.getId() == null) continue;
+            List<String> cols = extractPlayerFactions(p);
+            if (cols.isEmpty()) continue;
+            UUID ownerId = (meta != null && meta.seatOwners != null) ? meta.seatOwners.get(p.getId()) : null;
+            String key = ownerId != null ? ownerId.toString() : p.getId().toString();
+            factions.put(key, cols);
+        }
+        return factions;
+    }
+
+    private Map<UUID, List<String>> collectHumanFactions(GameMetadata meta, Game game) {
+        Map<UUID, List<String>> factions = new LinkedHashMap<>();
+        if (meta == null || meta.seatOwners == null || game == null) {
+            return factions;
+        }
+        for (Player p : game.getPlayersSnapshot()) {
+            if (p == null || p.getId() == null) continue;
+            UUID ownerId = meta.seatOwners.get(p.getId());
+            if (ownerId == null) continue;
+            List<String> cols = extractPlayerFactions(p);
+            if (!cols.isEmpty()) {
+                factions.put(ownerId, cols);
+            }
+        }
+        return factions;
+    }
+
     private void enqueueCompletedMatchLog(UUID matchId,
+                                          UUID seriesId,
+                                          int gameNumber,
+                                          long startedAtOverride,
                                           GameMetadata meta,
                                           long matchSeed,
                                           int turnCount,
                                           UUID winnerSeatId,
+                                          String endReason,
                                           Map<String, String> participantNames,
-                                          Path replayFile) {
+                                          Map<String, List<String>> participantFactions,
+                                          Map<UUID, List<String>> humanFactions,
+                                          Path replayFile,
+                                          boolean settleSeries) {
         long endedAt = clockMillis.getAsLong();
-        long startedAt = meta != null ? meta.startedAtEpochMs : endedAt;
+        long startedAt = startedAtOverride > 0L
+                ? startedAtOverride
+                : (meta != null ? meta.startedAtEpochMs : endedAt);
         String gameTypeName = meta != null && meta.gameType != null ? meta.gameType.name() : "UNKNOWN";
         List<UUID> participantPlayerIds = new ArrayList<>();
         Map<UUID, Boolean> humanOutcomes = new LinkedHashMap<>();
@@ -4538,19 +4718,23 @@ public class GameServer {
                 }
             }
         }
-        MatchRankSettlement settlement = settlePvpMatchRank(matchId, meta, winnerSeatId);
-        matchRankSettlements.remove(matchId);
-        if (meta != null && meta.isRunMatch()) {
-            settleRunMatch(matchId, meta, winnerSeatId);
-        }
-        matchRunSettlements.remove(matchId);
-        if (meta != null && !humanOutcomes.isEmpty()) {
-            for (Map.Entry<UUID, Boolean> outcomeEntry : humanOutcomes.entrySet()) {
-                try {
-                    cosmeticStoreService.awardMatchShards(
-                            outcomeEntry.getKey(), meta.gameType, Boolean.TRUE.equals(outcomeEntry.getValue()));
-                } catch (RuntimeException ex) {
-                    LOG.log(Level.WARNING, "Failed to award match cosmetic shards matchId=" + matchId, ex);
+        UUID settlementKey = seriesId != null ? seriesId : matchId;
+        MatchRankSettlement settlement = null;
+        if (settleSeries) {
+            settlement = settlePvpMatchRank(settlementKey, meta, winnerSeatId);
+            matchRankSettlements.remove(settlementKey);
+            if (meta != null && meta.isRunMatch()) {
+                settleRunMatch(settlementKey, meta, winnerSeatId);
+            }
+            matchRunSettlements.remove(settlementKey);
+            if (meta != null && !humanOutcomes.isEmpty()) {
+                for (Map.Entry<UUID, Boolean> outcomeEntry : humanOutcomes.entrySet()) {
+                    try {
+                        cosmeticStoreService.awardMatchShards(
+                                outcomeEntry.getKey(), meta.gameType, Boolean.TRUE.equals(outcomeEntry.getValue()));
+                    } catch (RuntimeException ex) {
+                        LOG.log(Level.WARNING, "Failed to award match cosmetic shards matchId=" + matchId, ex);
+                    }
                 }
             }
         }
@@ -4565,15 +4749,18 @@ public class GameServer {
                 endedAt,
                 turnCount,
                 winnerOwnerOrSeat,
-                "",
+                endReason == null ? "" : endReason,
                 participantPlayerIds,
                 participantNames,
                 null,
                 persistenceConfig.computeSummaryExpiryEpochSec(endedAt),
-                rankDeltas);
+                rankDeltas,
+                seriesId,
+                gameNumber,
+                participantFactions);
         long replayExpiresAt = persistenceConfig.computeReplayExpiryEpochSec(endedAt);
         asyncMatchLogWriter.enqueue(new AsyncMatchLogWriter.PendingMatchWrite(
-                summary, replayFile, null, replayExpiresAt, humanOutcomes));
+                summary, replayFile, null, replayExpiresAt, humanOutcomes, humanFactions, true));
     }
 
     // ── 7-Win / 3-Loss Tournament Runs Lifecycle (OMEN-RUNS-001 / RUN-1B) ────
@@ -5231,6 +5418,14 @@ public class GameServer {
                         .orElse(null);
                 if (updated != null) {
                     if (!updated.isActive()) {
+                        if (updated.status == TournamentRunRecord.Status.COMPLETED_TROPHY
+                                && updated.completedAtEpochMs == now) {
+                            try {
+                                persistenceProvider.profiles().recordRunTrophy(ownerSessionId, now);
+                            } catch (RuntimeException ex) {
+                                LOG.log(Level.WARNING, "Failed to record run trophy runId=" + runId, ex);
+                            }
+                        }
                         try {
                             cosmeticStoreService.awardTournamentRunCompletionShards(ownerSessionId, updated);
                         } catch (RuntimeException ex) {
@@ -5628,5 +5823,395 @@ public class GameServer {
         Game game = games.get(gameID);
         if (game == null) return CompletableFuture.completedFuture(null);
         return observe(game.executeControl(() -> game.addToHistory(message)));
+    }
+
+    // ── Cloud Decks, Player Profile Stats, Match History & Replays (OMEN-HISTORY-001) ──
+
+    private static final int MAX_CLOUD_DECKS_PER_PLAYER = 50;
+    private static final int MAX_DECK_NAME_LENGTH = 64;
+    private static final int DEFAULT_MATCH_HISTORY_LIMIT = 20;
+    private static final int MAX_MATCH_HISTORY_LIMIT = 50;
+    private static final List<String> CANONICAL_FACTION_ORDER = Arrays.asList("B", "G", "P", "R", "Y");
+
+    public ServerMessages.ListDecksResponse listCloudDecks(UUID playerId) {
+        ServerMessages.ListDecksResponse.Builder resp = ServerMessages.ListDecksResponse.newBuilder();
+        if (playerId == null) {
+            return resp.setErrorMessage("Authentication required.").build();
+        }
+        try {
+            List<SavedDeckRecord> decks = persistenceProvider.decks().listByPlayer(playerId);
+            for (SavedDeckRecord rec : decks) {
+                resp.addDecks(toSavedDeckProto(rec));
+            }
+            return resp.build();
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to list cloud decks playerId=" + playerId, ex);
+            return resp.setErrorMessage("Could not load cloud decks.").build();
+        }
+    }
+
+    public ServerMessages.SaveDeckResponse saveCloudDeck(UUID playerId,
+                                                         com.visitor.protocol.ClientMessages.SaveDeck req) {
+        if (playerId == null || req == null) {
+            return ServerMessages.SaveDeckResponse.newBuilder()
+                    .setSuccess(false)
+                    .setErrorMessage("Authentication required.")
+                    .build();
+        }
+        String rawName = req.getName() == null ? "" : req.getName().trim().replace('\n', ' ').replace('\r', ' ');
+        if (rawName.isEmpty()) {
+            return ServerMessages.SaveDeckResponse.newBuilder()
+                    .setSuccess(false)
+                    .setErrorMessage("Deck name is required.")
+                    .build();
+        }
+        if (rawName.length() > MAX_DECK_NAME_LENGTH) {
+            rawName = rawName.substring(0, MAX_DECK_NAME_LENGTH).trim();
+        }
+        if (req.getMainDeckCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
+                || req.getSideboardCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+            return ServerMessages.SaveDeckResponse.newBuilder()
+                    .setSuccess(false)
+                    .setErrorMessage("Decklist exceeds maximum entry limit.")
+                    .build();
+        }
+        int sideboardTotal = countDeckEntries(req.getSideboardList());
+        if (sideboardTotal > Bo3SideboardValidator.CONSTRUCTED_MAX_SIDEBOARD) {
+            return ServerMessages.SaveDeckResponse.newBuilder()
+                    .setSuccess(false)
+                    .setErrorMessage("Sideboard cannot exceed " + Bo3SideboardValidator.CONSTRUCTED_MAX_SIDEBOARD + " cards.")
+                    .build();
+        }
+        UUID deckId;
+        String rawId = req.getDeckId() == null ? "" : req.getDeckId().trim();
+        if (rawId.isEmpty()) {
+            deckId = UUID.randomUUID();
+        } else {
+            try {
+                deckId = UUID.fromString(rawId);
+            } catch (IllegalArgumentException ex) {
+                return ServerMessages.SaveDeckResponse.newBuilder()
+                        .setSuccess(false)
+                        .setErrorMessage("Invalid deck ID.")
+                        .build();
+            }
+        }
+        try {
+            java.util.Optional<SavedDeckRecord> existing = persistenceProvider.decks().findById(playerId, deckId);
+            if (!existing.isPresent()) {
+                List<SavedDeckRecord> current = persistenceProvider.decks().listByPlayer(playerId);
+                if (current.size() >= MAX_CLOUD_DECKS_PER_PLAYER) {
+                    return ServerMessages.SaveDeckResponse.newBuilder()
+                            .setSuccess(false)
+                            .setErrorMessage("Cloud deck limit (" + MAX_CLOUD_DECKS_PER_PLAYER + ") reached.")
+                            .build();
+                }
+            }
+            long now = clockMillis.getAsLong();
+            long createdAt = existing.map(d -> d.createdAtEpochMs).orElse(now);
+            Map<String, String> variantSpecs = new LinkedHashMap<>();
+            if (req.getVariantPreferencesCount() > 0) {
+                PlayerProfileRecord profile = persistenceProvider.profiles().findById(playerId).orElse(null);
+                Set<String> owned = profile != null ? profile.allEntitlementKeys() : Collections.emptySet();
+                int limit = Math.min(req.getVariantPreferencesCount(), 128);
+                for (int i = 0; i < limit; i++) {
+                    Types.CardVariantPreferenceP pref = req.getVariantPreferences(i);
+                    if (pref == null || pref.getCardId() == null || pref.getCardId().isBlank()) continue;
+                    String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(pref.getCardId());
+                    com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
+                            com.visitor.card.CardVariantRegistry.normalizeForCard(
+                                    canonical, pref.getArtVariantId(), pref.getFoilStyle(),
+                                    pref.getTextless(), pref.getParallaxEnabled(), playerId, owned);
+                    variantSpecs.put(canonical, normalized.encodeStorageValue());
+                }
+            }
+            SavedDeckRecord toSave = new SavedDeckRecord(
+                    playerId,
+                    deckId,
+                    rawName,
+                    req.getMainDeckList(),
+                    req.getSideboardList(),
+                    variantSpecs,
+                    createdAt,
+                    now);
+            SavedDeckRecord saved = persistenceProvider.decks().save(toSave);
+            return ServerMessages.SaveDeckResponse.newBuilder()
+                    .setSuccess(true)
+                    .setDeck(toSavedDeckProto(saved))
+                    .build();
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to save cloud deck playerId=" + playerId, ex);
+            return ServerMessages.SaveDeckResponse.newBuilder()
+                    .setSuccess(false)
+                    .setErrorMessage("Could not save cloud deck.")
+                    .build();
+        }
+    }
+
+    public ServerMessages.DeleteDeckResponse deleteCloudDeck(UUID playerId,
+                                                             com.visitor.protocol.ClientMessages.DeleteDeck req) {
+        String rawId = req == null || req.getDeckId() == null ? "" : req.getDeckId().trim();
+        if (playerId == null || rawId.isEmpty()) {
+            return ServerMessages.DeleteDeckResponse.newBuilder()
+                    .setSuccess(false)
+                    .setDeckId(rawId)
+                    .setErrorMessage("Deck ID is required.")
+                    .build();
+        }
+        UUID deckId;
+        try {
+            deckId = UUID.fromString(rawId);
+        } catch (IllegalArgumentException ex) {
+            return ServerMessages.DeleteDeckResponse.newBuilder()
+                    .setSuccess(false)
+                    .setDeckId(rawId)
+                    .setErrorMessage("Invalid deck ID.")
+                    .build();
+        }
+        try {
+            boolean deleted = persistenceProvider.decks().delete(playerId, deckId);
+            return ServerMessages.DeleteDeckResponse.newBuilder()
+                    .setSuccess(deleted)
+                    .setDeckId(deckId.toString())
+                    .setErrorMessage(deleted ? "" : "Deck not found.")
+                    .build();
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to delete cloud deck playerId=" + playerId + " deckId=" + deckId, ex);
+            return ServerMessages.DeleteDeckResponse.newBuilder()
+                    .setSuccess(false)
+                    .setDeckId(deckId.toString())
+                    .setErrorMessage("Could not delete cloud deck.")
+                    .build();
+        }
+    }
+
+    public ServerMessages.PlayerProfileResponse getPlayerProfile(UUID playerId, String fallbackDisplayName) {
+        if (playerId == null) {
+            return ServerMessages.PlayerProfileResponse.newBuilder().build();
+        }
+        PlayerProfileRecord profile = ensureGuestProfile(playerId, fallbackDisplayName);
+        if (profile == null) {
+            profile = PlayerProfileRecord.newProfile(playerId, fallbackDisplayName == null ? "" : fallbackDisplayName,
+                    clockMillis.getAsLong());
+        }
+        List<TournamentRunRecord> runs = Collections.emptyList();
+        try {
+            runs = persistenceProvider.runs().listByPlayer(playerId);
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to list runs for profile playerId=" + playerId, ex);
+        }
+        int trophyRuns = 0;
+        int completedRuns = 0;
+        for (TournamentRunRecord r : runs) {
+            if (r == null || r.isActive()) continue;
+            completedRuns++;
+            if (r.status == TournamentRunRecord.Status.COMPLETED_TROPHY) {
+                trophyRuns++;
+            }
+        }
+        int totalTrophies = Math.max(profile.runTrophies, trophyRuns);
+        ServerMessages.PlayerProfileResponse.Builder resp = ServerMessages.PlayerProfileResponse.newBuilder()
+                .setPlayerId(playerId.toString())
+                .setDisplayName(profile.displayName.isEmpty() && fallbackDisplayName != null
+                        ? fallbackDisplayName : profile.displayName)
+                .setMatchesPlayed(profile.matchesPlayed)
+                .setMatchesWon(profile.matchesWon)
+                .setMatchesLost(profile.matchesLost)
+                .setConstructedRank(RatingCalculator.toProto(profile.constructedRank))
+                .setDraftRank(RatingCalculator.toProto(profile.draftRank))
+                .setRunTrophies(totalTrophies)
+                .setTotalRunsCompleted(completedRuns)
+                .setCosmeticCurrencyBalance(profile.cosmeticCurrencyBalance)
+                .setTutorialComplete(profile.tutorialComplete)
+                .setIsRegistered(profile.isRegistered())
+                .setCreatedAtEpochMs(profile.createdAtEpochMs);
+
+        for (String code : CANONICAL_FACTION_ORDER) {
+            int w = profile.factionWins.getOrDefault(code, 0);
+            int l = profile.factionLosses.getOrDefault(code, 0);
+            resp.addFactionStats(Types.FactionStatP.newBuilder()
+                    .setFactionCode(code)
+                    .setWins(w)
+                    .setLosses(l)
+                    .build());
+        }
+        List<MatchSummaryRecord> recent = persistenceProvider.matchLogs()
+                .listRecentMatchesForPlayer(playerId, DEFAULT_MATCH_HISTORY_LIMIT);
+        for (MatchSummaryRecord rec : recent) {
+            resp.addRecentMatches(toMatchSummaryProto(rec, playerId));
+        }
+        return resp.build();
+    }
+
+    public ServerMessages.MatchHistoryResponse getMatchHistory(UUID playerId, int requestedLimit) {
+        ServerMessages.MatchHistoryResponse.Builder resp = ServerMessages.MatchHistoryResponse.newBuilder();
+        if (playerId == null) {
+            return resp.setErrorMessage("Authentication required.").build();
+        }
+        int limit = requestedLimit <= 0
+                ? DEFAULT_MATCH_HISTORY_LIMIT
+                : Math.min(requestedLimit, MAX_MATCH_HISTORY_LIMIT);
+        try {
+            List<MatchSummaryRecord> matches = persistenceProvider.matchLogs()
+                    .listRecentMatchesForPlayer(playerId, limit);
+            for (MatchSummaryRecord rec : matches) {
+                resp.addMatches(toMatchSummaryProto(rec, playerId));
+            }
+            return resp.build();
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to load match history playerId=" + playerId, ex);
+            return resp.setErrorMessage("Could not load match history.").build();
+        }
+    }
+
+    public ServerMessages.MatchReplayResponse getMatchReplay(UUID playerId,
+                                                             com.visitor.protocol.ClientMessages.GetMatchReplay req) {
+        String rawMatchId = req == null || req.getMatchId() == null ? "" : req.getMatchId().trim();
+        if (rawMatchId.isEmpty()) {
+            return ServerMessages.MatchReplayResponse.newBuilder()
+                    .setSuccess(false)
+                    .setErrorMessage("Match ID is required.")
+                    .build();
+        }
+        UUID matchId;
+        try {
+            matchId = UUID.fromString(rawMatchId);
+        } catch (IllegalArgumentException ex) {
+            return ServerMessages.MatchReplayResponse.newBuilder()
+                    .setSuccess(false)
+                    .setMatchId(rawMatchId)
+                    .setErrorMessage("Invalid match ID.")
+                    .build();
+        }
+        try {
+            java.util.Optional<MatchSummaryRecord> summaryOpt = persistenceProvider.matchLogs().findMatchSummary(matchId);
+            java.util.Optional<byte[]> replayOpt = persistenceProvider.matchLogs().loadReplay(matchId);
+            if (!replayOpt.isPresent() || replayOpt.get().length == 0) {
+                return ServerMessages.MatchReplayResponse.newBuilder()
+                        .setSuccess(false)
+                        .setMatchId(matchId.toString())
+                        .setErrorMessage("Replay not found or expired.")
+                        .build();
+            }
+            Types.MatchSummaryP summaryProto = summaryOpt
+                    .map(s -> toMatchSummaryProto(s, playerId))
+                    .orElse(null);
+            return MatchReplayParser.parseGzippedReplay(
+                    matchId.toString(),
+                    summaryProto,
+                    replayOpt.get(),
+                    req.getFrameOffset(),
+                    req.getFrameLimit());
+        } catch (IOException | RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to load match replay matchId=" + matchId, ex);
+            return ServerMessages.MatchReplayResponse.newBuilder()
+                    .setSuccess(false)
+                    .setMatchId(matchId.toString())
+                    .setErrorMessage("Could not decode replay.")
+                    .build();
+        }
+    }
+
+    private static int countDeckEntries(List<String> entries) {
+        if (entries == null || entries.isEmpty()) {
+            return 0;
+        }
+        int total = 0;
+        for (String line : entries) {
+            if (line == null || line.isBlank()) continue;
+            String trimmed = line.trim();
+            int semi = trimmed.indexOf(';');
+            if (semi > 0) {
+                try {
+                    int qty = Integer.parseInt(trimmed.substring(0, semi).trim());
+                    total += Math.max(0, qty);
+                    continue;
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            total += 1;
+        }
+        return total;
+    }
+
+    private static Types.SavedDeckP toSavedDeckProto(SavedDeckRecord rec) {
+        Types.SavedDeckP.Builder b = Types.SavedDeckP.newBuilder()
+                .setDeckId(rec.deckId.toString())
+                .setName(rec.name)
+                .addAllMainDeck(rec.cardEntries)
+                .addAllSideboard(rec.sideboardEntries)
+                .setCreatedAtEpochMs(rec.createdAtEpochMs)
+                .setUpdatedAtEpochMs(rec.updatedAtEpochMs);
+        if (!rec.cardVariantSpecs.isEmpty()) {
+            for (Map.Entry<String, String> entry : rec.cardVariantSpecs.entrySet()) {
+                com.visitor.card.CardVariantRegistry.CardVariantSpec spec =
+                        com.visitor.card.CardVariantRegistry.CardVariantSpec.decodeStorageValue(entry.getValue());
+                if (spec != null) {
+                    b.addVariantPreferences(Types.CardVariantPreferenceP.newBuilder()
+                            .setCardId(entry.getKey())
+                            .setArtVariantId(spec.artVariantId)
+                            .setFoilStyle(spec.foilStyle)
+                            .setTextless(spec.textless)
+                            .setParallaxEnabled(spec.parallaxEnabled)
+                            .build());
+                }
+            }
+        }
+        return b.build();
+    }
+
+    private static Types.MatchSummaryP toMatchSummaryProto(MatchSummaryRecord rec, UUID viewerPlayerId) {
+        String viewerKey = viewerPlayerId != null ? viewerPlayerId.toString() : "";
+        boolean playerWon = viewerPlayerId != null && viewerPlayerId.equals(rec.winnerPlayerId);
+        String opponentName = "Opponent";
+        String opponentKey = "";
+        for (Map.Entry<String, String> entry : rec.participantNames.entrySet()) {
+            if (!entry.getKey().equals(viewerKey)) {
+                opponentKey = entry.getKey();
+                if (entry.getValue() != null && !entry.getValue().isBlank()) {
+                    opponentName = entry.getValue();
+                }
+                break;
+            }
+        }
+        if ("Opponent".equals(opponentName) && rec.gameType != null && rec.gameType.startsWith("AI_")) {
+            opponentName = "OMEN AI";
+        }
+        Types.MatchSummaryP.Builder b = Types.MatchSummaryP.newBuilder()
+                .setMatchId(rec.matchId.toString())
+                .setGameType(rec.gameType)
+                .setStartedAtEpochMs(rec.startedAtEpochMs)
+                .setEndedAtEpochMs(rec.endedAtEpochMs)
+                .setTurnCount(rec.turnCount)
+                .setWinnerPlayerId(rec.winnerPlayerId != null ? rec.winnerPlayerId.toString() : "")
+                .setPlayerWon(playerWon)
+                .setOpponentName(opponentName)
+                .setEndReason(rec.endReason)
+                .setHasReplay(rec.replayPointer != null && !rec.replayPointer.isBlank())
+                .setSeriesId(rec.seriesId != null ? rec.seriesId.toString() : "")
+                .setGameNumber(rec.gameNumber);
+        List<String> myFactions = rec.participantFactions.get(viewerKey);
+        if (myFactions != null) {
+            b.addAllPlayerFactions(myFactions);
+        }
+        if (!opponentKey.isEmpty()) {
+            List<String> oppFactions = rec.participantFactions.get(opponentKey);
+            if (oppFactions != null) {
+                b.addAllOpponentFactions(oppFactions);
+            }
+        } else {
+            for (Map.Entry<String, List<String>> entry : rec.participantFactions.entrySet()) {
+                if (!entry.getKey().equals(viewerKey) && entry.getValue() != null) {
+                    b.addAllOpponentFactions(entry.getValue());
+                    break;
+                }
+            }
+        }
+        MatchRankDeltaRecord rankDelta = rec.rankDeltas.get(viewerKey);
+        if (rankDelta != null) {
+            b.setRankDelta(rankDelta.delta);
+            b.setNewRankTier(rankDelta.newTier == null ? "" : rankDelta.newTier);
+        }
+        return b.build();
     }
 }

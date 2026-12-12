@@ -7,6 +7,8 @@ const StoreState = preload("res://src/Store/StoreState.gd")
 const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
 const AccountStateStore = preload("res://src/MainMenu/AccountStateStore.gd")
 const FormatModeStore = preload("res://src/MainMenu/FormatModeStore.gd")
+const CloudDeckStore = preload("res://src/DeckSelect/CloudDeckStore.gd")
+const ProfileStateStore = preload("res://src/Profile/ProfileStateStore.gd")
 
 signal active_runs_received(active_runs, recent_completed)
 signal run_state_updated(run_dict, rejected, error_message)
@@ -24,6 +26,12 @@ signal queue_cancelled(cancelled, game_type, status_message)
 signal sealed_pool_opened(pool_dict, rejected, error_message)
 signal socket_opened()
 signal auth_providers_received(providers_list, guest_enabled, email_enabled)
+signal cloud_decks_received(decks_list, error_message)
+signal deck_saved(success, deck_dict, error_message)
+signal deck_deleted(success, deck_id, error_message)
+signal player_profile_received(profile_dict)
+signal match_history_received(matches_list, error_message)
+signal match_replay_received(replay_dict)
 
 var auto_authenticate: bool = true
 
@@ -399,5 +407,101 @@ func decode_proto_message(data):
 				bool(apr.get_guest_enabled()),
 				bool(apr.get_email_password_enabled()))
 			return
+		elif probe.has_listDecksResponse():
+			GS.is_waiting = false
+			var ldr = probe.get_listDecksResponse()
+			var decks: Array = CloudDeckStore.apply_list_response(ldr)
+			cloud_decks_received.emit(decks, str(ldr.get_error_message()))
+			return
+		elif probe.has_saveDeckResponse():
+			GS.is_waiting = false
+			var sdr = probe.get_saveDeckResponse()
+			var parsed_save: Dictionary = CloudDeckStore.apply_save_response(sdr)
+			deck_saved.emit(
+				bool(parsed_save.get("success", false)),
+				parsed_save.get("deck", {}),
+				str(parsed_save.get("error_message", "")))
+			return
+		elif probe.has_deleteDeckResponse():
+			GS.is_waiting = false
+			var ddr = probe.get_deleteDeckResponse()
+			var parsed_del: Dictionary = CloudDeckStore.apply_delete_response(ddr)
+			deck_deleted.emit(
+				bool(parsed_del.get("success", false)),
+				str(parsed_del.get("deck_id", "")),
+				str(parsed_del.get("error_message", "")))
+			return
+		elif probe.has_playerProfileResponse():
+			GS.is_waiting = false
+			var prof: Dictionary = ProfileStateStore.parse_profile_response(probe.get_playerProfileResponse())
+			player_profile_received.emit(prof)
+			return
+		elif probe.has_matchHistoryResponse():
+			GS.is_waiting = false
+			var mhr = probe.get_matchHistoryResponse()
+			var matches: Array = ProfileStateStore.parse_match_history_response(mhr)
+			match_history_received.emit(matches, str(mhr.get_error_message()))
+			return
+		elif probe.has_matchReplayResponse():
+			GS.is_waiting = false
+			var replay: Dictionary = ProfileStateStore.parse_replay_response(probe.get_matchReplayResponse())
+			match_replay_received.emit(replay)
+			return
 	return super.decode_proto_message(data)
+
+func list_decks():
+	var cm = GS.ClientMessages.ClientMessage.new()
+	cm.new_listDecks()
+	return send_message(cm)
+
+func save_deck(deck_id: String, deck_name: String, main_deck_lines: Array, sideboard_lines: Array = [], variant_prefs: Array = []):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_saveDeck()
+	if not deck_id.strip_edges().is_empty():
+		req.set_deck_id(deck_id.strip_edges())
+	req.set_name(deck_name.strip_edges())
+	for line in main_deck_lines:
+		req.add_main_deck(str(line))
+	for line in sideboard_lines:
+		req.add_sideboard(str(line))
+	for vp in variant_prefs:
+		if not (vp is Dictionary):
+			continue
+		var cid := str(vp.get("card_id", "")).strip_edges()
+		if cid.is_empty():
+			continue
+		var p = req.add_variant_preferences()
+		p.set_cardId(cid)
+		p.set_art_variant_id(str(vp.get("art_variant_id", "")))
+		p.set_foil_style(int(vp.get("foil_style", 0)))
+		p.set_textless(bool(vp.get("textless", false)))
+		p.set_parallax_enabled(bool(vp.get("parallax_enabled", false)))
+	return send_message(cm)
+
+func delete_deck(deck_id: String):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_deleteDeck()
+	req.set_deck_id(deck_id.strip_edges())
+	return send_message(cm)
+
+func get_player_profile():
+	var cm = GS.ClientMessages.ClientMessage.new()
+	cm.new_getPlayerProfile()
+	return send_message(cm)
+
+func get_match_history(limit: int = 20):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_getMatchHistory()
+	req.set_limit(maxi(1, limit))
+	return send_message(cm)
+
+func get_match_replay(match_id: String, frame_offset: int = 0, frame_limit: int = 400):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_getMatchReplay()
+	req.set_match_id(match_id.strip_edges())
+	if frame_offset > 0:
+		req.set_frame_offset(frame_offset)
+	if frame_limit > 0:
+		req.set_frame_limit(frame_limit)
+	return send_message(cm)
 

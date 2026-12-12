@@ -12,6 +12,16 @@ public interface ProfileRepository {
 
     void recordMatchOutcome(UUID playerId, boolean won, long completedAtEpochMs);
 
+    default void recordMatchOutcome(UUID playerId, boolean won, java.util.Collection<String> factionsPlayed, long completedAtEpochMs) {
+        recordMatchOutcome(playerId, won, completedAtEpochMs);
+    }
+
+    default void recordRunTrophy(UUID playerId, long completedAtEpochMs) {
+        PlayerProfileRecord existing = findById(playerId)
+                .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", completedAtEpochMs));
+        upsert(existing.withRunTrophy(completedAtEpochMs));
+    }
+
     void markTutorialChapterCompleted(UUID playerId, String scenarioId, boolean tutorialComplete, long updatedAtEpochMs);
 
     void updateRank(UUID playerId, String ladder, PlayerRankRecord updatedRank, long updatedAtEpochMs);

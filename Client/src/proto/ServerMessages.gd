@@ -2776,6 +2776,728 @@ class AuthProvidersResponse:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class ListDecksResponse:
+	func _init():
+		var service
+
+		var __decks_default: Array[SavedDeckP] = []
+		__decks = PBField.new("decks", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 1, true, __decks_default)
+		service = PBServiceField.new()
+		service.field = __decks
+		service.func_ref = Callable(self, "add_decks")
+		data[__decks.tag] = service
+
+		__error_message = PBField.new("error_message", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __error_message
+		data[__error_message.tag] = service
+
+	var data = {}
+
+	var __decks: PBField
+	func get_decks() -> Array[SavedDeckP]:
+		return __decks.value
+	func clear_decks() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__decks.value = []
+	func add_decks() -> SavedDeckP:
+		var element = SavedDeckP.new()
+		__decks.value.append(element)
+		return element
+
+	var __error_message: PBField
+	func get_error_message() -> String:
+		return __error_message.value
+	func clear_error_message() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__error_message.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_error_message(value : String) -> void:
+		__error_message.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class SaveDeckResponse:
+	func _init():
+		var service
+
+		__success = PBField.new("success", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __success
+		data[__success.tag] = service
+
+		__error_message = PBField.new("error_message", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __error_message
+		data[__error_message.tag] = service
+
+		__deck = PBField.new("deck", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __deck
+		service.func_ref = Callable(self, "new_deck")
+		data[__deck.tag] = service
+
+	var data = {}
+
+	var __success: PBField
+	func get_success() -> bool:
+		return __success.value
+	func clear_success() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__success.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_success(value : bool) -> void:
+		__success.value = value
+
+	var __error_message: PBField
+	func get_error_message() -> String:
+		return __error_message.value
+	func clear_error_message() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__error_message.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_error_message(value : String) -> void:
+		__error_message.value = value
+
+	var __deck: PBField
+	func get_deck() -> SavedDeckP:
+		return __deck.value
+	func clear_deck() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__deck.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_deck() -> SavedDeckP:
+		__deck.value = SavedDeckP.new()
+		return __deck.value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class DeleteDeckResponse:
+	func _init():
+		var service
+
+		__success = PBField.new("success", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __success
+		data[__success.tag] = service
+
+		__deck_id = PBField.new("deck_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __deck_id
+		data[__deck_id.tag] = service
+
+		__error_message = PBField.new("error_message", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __error_message
+		data[__error_message.tag] = service
+
+	var data = {}
+
+	var __success: PBField
+	func get_success() -> bool:
+		return __success.value
+	func clear_success() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__success.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_success(value : bool) -> void:
+		__success.value = value
+
+	var __deck_id: PBField
+	func get_deck_id() -> String:
+		return __deck_id.value
+	func clear_deck_id() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__deck_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_deck_id(value : String) -> void:
+		__deck_id.value = value
+
+	var __error_message: PBField
+	func get_error_message() -> String:
+		return __error_message.value
+	func clear_error_message() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__error_message.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_error_message(value : String) -> void:
+		__error_message.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class PlayerProfileResponse:
+	func _init():
+		var service
+
+		__player_id = PBField.new("player_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __player_id
+		data[__player_id.tag] = service
+
+		__display_name = PBField.new("display_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __display_name
+		data[__display_name.tag] = service
+
+		__matches_played = PBField.new("matches_played", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __matches_played
+		data[__matches_played.tag] = service
+
+		__matches_won = PBField.new("matches_won", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __matches_won
+		data[__matches_won.tag] = service
+
+		__matches_lost = PBField.new("matches_lost", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __matches_lost
+		data[__matches_lost.tag] = service
+
+		__constructed_rank = PBField.new("constructed_rank", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __constructed_rank
+		service.func_ref = Callable(self, "new_constructed_rank")
+		data[__constructed_rank.tag] = service
+
+		__draft_rank = PBField.new("draft_rank", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __draft_rank
+		service.func_ref = Callable(self, "new_draft_rank")
+		data[__draft_rank.tag] = service
+
+		var __faction_stats_default: Array[FactionStatP] = []
+		__faction_stats = PBField.new("faction_stats", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 8, true, __faction_stats_default)
+		service = PBServiceField.new()
+		service.field = __faction_stats
+		service.func_ref = Callable(self, "add_faction_stats")
+		data[__faction_stats.tag] = service
+
+		__run_trophies = PBField.new("run_trophies", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __run_trophies
+		data[__run_trophies.tag] = service
+
+		__total_runs_completed = PBField.new("total_runs_completed", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __total_runs_completed
+		data[__total_runs_completed.tag] = service
+
+		__cosmetic_currency_balance = PBField.new("cosmetic_currency_balance", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __cosmetic_currency_balance
+		data[__cosmetic_currency_balance.tag] = service
+
+		__tutorial_complete = PBField.new("tutorial_complete", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __tutorial_complete
+		data[__tutorial_complete.tag] = service
+
+		__is_registered = PBField.new("is_registered", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 13, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __is_registered
+		data[__is_registered.tag] = service
+
+		__created_at_epoch_ms = PBField.new("created_at_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 14, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __created_at_epoch_ms
+		data[__created_at_epoch_ms.tag] = service
+
+		var __recent_matches_default: Array[MatchSummaryP] = []
+		__recent_matches = PBField.new("recent_matches", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 15, true, __recent_matches_default)
+		service = PBServiceField.new()
+		service.field = __recent_matches
+		service.func_ref = Callable(self, "add_recent_matches")
+		data[__recent_matches.tag] = service
+
+	var data = {}
+
+	var __player_id: PBField
+	func get_player_id() -> String:
+		return __player_id.value
+	func clear_player_id() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__player_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_player_id(value : String) -> void:
+		__player_id.value = value
+
+	var __display_name: PBField
+	func get_display_name() -> String:
+		return __display_name.value
+	func clear_display_name() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__display_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_display_name(value : String) -> void:
+		__display_name.value = value
+
+	var __matches_played: PBField
+	func get_matches_played() -> int:
+		return __matches_played.value
+	func clear_matches_played() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__matches_played.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_matches_played(value : int) -> void:
+		__matches_played.value = value
+
+	var __matches_won: PBField
+	func get_matches_won() -> int:
+		return __matches_won.value
+	func clear_matches_won() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__matches_won.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_matches_won(value : int) -> void:
+		__matches_won.value = value
+
+	var __matches_lost: PBField
+	func get_matches_lost() -> int:
+		return __matches_lost.value
+	func clear_matches_lost() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__matches_lost.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_matches_lost(value : int) -> void:
+		__matches_lost.value = value
+
+	var __constructed_rank: PBField
+	func get_constructed_rank() -> RankInfoP:
+		return __constructed_rank.value
+	func clear_constructed_rank() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__constructed_rank.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_constructed_rank() -> RankInfoP:
+		__constructed_rank.value = RankInfoP.new()
+		return __constructed_rank.value
+
+	var __draft_rank: PBField
+	func get_draft_rank() -> RankInfoP:
+		return __draft_rank.value
+	func clear_draft_rank() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__draft_rank.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_draft_rank() -> RankInfoP:
+		__draft_rank.value = RankInfoP.new()
+		return __draft_rank.value
+
+	var __faction_stats: PBField
+	func get_faction_stats() -> Array[FactionStatP]:
+		return __faction_stats.value
+	func clear_faction_stats() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__faction_stats.value = []
+	func add_faction_stats() -> FactionStatP:
+		var element = FactionStatP.new()
+		__faction_stats.value.append(element)
+		return element
+
+	var __run_trophies: PBField
+	func get_run_trophies() -> int:
+		return __run_trophies.value
+	func clear_run_trophies() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__run_trophies.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_run_trophies(value : int) -> void:
+		__run_trophies.value = value
+
+	var __total_runs_completed: PBField
+	func get_total_runs_completed() -> int:
+		return __total_runs_completed.value
+	func clear_total_runs_completed() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__total_runs_completed.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_total_runs_completed(value : int) -> void:
+		__total_runs_completed.value = value
+
+	var __cosmetic_currency_balance: PBField
+	func get_cosmetic_currency_balance() -> int:
+		return __cosmetic_currency_balance.value
+	func clear_cosmetic_currency_balance() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__cosmetic_currency_balance.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_cosmetic_currency_balance(value : int) -> void:
+		__cosmetic_currency_balance.value = value
+
+	var __tutorial_complete: PBField
+	func get_tutorial_complete() -> bool:
+		return __tutorial_complete.value
+	func clear_tutorial_complete() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__tutorial_complete.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_tutorial_complete(value : bool) -> void:
+		__tutorial_complete.value = value
+
+	var __is_registered: PBField
+	func get_is_registered() -> bool:
+		return __is_registered.value
+	func clear_is_registered() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__is_registered.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_is_registered(value : bool) -> void:
+		__is_registered.value = value
+
+	var __created_at_epoch_ms: PBField
+	func get_created_at_epoch_ms() -> int:
+		return __created_at_epoch_ms.value
+	func clear_created_at_epoch_ms() -> void:
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__created_at_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_created_at_epoch_ms(value : int) -> void:
+		__created_at_epoch_ms.value = value
+
+	var __recent_matches: PBField
+	func get_recent_matches() -> Array[MatchSummaryP]:
+		return __recent_matches.value
+	func clear_recent_matches() -> void:
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__recent_matches.value = []
+	func add_recent_matches() -> MatchSummaryP:
+		var element = MatchSummaryP.new()
+		__recent_matches.value.append(element)
+		return element
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class MatchHistoryResponse:
+	func _init():
+		var service
+
+		var __matches_default: Array[MatchSummaryP] = []
+		__matches = PBField.new("matches", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 1, true, __matches_default)
+		service = PBServiceField.new()
+		service.field = __matches
+		service.func_ref = Callable(self, "add_matches")
+		data[__matches.tag] = service
+
+		__error_message = PBField.new("error_message", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __error_message
+		data[__error_message.tag] = service
+
+	var data = {}
+
+	var __matches: PBField
+	func get_matches() -> Array[MatchSummaryP]:
+		return __matches.value
+	func clear_matches() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__matches.value = []
+	func add_matches() -> MatchSummaryP:
+		var element = MatchSummaryP.new()
+		__matches.value.append(element)
+		return element
+
+	var __error_message: PBField
+	func get_error_message() -> String:
+		return __error_message.value
+	func clear_error_message() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__error_message.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_error_message(value : String) -> void:
+		__error_message.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class MatchReplayResponse:
+	func _init():
+		var service
+
+		__success = PBField.new("success", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __success
+		data[__success.tag] = service
+
+		__error_message = PBField.new("error_message", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __error_message
+		data[__error_message.tag] = service
+
+		__match_id = PBField.new("match_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __match_id
+		data[__match_id.tag] = service
+
+		__summary = PBField.new("summary", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __summary
+		service.func_ref = Callable(self, "new_summary")
+		data[__summary.tag] = service
+
+		__player1_id = PBField.new("player1_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __player1_id
+		data[__player1_id.tag] = service
+
+		__player1_name = PBField.new("player1_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __player1_name
+		data[__player1_name.tag] = service
+
+		__player2_id = PBField.new("player2_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __player2_id
+		data[__player2_id.tag] = service
+
+		__player2_name = PBField.new("player2_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __player2_name
+		data[__player2_name.tag] = service
+
+		__winner_id = PBField.new("winner_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __winner_id
+		data[__winner_id.tag] = service
+
+		__total_turns = PBField.new("total_turns", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __total_turns
+		data[__total_turns.tag] = service
+
+		__total_frames = PBField.new("total_frames", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __total_frames
+		data[__total_frames.tag] = service
+
+		__frame_offset = PBField.new("frame_offset", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __frame_offset
+		data[__frame_offset.tag] = service
+
+		var __frames_default: Array[ReplayFrameP] = []
+		__frames = PBField.new("frames", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 13, true, __frames_default)
+		service = PBServiceField.new()
+		service.field = __frames
+		service.func_ref = Callable(self, "add_frames")
+		data[__frames.tag] = service
+
+	var data = {}
+
+	var __success: PBField
+	func get_success() -> bool:
+		return __success.value
+	func clear_success() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__success.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_success(value : bool) -> void:
+		__success.value = value
+
+	var __error_message: PBField
+	func get_error_message() -> String:
+		return __error_message.value
+	func clear_error_message() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__error_message.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_error_message(value : String) -> void:
+		__error_message.value = value
+
+	var __match_id: PBField
+	func get_match_id() -> String:
+		return __match_id.value
+	func clear_match_id() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__match_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_match_id(value : String) -> void:
+		__match_id.value = value
+
+	var __summary: PBField
+	func get_summary() -> MatchSummaryP:
+		return __summary.value
+	func clear_summary() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__summary.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_summary() -> MatchSummaryP:
+		__summary.value = MatchSummaryP.new()
+		return __summary.value
+
+	var __player1_id: PBField
+	func get_player1_id() -> String:
+		return __player1_id.value
+	func clear_player1_id() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__player1_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_player1_id(value : String) -> void:
+		__player1_id.value = value
+
+	var __player1_name: PBField
+	func get_player1_name() -> String:
+		return __player1_name.value
+	func clear_player1_name() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__player1_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_player1_name(value : String) -> void:
+		__player1_name.value = value
+
+	var __player2_id: PBField
+	func get_player2_id() -> String:
+		return __player2_id.value
+	func clear_player2_id() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__player2_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_player2_id(value : String) -> void:
+		__player2_id.value = value
+
+	var __player2_name: PBField
+	func get_player2_name() -> String:
+		return __player2_name.value
+	func clear_player2_name() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__player2_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_player2_name(value : String) -> void:
+		__player2_name.value = value
+
+	var __winner_id: PBField
+	func get_winner_id() -> String:
+		return __winner_id.value
+	func clear_winner_id() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__winner_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_winner_id(value : String) -> void:
+		__winner_id.value = value
+
+	var __total_turns: PBField
+	func get_total_turns() -> int:
+		return __total_turns.value
+	func clear_total_turns() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__total_turns.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_total_turns(value : int) -> void:
+		__total_turns.value = value
+
+	var __total_frames: PBField
+	func get_total_frames() -> int:
+		return __total_frames.value
+	func clear_total_frames() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__total_frames.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_total_frames(value : int) -> void:
+		__total_frames.value = value
+
+	var __frame_offset: PBField
+	func get_frame_offset() -> int:
+		return __frame_offset.value
+	func clear_frame_offset() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__frame_offset.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_frame_offset(value : int) -> void:
+		__frame_offset.value = value
+
+	var __frames: PBField
+	func get_frames() -> Array[ReplayFrameP]:
+		return __frames.value
+	func clear_frames() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__frames.value = []
+	func add_frames() -> ReplayFrameP:
+		var element = ReplayFrameP.new()
+		__frames.value.append(element)
+		return element
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ServerMessage:
 	func _init():
 		var service
@@ -2882,6 +3604,42 @@ class ServerMessage:
 		service.func_ref = Callable(self, "new_authProvidersResponse")
 		data[__authProvidersResponse.tag] = service
 
+		__listDecksResponse = PBField.new("listDecksResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 18, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __listDecksResponse
+		service.func_ref = Callable(self, "new_listDecksResponse")
+		data[__listDecksResponse.tag] = service
+
+		__saveDeckResponse = PBField.new("saveDeckResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 19, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __saveDeckResponse
+		service.func_ref = Callable(self, "new_saveDeckResponse")
+		data[__saveDeckResponse.tag] = service
+
+		__deleteDeckResponse = PBField.new("deleteDeckResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 20, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __deleteDeckResponse
+		service.func_ref = Callable(self, "new_deleteDeckResponse")
+		data[__deleteDeckResponse.tag] = service
+
+		__playerProfileResponse = PBField.new("playerProfileResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 21, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __playerProfileResponse
+		service.func_ref = Callable(self, "new_playerProfileResponse")
+		data[__playerProfileResponse.tag] = service
+
+		__matchHistoryResponse = PBField.new("matchHistoryResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 22, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __matchHistoryResponse
+		service.func_ref = Callable(self, "new_matchHistoryResponse")
+		data[__matchHistoryResponse.tag] = service
+
+		__matchReplayResponse = PBField.new("matchReplayResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 23, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __matchReplayResponse
+		service.func_ref = Callable(self, "new_matchReplayResponse")
+		data[__matchReplayResponse.tag] = service
+
 	var data = {}
 
 	var __loginResponse: PBField
@@ -2926,6 +3684,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__loginResponse.value = LoginResponse.new()
 		return __loginResponse.value
 
@@ -2971,6 +3741,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__newGame.value = NewGame.new()
 		return __newGame.value
 
@@ -3016,6 +3798,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__newDraft.value = NewDraft.new()
 		return __newDraft.value
 
@@ -3061,6 +3855,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__getCollectionResponse.value = GetCollectionResponse.new()
 		return __getCollectionResponse.value
 
@@ -3106,6 +3912,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__runStateUpdate.value = RunStateUpdate.new()
 		return __runStateUpdate.value
 
@@ -3151,6 +3969,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__activeRunsResponse.value = ActiveRunsResponse.new()
 		return __activeRunsResponse.value
 
@@ -3196,6 +4026,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__cardVariantsResponse.value = CardVariantsResponse.new()
 		return __cardVariantsResponse.value
 
@@ -3241,6 +4083,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__storeCatalogResponse.value = StoreCatalogResponse.new()
 		return __storeCatalogResponse.value
 
@@ -3286,6 +4140,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__purchaseResult.value = PurchaseResult.new()
 		return __purchaseResult.value
 
@@ -3331,6 +4197,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmeticResponse.value = EquipCosmeticResponse.new()
 		return __equipCosmeticResponse.value
 
@@ -3376,6 +4254,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__privateLobbyUpdate.value = PrivateLobbyUpdate.new()
 		return __privateLobbyUpdate.value
 
@@ -3421,6 +4311,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__joinSpectateResponse.value = JoinSpectateResponse.new()
 		return __joinSpectateResponse.value
 
@@ -3466,6 +4368,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__logoutResponse.value = LogoutResponse.new()
 		return __logoutResponse.value
 
@@ -3511,6 +4425,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__accountResponse.value = AccountResponse.new()
 		return __accountResponse.value
 
@@ -3556,6 +4482,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__cancelQueueResponse.value = CancelQueueResponse.new()
 		return __cancelQueueResponse.value
 
@@ -3601,6 +4539,18 @@ class ServerMessage:
 		data[16].state = PB_SERVICE_STATE.FILLED
 		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = SealedPoolResponse.new()
 		return __sealedPoolResponse.value
 
@@ -3646,8 +4596,362 @@ class ServerMessage:
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
 		data[17].state = PB_SERVICE_STATE.FILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
 		__authProvidersResponse.value = AuthProvidersResponse.new()
 		return __authProvidersResponse.value
+
+	var __listDecksResponse: PBField
+	func has_listDecksResponse() -> bool:
+		return data[18].state == PB_SERVICE_STATE.FILLED
+	func get_listDecksResponse() -> ListDecksResponse:
+		return __listDecksResponse.value
+	func clear_listDecksResponse() -> void:
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_listDecksResponse() -> ListDecksResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__privateLobbyUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectateResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__logoutResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__accountResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__cancelQueueResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		data[18].state = PB_SERVICE_STATE.FILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = ListDecksResponse.new()
+		return __listDecksResponse.value
+
+	var __saveDeckResponse: PBField
+	func has_saveDeckResponse() -> bool:
+		return data[19].state == PB_SERVICE_STATE.FILLED
+	func get_saveDeckResponse() -> SaveDeckResponse:
+		return __saveDeckResponse.value
+	func clear_saveDeckResponse() -> void:
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_saveDeckResponse() -> SaveDeckResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__privateLobbyUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectateResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__logoutResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__accountResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__cancelQueueResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		data[19].state = PB_SERVICE_STATE.FILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = SaveDeckResponse.new()
+		return __saveDeckResponse.value
+
+	var __deleteDeckResponse: PBField
+	func has_deleteDeckResponse() -> bool:
+		return data[20].state == PB_SERVICE_STATE.FILLED
+	func get_deleteDeckResponse() -> DeleteDeckResponse:
+		return __deleteDeckResponse.value
+	func clear_deleteDeckResponse() -> void:
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_deleteDeckResponse() -> DeleteDeckResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__privateLobbyUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectateResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__logoutResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__accountResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__cancelQueueResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		data[20].state = PB_SERVICE_STATE.FILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DeleteDeckResponse.new()
+		return __deleteDeckResponse.value
+
+	var __playerProfileResponse: PBField
+	func has_playerProfileResponse() -> bool:
+		return data[21].state == PB_SERVICE_STATE.FILLED
+	func get_playerProfileResponse() -> PlayerProfileResponse:
+		return __playerProfileResponse.value
+	func clear_playerProfileResponse() -> void:
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_playerProfileResponse() -> PlayerProfileResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__privateLobbyUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectateResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__logoutResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__accountResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__cancelQueueResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		data[21].state = PB_SERVICE_STATE.FILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = PlayerProfileResponse.new()
+		return __playerProfileResponse.value
+
+	var __matchHistoryResponse: PBField
+	func has_matchHistoryResponse() -> bool:
+		return data[22].state == PB_SERVICE_STATE.FILLED
+	func get_matchHistoryResponse() -> MatchHistoryResponse:
+		return __matchHistoryResponse.value
+	func clear_matchHistoryResponse() -> void:
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_matchHistoryResponse() -> MatchHistoryResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__privateLobbyUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectateResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__logoutResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__accountResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__cancelQueueResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		data[22].state = PB_SERVICE_STATE.FILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = MatchHistoryResponse.new()
+		return __matchHistoryResponse.value
+
+	var __matchReplayResponse: PBField
+	func has_matchReplayResponse() -> bool:
+		return data[23].state == PB_SERVICE_STATE.FILLED
+	func get_matchReplayResponse() -> MatchReplayResponse:
+		return __matchReplayResponse.value
+	func clear_matchReplayResponse() -> void:
+		data[23].state = PB_SERVICE_STATE.UNFILLED
+		__matchReplayResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_matchReplayResponse() -> MatchReplayResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__privateLobbyUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectateResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__logoutResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__accountResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__cancelQueueResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__listDecksResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__saveDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__deleteDeckResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__playerProfileResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__matchHistoryResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		data[23].state = PB_SERVICE_STATE.FILLED
+		__matchReplayResponse.value = MatchReplayResponse.new()
+		return __matchReplayResponse.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -9971,6 +11275,572 @@ class PrivateLobbyStateP:
 		__card_format.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
 	func set_card_format(value) -> void:
 		__card_format.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class SavedDeckP:
+	func _init():
+		var service
+
+		__deck_id = PBField.new("deck_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __deck_id
+		data[__deck_id.tag] = service
+
+		__name = PBField.new("name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __name
+		data[__name.tag] = service
+
+		var __main_deck_default: Array[String] = []
+		__main_deck = PBField.new("main_deck", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 3, true, __main_deck_default)
+		service = PBServiceField.new()
+		service.field = __main_deck
+		data[__main_deck.tag] = service
+
+		var __sideboard_default: Array[String] = []
+		__sideboard = PBField.new("sideboard", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 4, true, __sideboard_default)
+		service = PBServiceField.new()
+		service.field = __sideboard
+		data[__sideboard.tag] = service
+
+		var __variant_preferences_default: Array[CardVariantPreferenceP] = []
+		__variant_preferences = PBField.new("variant_preferences", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 5, true, __variant_preferences_default)
+		service = PBServiceField.new()
+		service.field = __variant_preferences
+		service.func_ref = Callable(self, "add_variant_preferences")
+		data[__variant_preferences.tag] = service
+
+		__created_at_epoch_ms = PBField.new("created_at_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __created_at_epoch_ms
+		data[__created_at_epoch_ms.tag] = service
+
+		__updated_at_epoch_ms = PBField.new("updated_at_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __updated_at_epoch_ms
+		data[__updated_at_epoch_ms.tag] = service
+
+	var data = {}
+
+	var __deck_id: PBField
+	func get_deck_id() -> String:
+		return __deck_id.value
+	func clear_deck_id() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__deck_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_deck_id(value : String) -> void:
+		__deck_id.value = value
+
+	var __name: PBField
+	func get_name() -> String:
+		return __name.value
+	func clear_name() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_name(value : String) -> void:
+		__name.value = value
+
+	var __main_deck: PBField
+	func get_main_deck() -> Array[String]:
+		return __main_deck.value
+	func clear_main_deck() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__main_deck.value = []
+	func add_main_deck(value : String) -> void:
+		__main_deck.value.append(value)
+
+	var __sideboard: PBField
+	func get_sideboard() -> Array[String]:
+		return __sideboard.value
+	func clear_sideboard() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__sideboard.value = []
+	func add_sideboard(value : String) -> void:
+		__sideboard.value.append(value)
+
+	var __variant_preferences: PBField
+	func get_variant_preferences() -> Array[CardVariantPreferenceP]:
+		return __variant_preferences.value
+	func clear_variant_preferences() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__variant_preferences.value = []
+	func add_variant_preferences() -> CardVariantPreferenceP:
+		var element = CardVariantPreferenceP.new()
+		__variant_preferences.value.append(element)
+		return element
+
+	var __created_at_epoch_ms: PBField
+	func get_created_at_epoch_ms() -> int:
+		return __created_at_epoch_ms.value
+	func clear_created_at_epoch_ms() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__created_at_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_created_at_epoch_ms(value : int) -> void:
+		__created_at_epoch_ms.value = value
+
+	var __updated_at_epoch_ms: PBField
+	func get_updated_at_epoch_ms() -> int:
+		return __updated_at_epoch_ms.value
+	func clear_updated_at_epoch_ms() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__updated_at_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_updated_at_epoch_ms(value : int) -> void:
+		__updated_at_epoch_ms.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class FactionStatP:
+	func _init():
+		var service
+
+		__faction_code = PBField.new("faction_code", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __faction_code
+		data[__faction_code.tag] = service
+
+		__wins = PBField.new("wins", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __wins
+		data[__wins.tag] = service
+
+		__losses = PBField.new("losses", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __losses
+		data[__losses.tag] = service
+
+	var data = {}
+
+	var __faction_code: PBField
+	func get_faction_code() -> String:
+		return __faction_code.value
+	func clear_faction_code() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__faction_code.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_faction_code(value : String) -> void:
+		__faction_code.value = value
+
+	var __wins: PBField
+	func get_wins() -> int:
+		return __wins.value
+	func clear_wins() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__wins.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_wins(value : int) -> void:
+		__wins.value = value
+
+	var __losses: PBField
+	func get_losses() -> int:
+		return __losses.value
+	func clear_losses() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__losses.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_losses(value : int) -> void:
+		__losses.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class MatchSummaryP:
+	func _init():
+		var service
+
+		__match_id = PBField.new("match_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __match_id
+		data[__match_id.tag] = service
+
+		__game_type = PBField.new("game_type", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __game_type
+		data[__game_type.tag] = service
+
+		__started_at_epoch_ms = PBField.new("started_at_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __started_at_epoch_ms
+		data[__started_at_epoch_ms.tag] = service
+
+		__ended_at_epoch_ms = PBField.new("ended_at_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __ended_at_epoch_ms
+		data[__ended_at_epoch_ms.tag] = service
+
+		__turn_count = PBField.new("turn_count", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __turn_count
+		data[__turn_count.tag] = service
+
+		__winner_player_id = PBField.new("winner_player_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __winner_player_id
+		data[__winner_player_id.tag] = service
+
+		__player_won = PBField.new("player_won", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __player_won
+		data[__player_won.tag] = service
+
+		__opponent_name = PBField.new("opponent_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __opponent_name
+		data[__opponent_name.tag] = service
+
+		__end_reason = PBField.new("end_reason", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __end_reason
+		data[__end_reason.tag] = service
+
+		__has_replay = PBField.new("has_replay", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __has_replay
+		data[__has_replay.tag] = service
+
+		__series_id = PBField.new("series_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __series_id
+		data[__series_id.tag] = service
+
+		__game_number = PBField.new("game_number", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __game_number
+		data[__game_number.tag] = service
+
+		var __player_factions_default: Array[String] = []
+		__player_factions = PBField.new("player_factions", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 13, true, __player_factions_default)
+		service = PBServiceField.new()
+		service.field = __player_factions
+		data[__player_factions.tag] = service
+
+		var __opponent_factions_default: Array[String] = []
+		__opponent_factions = PBField.new("opponent_factions", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 14, true, __opponent_factions_default)
+		service = PBServiceField.new()
+		service.field = __opponent_factions
+		data[__opponent_factions.tag] = service
+
+		__rank_delta = PBField.new("rank_delta", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 15, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __rank_delta
+		data[__rank_delta.tag] = service
+
+		__new_rank_tier = PBField.new("new_rank_tier", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 16, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __new_rank_tier
+		data[__new_rank_tier.tag] = service
+
+	var data = {}
+
+	var __match_id: PBField
+	func get_match_id() -> String:
+		return __match_id.value
+	func clear_match_id() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__match_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_match_id(value : String) -> void:
+		__match_id.value = value
+
+	var __game_type: PBField
+	func get_game_type() -> String:
+		return __game_type.value
+	func clear_game_type() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__game_type.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_game_type(value : String) -> void:
+		__game_type.value = value
+
+	var __started_at_epoch_ms: PBField
+	func get_started_at_epoch_ms() -> int:
+		return __started_at_epoch_ms.value
+	func clear_started_at_epoch_ms() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__started_at_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_started_at_epoch_ms(value : int) -> void:
+		__started_at_epoch_ms.value = value
+
+	var __ended_at_epoch_ms: PBField
+	func get_ended_at_epoch_ms() -> int:
+		return __ended_at_epoch_ms.value
+	func clear_ended_at_epoch_ms() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__ended_at_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_ended_at_epoch_ms(value : int) -> void:
+		__ended_at_epoch_ms.value = value
+
+	var __turn_count: PBField
+	func get_turn_count() -> int:
+		return __turn_count.value
+	func clear_turn_count() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__turn_count.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_turn_count(value : int) -> void:
+		__turn_count.value = value
+
+	var __winner_player_id: PBField
+	func get_winner_player_id() -> String:
+		return __winner_player_id.value
+	func clear_winner_player_id() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__winner_player_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_winner_player_id(value : String) -> void:
+		__winner_player_id.value = value
+
+	var __player_won: PBField
+	func get_player_won() -> bool:
+		return __player_won.value
+	func clear_player_won() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__player_won.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_player_won(value : bool) -> void:
+		__player_won.value = value
+
+	var __opponent_name: PBField
+	func get_opponent_name() -> String:
+		return __opponent_name.value
+	func clear_opponent_name() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__opponent_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_opponent_name(value : String) -> void:
+		__opponent_name.value = value
+
+	var __end_reason: PBField
+	func get_end_reason() -> String:
+		return __end_reason.value
+	func clear_end_reason() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__end_reason.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_end_reason(value : String) -> void:
+		__end_reason.value = value
+
+	var __has_replay: PBField
+	func get_has_replay() -> bool:
+		return __has_replay.value
+	func clear_has_replay() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__has_replay.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_has_replay(value : bool) -> void:
+		__has_replay.value = value
+
+	var __series_id: PBField
+	func get_series_id() -> String:
+		return __series_id.value
+	func clear_series_id() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__series_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_series_id(value : String) -> void:
+		__series_id.value = value
+
+	var __game_number: PBField
+	func get_game_number() -> int:
+		return __game_number.value
+	func clear_game_number() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__game_number.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_game_number(value : int) -> void:
+		__game_number.value = value
+
+	var __player_factions: PBField
+	func get_player_factions() -> Array[String]:
+		return __player_factions.value
+	func clear_player_factions() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__player_factions.value = []
+	func add_player_factions(value : String) -> void:
+		__player_factions.value.append(value)
+
+	var __opponent_factions: PBField
+	func get_opponent_factions() -> Array[String]:
+		return __opponent_factions.value
+	func clear_opponent_factions() -> void:
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__opponent_factions.value = []
+	func add_opponent_factions(value : String) -> void:
+		__opponent_factions.value.append(value)
+
+	var __rank_delta: PBField
+	func get_rank_delta() -> int:
+		return __rank_delta.value
+	func clear_rank_delta() -> void:
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__rank_delta.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_rank_delta(value : int) -> void:
+		__rank_delta.value = value
+
+	var __new_rank_tier: PBField
+	func get_new_rank_tier() -> String:
+		return __new_rank_tier.value
+	func clear_new_rank_tier() -> void:
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__new_rank_tier.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_new_rank_tier(value : String) -> void:
+		__new_rank_tier.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class ReplayFrameP:
+	func _init():
+		var service
+
+		__sequence = PBField.new("sequence", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __sequence
+		data[__sequence.tag] = service
+
+		__turn_number = PBField.new("turn_number", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __turn_number
+		data[__turn_number.tag] = service
+
+		__active_player_id = PBField.new("active_player_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __active_player_id
+		data[__active_player_id.tag] = service
+
+		__phase_label = PBField.new("phase_label", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __phase_label
+		data[__phase_label.tag] = service
+
+		__action_summary = PBField.new("action_summary", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __action_summary
+		data[__action_summary.tag] = service
+
+		__state = PBField.new("state", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __state
+		service.func_ref = Callable(self, "new_state")
+		data[__state.tag] = service
+
+	var data = {}
+
+	var __sequence: PBField
+	func get_sequence() -> int:
+		return __sequence.value
+	func clear_sequence() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__sequence.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_sequence(value : int) -> void:
+		__sequence.value = value
+
+	var __turn_number: PBField
+	func get_turn_number() -> int:
+		return __turn_number.value
+	func clear_turn_number() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__turn_number.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_turn_number(value : int) -> void:
+		__turn_number.value = value
+
+	var __active_player_id: PBField
+	func get_active_player_id() -> String:
+		return __active_player_id.value
+	func clear_active_player_id() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__active_player_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_active_player_id(value : String) -> void:
+		__active_player_id.value = value
+
+	var __phase_label: PBField
+	func get_phase_label() -> String:
+		return __phase_label.value
+	func clear_phase_label() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__phase_label.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_phase_label(value : String) -> void:
+		__phase_label.value = value
+
+	var __action_summary: PBField
+	func get_action_summary() -> String:
+		return __action_summary.value
+	func clear_action_summary() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__action_summary.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_action_summary(value : String) -> void:
+		__action_summary.value = value
+
+	var __state: PBField
+	func get_state() -> GameStateP:
+		return __state.value
+	func clear_state() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__state.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_state() -> GameStateP:
+		__state.value = GameStateP.new()
+		return __state.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

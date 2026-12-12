@@ -125,9 +125,12 @@ static func list_bundled_decks() -> Array[Dictionary]:
 	return out
 
 static func list_cloud_decks() -> Array[Dictionary]:
-	if not _cloud_deck_provider.is_valid():
-		return []
-	var raw = _cloud_deck_provider.call()
+	var raw
+	if _cloud_deck_provider.is_valid():
+		raw = _cloud_deck_provider.call()
+	else:
+		var CloudDeckStore = load("res://src/DeckSelect/CloudDeckStore.gd")
+		raw = CloudDeckStore.get_cloud_deck_entries() if CloudDeckStore != null else []
 	if not (raw is Array):
 		return []
 	var out: Array[Dictionary] = []
@@ -150,6 +153,8 @@ static func list_cloud_decks() -> Array[Dictionary]:
 			sb_lines,
 			str(d.get("id", ""))
 		)
+		if d.has("variant_preferences"):
+			summary["variant_preferences"] = d.get("variant_preferences", [])
 		out.append(summary)
 	return out
 

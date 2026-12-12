@@ -497,6 +497,13 @@ func open_load_deck_selector() -> void:
 func load_deck_summary(deck_summary: Dictionary) -> bool:
 	if deck_summary.is_empty():
 		return false
+	var CloudDeckStore = load("res://src/DeckSelect/CloudDeckStore.gd")
+	var src := str(deck_summary.get("source", ""))
+	if CloudDeckStore != null:
+		if src == "cloud":
+			CloudDeckStore.set_active_cloud_deck_id(str(deck_summary.get("id", "")))
+		else:
+			CloudDeckStore.clear_active_cloud_deck_id()
 	var lines: Array = deck_summary.get("lines", [])
 	var sb_lines: Array = deck_summary.get("sideboard_lines", [])
 	var deck_name := str(deck_summary.get("name", "Loaded Deck")).strip_edges()
