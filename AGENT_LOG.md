@@ -85,3 +85,11 @@
 - **Launched Wave 12D (2 new `Model: "pro"` workers — 3× parallel total alongside `OMEN-FACTION-006` Concept PDF):**
   1. `OMEN-AUTH-UI-001` (P1 — Dedicated Login Screen with Email/Password, Google/Discord/GitHub/itch.io OAuth seam & Play as Guest)
   2. `OMEN-BALANCE-004` (P1 — Apply all approved `OMEN-BALANCE-003` Set 2 hybrid buffs, Blue soft nerf, Draft pair-normalized collation & AI tuning)
+
+## 2026-12-12 — OMEN-FACTION-006 Concept PDF Merged (`80ca3a084806`) — Awaiting `PALE-COURT-PDF-GATE` Approval
+- **Merged `OMEN-FACTION-006` (`80ca3a084806`):**
+  - Published **`Guides/docs/OMEN_Pale_Court_Shift_Concept.pdf`** (12 pages, 3.08 MB @ 150 DPI, visually verified) + **`Guides/docs/PALE_COURT_SHIFT_CONCEPT.md`** + 8 Sunset-Gold Pale Court & Covenant Seraph/Old-God artworks (`Card Art/concepts/pale_court_shift/`).
+  - Includes complete 65-card 1:1 mechanical-preserving rename matrix (34 mono-`{Y}`, 20 Set-2 hybrids, 11 Tomes), full Covenant `{P}` Angelic/Infernal/Old-God patron re-anchor & Vampire/Bat migration audit, and `GATE-1`–`GATE-6` sign-off checklist. Zero canon files mutated.
+  - Verified: `artwork_audit.py --strict` PASS, `python` `120/120` PASS.
+- **ESCALATION (`PALE-COURT-PDF-GATE`):** Please review `Guides/docs/OMEN_Pale_Court_Shift_Concept.pdf` (and `GATE-1`–`GATE-6` in `Guides/docs/PALE_COURT_SHIFT_CONCEPT.md`) and reply to approve `OMEN-PALE-COURT-SHIFT-001`.
+- **Still Running Autonomously (Wave 12D, 2× Parallel `Model: "pro"`):** `OMEN-AUTH-UI-001` ∥ `OMEN-BALANCE-004`.
