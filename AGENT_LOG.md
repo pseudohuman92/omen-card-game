@@ -75,3 +75,13 @@
   - Retired `OMEN-FACTION-006-ENGINE` (keeping the tight 5-faction color pie!).
   - Generated 6 Sunset-Gold Pale Court (`{Y}`) + 2 Covenant Angelic/Infernal/Old-God concept artworks and launched `OMEN-FACTION-006` (`Model: "pro"`, parallel with active `OMEN-NET-TERMINOLOGY-001`) to produce **`Guides/docs/OMEN_Pale_Court_Shift_Concept.pdf`** + full card rename/rewording table before mutating any canon `Lore/`, `Guides/omen_cards.json`, `Server/`, or `Client/` files.
   - Queued `OMEN-PALE-COURT-SHIFT-001` behind `PALE-COURT-PDF-GATE` for explicit user approval of the Concept PDF.
+
+## 2026-12-12 — OMEN-NET-TERMINOLOGY-001 Merged (`0d37fcf331c0`) & Wave 12D Launched (3× Parallel!)
+- **Merged `OMEN-NET-TERMINOLOGY-001` (`0d37fcf331c0`):**
+  - 60m Jetty idle timeout + 20s serialized `sendPing` keepalive across all 7 Server WebSocket endpoints (`OutboundFrameSender`, `EndpointSecuritySupport`) + 20s Client `SocketTransport.gd` heartbeat with clean teardown.
+  - Renamed all user-facing `"Void"` zone badges/headers/tabs/empty-states to `"Discard"` preserving wire compatibility.
+  - Eliminated legacy `'Cantrip Spell'` / `'Ritual Spell'` wire & UI labels (`Card.java`, `AiStrategy.java`, `CardScript.gd`), guarded by `WebSocketKeepaliveAndTerminologyTest` + `suite_card_ui_controls.gd`.
+  - Verified: `server` `1,655/1,655`, Client `11/11`, `python` `120/120`, `protocol` PASS, `integration:full` (`--port 0`) `146/146`.
+- **Launched Wave 12D (2 new `Model: "pro"` workers — 3× parallel total alongside `OMEN-FACTION-006` Concept PDF):**
+  1. `OMEN-AUTH-UI-001` (P1 — Dedicated Login Screen with Email/Password, Google/Discord/GitHub/itch.io OAuth seam & Play as Guest)
+  2. `OMEN-BALANCE-004` (P1 — Apply all approved `OMEN-BALANCE-003` Set 2 hybrid buffs, Blue soft nerf, Draft pair-normalized collation & AI tuning)

@@ -4,10 +4,9 @@
 
 ## Max-Parallelism Wave Roadmap (2026-12-12 — P1 Front-Loaded, Zero Write Overlap)
 
-- **Waves 0–11 + W12A/B Done:** 73+ goals merged on `main`, incl. `MODES-001` (`cc1e090`), `ALT-ART-STYLES-001` (`744d815`), `BALANCE-003` (`062df48`), `CLIENT-POLISH-002` (`9b0505a`), `AUDIO-003` (`1834520`), and `FACTION-006` Ph.1 (`458db06`, `FACTION-6-GATE`).
-- **Wave 12 — Core Playability, Live Stability, Pale Court Concept PDF, Balance & Auth (P1):**
-  - **W12C (2× Active NOW):** `NET-TERMINOLOGY-001` (P1, keepalive + `Void`→`Discard` + `Cantrip/Ritual`) **∥** `FACTION-006` (P1, **Aegis → Sunset-Gold Pale Court `{Y}` & Covenant Angelic/Infernal/Old-God Concept PDF** — 100% disjoint!)
-  - **W12D (2× Parallel):** `AUTH-UI-001` (P1, Login Screen + Guest) **∥** `BALANCE-004` (P1, approved `BALANCE-003` card buffs/nerfs, Draft collation & AI tuning — 100% disjoint!)
+- **Waves 0–11 + W12A–C Done:** 74+ goals merged on `main`, incl. `MODES-001` (`cc1e090`), `ALT-ART-STYLES-001` (`744d815`), `BALANCE-003` (`062df48`), `CLIENT-POLISH-002` (`9b0505a`), `AUDIO-003` (`1834520`), and `NET-TERMINOLOGY-001` (`0d37fcf`).
+- **Wave 12 — Core Playability, Pale Court Concept PDF, Balance & Auth (P1):**
+  - **W12D (3× Active NOW):** `AUTH-UI-001` (P1, Login Screen + Guest) **∥** `BALANCE-004` (P1, approved `BALANCE-003` buffs/nerfs, Draft collation & AI) **∥** `FACTION-006` (P1, **Sunset-Gold Pale Court `{Y}` & Covenant Concept PDF**)
   - **W12E:** `HISTORY-001` (P1, Cloud decks, stats & replays)
 - **Wave 13 — Cosmetics, Lore, Retention, Social & Puzzles (P2):**
   - **W13A (2× Parallel):** `BOOSTER-OPENING-001` (Store/DeckBuilder/proto) **∥** `LORE-007` (Lore/Codex/MainMenu — 100% disjoint!)
@@ -21,10 +20,9 @@
 
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
-| `OMEN-NET-TERMINOLOGY-001` | P1 | **W12C Active (∥ FACTION-006)** — Idle WebSocket keepalive, `Void`→`Discard` rename (Rules/JSON/Server/Client) & eliminate `'Cantrip/Ritual Spell'` | `MODES-001`, `CLIENT-POLISH-002` (done) | [NET-TERM-001](goals/OMEN-NET-TERMINOLOGY-001.md) |
-| `OMEN-FACTION-006` | P1 | **W12C Active (∥ NET-TERM-001)** — **Concept PDF** for **Aegis → The Pale Court (`{Y}` Sunset Gold, owns Vampires)** keeping Yellow mechanics + **Covenant (`{P}`) → Angelic/Infernal/Old Gods** | `ART-005`, `MODES-001` (done) | [FACTION-006](goals/OMEN-FACTION-006.md) |
-| `OMEN-AUTH-UI-001` | P1 | **W12D (∥ BALANCE-004)** — Dedicated Login Screen (Email/Password, Google/Discord/GitHub/itch.io seam & Play as Guest) | `OPS-001`, `UI-ASSETS-001` (done), `NET-TERMINOLOGY-001` | [AUTH-UI-001](goals/OMEN-AUTH-UI-001.md) |
-| `OMEN-BALANCE-004` | P1 | **W12D (∥ AUTH-UI-001)** — Apply approved `BALANCE-003` Set 2 hybrid buffs, Blue soft nerf, Draft pair-normalized collation & AI heuristic tuning | `BALANCE-003` (done), `NET-TERMINOLOGY-001` | [BALANCE-004](goals/OMEN-BALANCE-004.md) |
+| `OMEN-FACTION-006` | P1 | **W12D Active (∥ AUTH, BALANCE-4)** — **Concept PDF** for **Aegis → The Pale Court (`{Y}` Sunset Gold, owns Vampires)** keeping Yellow mechanics + **Covenant (`{P}`) → Angelic/Infernal/Old Gods** | `ART-005`, `MODES-001` (done) | [FACTION-006](goals/OMEN-FACTION-006.md) |
+| `OMEN-AUTH-UI-001` | P1 | **W12D Active (∥ BALANCE-4, FACTION-6)** — Dedicated Login Screen (Email/Password, Google/Discord/GitHub/itch.io seam & Play as Guest) | `OPS-001`, `UI-ASSETS-001`, `NET-TERMINOLOGY-001` (done) | [AUTH-UI-001](goals/OMEN-AUTH-UI-001.md) |
+| `OMEN-BALANCE-004` | P1 | **W12D Active (∥ AUTH, FACTION-6)** — Apply approved `BALANCE-003` Set 2 hybrid buffs, Blue soft nerf, Draft pair-normalized collation & AI heuristic tuning | `BALANCE-003`, `NET-TERMINOLOGY-001` (done) | [BALANCE-004](goals/OMEN-BALANCE-004.md) |
 | `OMEN-HISTORY-001` | P1 | **W12E** — Cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001`, `DECK-UX-001` (done), `AUTH-UI-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
 | `OMEN-PALE-COURT-SHIFT-001` | P1 | **Gated (`PALE-COURT-PDF-GATE`)** — Execute Aegis → Sunset-Gold Pale Court `{Y}` retheme (same mechanics, reworded/renamed) & Covenant Angelic/Infernal/Old-God shift after PDF approval | `FACTION-006` (Concept PDF + approval) | [PALE-SHIFT](goals/OMEN-PALE-COURT-SHIFT-001.md) |
 | `OMEN-BOOSTER-OPENING-001` | P2 | **W13A (∥ LORE-007)** — Set-specific zero-duplicate cosmetic boosters, tear anim, proportional refund & `"Apply to All Eligible Cards"` | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `HISTORY-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
