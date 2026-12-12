@@ -65,3 +65,13 @@
 - **Scheduled:**
   - `OMEN-FACTION-006` (Phase 2A, P1 — **Wave 12E ∥ `OMEN-HISTORY-001`**, 100% write-disjoint): integrate **The Pale Court** (`{T}` Moonstone Teal, owns Vampires) & re-anchor **Covenant (`{P}`)** to Angelic/Infernal/Old Gods across `Lore/` and `Guides/`.
   - `OMEN-FACTION-006-ENGINE` (Phase 2B, P1 — **Wave 13B**): full playable engine/proto/Client implementation (`{T}` Knowledge, `Veil N`, `Nocturne`, 14 Pale Court cards + art, borders/icons, DeckBuilder filter & starter deck).
+
+## 2026-12-12 — User Pivot: Turn Aegis (`{Y}`) Into Sunset-Gold Pale Court (Concept PDF First!)
+- **Explicit User Directive:**
+  - *"Instead of creating a 6th faction, turn Aegis into The Pale Court. Keep the mechanics same but reword/rename to make them fitting for the Pale Court."*
+  - *"You can shift Court's colors to sunset yellow or something like that."*
+  - *"Create a concept pdf before implementing the shift."*
+- **Action Taken:**
+  - Retired `OMEN-FACTION-006-ENGINE` (keeping the tight 5-faction color pie!).
+  - Generated 6 Sunset-Gold Pale Court (`{Y}`) + 2 Covenant Angelic/Infernal/Old-God concept artworks and launched `OMEN-FACTION-006` (`Model: "pro"`, parallel with active `OMEN-NET-TERMINOLOGY-001`) to produce **`Guides/docs/OMEN_Pale_Court_Shift_Concept.pdf`** + full card rename/rewording table before mutating any canon `Lore/`, `Guides/omen_cards.json`, `Server/`, or `Client/` files.
+  - Queued `OMEN-PALE-COURT-SHIFT-001` behind `PALE-COURT-PDF-GATE` for explicit user approval of the Concept PDF.
