@@ -7,7 +7,7 @@
 - **Waves 0–9B (Complete):** 55+ goals merged on `main`, incl. Wave 8 (`ART-003` 139/139), Wave 9A (`RANK-001`, `RUNS-001`, `BO3-001`), and Wave 9B (`EMOTES-001`, `CARD-VARIANTS-001`, `STORE-001`, `SOCIAL-001`, `INFRA-001` `b610a80`).
 - **Wave 10 — Live Playability & Ops (5/5 Complete):** `WEB-003`, `DOCS-003`, `COHERENCE-001`, `VISUAL-FIXES-001`, `OPS-001` (`1cdb425`) done!
 - **Wave 11 — Craft, Card Parity, Art, Core UX & Visual Audit:** **Done (7/8):** `UI-ASSETS-001`, `ENGINE-005`, `ART-005`, `TEXTLESS-001`, `DECK-UX-001`, `QA-005`, `BOARD-UX-001` (`368c3fd`) → **Active:** `VISUAL-QA-001` (full screenshot audit & visual diff gate).
-- **Wave 12 — Modes, Cloud History, Lore, Balance & Faction 6:** `MODES-001` → `HISTORY-001` → `LORE-007` ∥ `BALANCE-003` → `FACTION-006` (6th supernatural faction lore/art/mechanics; escalates before canon).
+- **Wave 12 — Modes, Cloud History, Lore, Balance, Faction 6 & Alt-Art PDF:** `MODES-001` → `HISTORY-001` → `LORE-007` ∥ `BALANCE-003` → `FACTION-006` (design gate) → `ALT-ART-STYLES-001` (12–15 alt-art styles + PDF).
 - **Wave 13 — Progression, Boosters, Battle Pass, Social & Puzzles:** `PROGRESSION-001` → `BOOSTER-OPENING-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`.
 - **Wave 14 — Accessibility, Localization, Release Gate & Online Toolchain:** `A11Y-001` → `I18N-001` → `CLIENT-PACKAGING-001` (exports, >25 MB trim, final visual sweep) → `INFRA-002` (Jetty 12/Jakarta, Java 21, Protobuf plugin, JUnit 5).
 
@@ -21,6 +21,7 @@
 | `OMEN-LORE-007` | P2 | **W12C (∥ BALANCE-003)** — glossary, Set 2 arc & Codex | `LORE-006`, `SET-001` (done), `HISTORY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
 | `OMEN-BALANCE-003` | P2 | **W12C (∥ LORE-007)** — 272-card/Draft/Bo3 balance sim audit | `MODES-001`, `ENGINE-005` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
 | `OMEN-FACTION-006` | P2 | **W12D (Design Gate)** — 6th faction (fantasy/supernatural races): lore, example art & mechanical identity | `LORE-007`, `BALANCE-003` | [FACTION-006](goals/OMEN-FACTION-006.md) |
+| `OMEN-ALT-ART-STYLES-001` | P2 | **W12D** — 12–15 alternate card art styles with generated examples & committed PDF lookbook | `ART-005`, `TEXTLESS-001` (done), `LORE-007` | [ALT-ART-001](goals/OMEN-ALT-ART-STYLES-001.md) |
 | `OMEN-PROGRESSION-001` | P2 | **W13A** — quests, achievements, leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `HISTORY-001`, `BOARD-UX-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
 | `OMEN-BOOSTER-OPENING-001` | P2 | **W13B** — set-specific cosmetic booster screen, tear anim & 5 unowned alt-art/foil reveals | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `PROGRESSION-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
 | `OMEN-BATTLE-PASS-001` | P2 | **W13C** — seasonal cosmetics-only Battle Pass (Free/Premium, XP, wildcards, boosters & variants) | `PROGRESSION-001`, `BOOSTER-OPENING-001` | [BATTLE-PASS-001](goals/OMEN-BATTLE-PASS-001.md) |
