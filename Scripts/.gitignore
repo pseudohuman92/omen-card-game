@@ -37,3 +37,4 @@ nb-configuration.xml
 nbactions.xml
 /webclient/target/npmlist.json
 /login-to-server.sh
+/keys/
