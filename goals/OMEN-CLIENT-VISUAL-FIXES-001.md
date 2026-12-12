@@ -1,0 +1,47 @@
+# Goal: OMEN-CLIENT-VISUAL-FIXES-001 — Comprehensive Client Gameplay Visual & Presentation Fixes
+
+- **Goal ID:** `OMEN-CLIENT-VISUAL-FIXES-001`
+- **Status:** `Approved / Queued (Wave 10B — Next after COHERENCE-001)` (requested & approved by user 2026-12-11)
+- **Priority:** `P1`
+- **Branch:** `work/omen-client-visual-fixes-001`
+- **Dependencies:** `OMEN-COHERENCE-001`
+- **Recommended Quota Track:** `Orchestrator (Pro)`
+- **Declared Write Prefixes:**
+  - `Client/src/Cards/`
+  - `Client/src/GameBoard/`
+  - `Client/src/GlobalScripts/`
+  - `Client/src/Startup/`
+  - `Client/src/GameSocket.gd`
+  - `Client/tests/`
+  - `Server/src/main/java/com/visitor/card/`
+  - `Server/src/main/java/com/visitor/game/`
+  - `Server/src/test/java/com/visitor/`
+  - `Guides/omen_cards.json`
+  - `Scripts/artwork_audit.py`
+  - `goals/OMEN-CLIENT-VISUAL-FIXES-001.md`
+- **Conflicts With (Serialize):** Any goal editing `Client/src/`, `Server/src/main/java/com/visitor/{card,game}/`, or `Guides/omen_cards.json`.
+
+## Scope & Standing Invariants
+
+Resolve all 13 live-playtest Client visual, layout, animation, and art-caching defects in one cohesive vertical slice, verified via headless Godot tests, Server JUnit tests (where snapshot/state fidelity is needed), and `xvfb-run -a` screenshots inspected locally via `view_file`:
+
+1. **Persistent Studied Icon Across Turn Changes:** Keep the studied icon visible on cards that have already been studied across turn boundaries so it clearly indicates the card cannot be studied again (verify both Server snapshot projection of studied state and Client `CardScript.gd`/`Card.gd` badge rendering).
+2. **Player Hand Reordering:** Add smooth client-side hand reordering capability for the local player (drag-to-reorder within the hand container while preserving drag-to-play / drag-to-study / click-to-target behavior and preserving custom hand order across non-destructive board refreshes).
+3. **Fix Hover Display Bleed-Through of Underlying Essence Cost:** Fix z-order / layering / clipping on card hover zoom & `CardPreview` so the Essence cost badge of the card underneath is never visible through or on top of the hovered card display.
+4. **Fix Initial `SquareCard` Layout Glitch on Entering Play:** Fix `SquareCard` layout/sizing/anchor initialization when a card first enters play so it renders with exact final geometry immediately on the first frame without requiring a subsequent refresh.
+5. **Prevent Depleted Card Rotation Overlap:** Adjust play-zone spacing / slot width / pivot padding when a card is depleted (rotated) so rotated depleted cards never overlap neighboring cards in play.
+6. **Fix Token Card Art Display:** Fix token artwork resolution (`Card Art/token/` + `CardScript.gd` / `CardArtDownloader.gd` / bundled `res://assets/card-images/token/`) so all generated tokens (`Bat`, `Insect`, `Zombie`, etc.) display their actual card art instead of missing/placeholder art.
+7. **Content-Hashed Card Art Cache Invalidation & Re-Download:** Add a deterministic cache-versioning mechanism (e.g., `pixel_sha256` / art hash or manifest version in `omen_cards.json` / local `user://card-art/` metadata) so `CardArtDownloader.gd` automatically detects and re-downloads updated card art even when an older PNG with the same filename is already cached locally.
+8. **Magic Arena-Style Forecast Modal:** Replace the basic text-list Forecast `ConfirmationDialog` in `GameSocket.gd` with a dedicated, Dark Low Fantasy visual **Forecast Modal** similar to Magic Arena's Scry window — displaying actual full card previews (with hover zoom) and intuitive drag-and-drop / click zones for **Top of Deck (ordered)** and **Bottom of Deck (ordered)**, plus a clear `Confirm` button and zero cancel-softlock risk.
+9. **Compact Single-Cell Animated Phase Display on Left of Playfield:** Replace the multi-cell phase bar with a compact **single-cell phase indicator** showing only the current phase, positioned cleanly on the **left side of the playfield**, with a crisp phase-transition animation (respecting Reduced Motion).
+10. **Shrink-to-Fit Left Message Label:** Fix the message/prompt label on the left side of the board so its panel shrinks vertically to fit the actual message content instead of stretching all the way to the bottom of the screen.
+11. **Restrict Damage Movement Animation to Combat & Killer Damage Only:** Ensure card lunge/collision damage movement animations (`BoardDamagePresentation.gd` / `GameBoard.gd`) trigger **only** for combat damage and `Killer` damage — never when a card's non-combat / non-Killer ability or Action deals damage.
+12. **Increase Debt Visibility on Player Information Panel:** Make the `Debt` counter on the player/opponent information panel markedly more prominent and unmistakable (clear icon/badge, larger high-contrast typography, accent highlight when `Debt > 0`).
+13. **Per-Hit Minus Health Damage Popups:** Fix floating minus-health damage indicators when a player takes multiple hits so each hit displays its **individual damage amount** rather than repeating the cumulative total damage on every hit.
+
+## Acceptance Criteria
+
+- [ ] Studied icon persists across turn changes; hand reordering works smoothly without breaking play/study/targeting; hover preview never shows underlying card Essence costs; `SquareCard` renders accurately on first frame in play; depleted rotated cards never overlap adjacent cards.
+- [ ] Tokens render their actual card art; `CardArtDownloader.gd` detects stale cached art by content hash/manifest and re-downloads updated art cleanly.
+- [ ] Arena-style visual Forecast modal (with real card views + Top/Bottom ordering), single-cell animated left-side Phase display, shrink-to-fit left Message label, prominent `Debt` indicator, Combat/Killer-only damage movement animation, and per-hit individual player damage popups all work cleanly and respect Reduced Motion.
+- [ ] All 13 fixes are covered by automated Godot headless tests (plus Server JUnit tests where applicable) and verified via `xvfb-run -a` screenshots inspected locally via `view_file`; full local verification passes (`mvn -B -o test`, Client headless suites, `Scripts/client_asset_audit.py`, `Scripts/artwork_audit.py --strict`, Python tests).

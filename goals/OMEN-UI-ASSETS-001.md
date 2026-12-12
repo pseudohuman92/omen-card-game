@@ -4,7 +4,7 @@
 - **Status:** `Approved / Queued (Wave 11A — Parallel with ENGINE-005)` (requested & approved by user 2026-12-11)
 - **Priority:** `P1`
 - **Branch:** `work/omen-ui-assets-001`
-- **Dependencies:** `OMEN-CLIENT-UI-KIT-001` (done), `OMEN-THEMES-001` (done), `OMEN-COHERENCE-001`, `OMEN-OPS-001`
+- **Dependencies:** `OMEN-CLIENT-UI-KIT-001` (done), `OMEN-THEMES-001` (done), `OMEN-COHERENCE-001`, `OMEN-CLIENT-VISUAL-FIXES-001`, `OMEN-OPS-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` (parent `generate_image` for any net-new bespoke PNG UI plates/buttons/headers)
 - **Declared Write Prefixes:**
   - `Client/assets/ui/kit/`

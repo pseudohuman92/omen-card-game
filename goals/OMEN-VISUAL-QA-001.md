@@ -4,7 +4,7 @@
 - **Status:** `Approved / Queued (Wave 11C)` (requested & approved by user 2026-12-11)
 - **Priority:** `P1`
 - **Branch:** `work/omen-visual-qa-001`
-- **Dependencies:** `OMEN-COHERENCE-001`, `OMEN-UI-ASSETS-001`, `OMEN-ART-005`, `OMEN-TEXTLESS-VARIANTS-001`
+- **Dependencies:** `OMEN-COHERENCE-001`, `OMEN-CLIENT-VISUAL-FIXES-001`, `OMEN-UI-ASSETS-001`, `OMEN-ART-005`, `OMEN-TEXTLESS-VARIANTS-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Client/tests/`
