@@ -8,7 +8,7 @@
 - **Wave 10 — Live Playability & Resilience (2/5 Complete):** `WEB-003` & `DOCS-003` done; active: `COHERENCE-001` → `CLIENT-VISUAL-FIXES-001` (18 gameplay/DeckBuilder/Draft/borders/Web-text fixes) → `OPS-001` (90s/60s reconnect grace, 45→15s Draft timer, accounts).
 - **Wave 11 — Visual Craft, Asset-Based UI, Art & Full Screenshot Audit:** **11A:** `UI-ASSETS-001` (PNG 9-patch UI) ∥ `ENGINE-005` (Server DSL) → **11B:** `ART-005` (UI/cosmetic art + 272×`750×1050`) → `TEXTLESS-VARIANTS-001` → **11C:** `VISUAL-QA-001` (full client screenshot audit + `run_quiet_tests.py visual`) ∥ `QA-005` (Server fuzzer/soak).
 - **Wave 12 — Modes, History, Lore & Balance:** `MODES-001` (Expanded default, 6×10 Sealed, AI) → `HISTORY-001` (cloud decks/stats/replays) → `LORE-007` (Codex/Set 2 arc) ∥ `BALANCE-003` (272-card sim audit; card edits escalate).
-- **Wave 13 — UX Depth, Progression & Puzzles:** `CLIENT-UX-002` (analytics/search/Void/post-game) → `PROGRESSION-001` (quests/achievements/seasons) → `PUZZLES-001` (12–15 tactical puzzles).
+- **Wave 13 — UX Depth, Progression, Social & Puzzles:** `CLIENT-UX-002` (analytics/search/Void/post-game) → `PROGRESSION-001` (quests/achievements/seasons) → `SOCIAL-002` (friends & direct challenge) → `PUZZLES-001` (12–15 tactical puzzles).
 - **Wave 14 — Accessibility, Localization, Release Gate & Online Toolchain:** `A11Y-001` → `I18N-001` → `CLIENT-PACKAGING-001` (export presets, Web/itch.io, >25 MB trim, final visual sweep) → `INFRA-002` (Jetty 12/Jakarta, Java 21, Protobuf plugin, JUnit 5).
 
 ## Goal Register (Ordered by Execution Wave)
@@ -28,9 +28,10 @@
 | `OMEN-HISTORY-001` | P1 | **W12B** — cloud decks, profile stats, match history & replay viewer | `DB-001`, `BO3-001` (done), `COHERENCE-001`, `MODES-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
 | `OMEN-LORE-007` | P2 | **W12C (∥ BALANCE-003)** — glossary, Telemetry Lab, Set 2 arc & Codex | `LORE-006`, `SET-001` (done), `HISTORY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
 | `OMEN-BALANCE-003` | P2 | **W12C (∥ LORE-007)** — 272-card/Draft/Bo3 balance sim audit | `MODES-001` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
-| `OMEN-CLIENT-UX-002` | P1 | **W13A** — deck analytics, search, Void viewer, post-game & starters | `COHERENCE-001`, `UI-ASSETS-001`, `BO3-001`, `RUNS-001` | [UX-002](goals/OMEN-CLIENT-UX-002.md) |
+| `OMEN-CLIENT-UX-002` | P1 | **W13A** — deck analytics, search, Void viewer, post-game & example decks | `COHERENCE-001`, `UI-ASSETS-001`, `BO3-001`, `RUNS-001` | [UX-002](goals/OMEN-CLIENT-UX-002.md) |
 | `OMEN-PROGRESSION-001` | P2 | **W13B** — quests, achievements, leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `HISTORY-001`, `UX-002` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
-| `OMEN-PUZZLES-001` | P2 | **W13C** — 12–15 Set 1+2 tactical puzzles & hints | `TUTORIAL-002`, `SET-001` (done), `UI-ASSETS-001` | [PUZZLES-001](goals/OMEN-PUZZLES-001.md) |
+| `OMEN-SOCIAL-002` | P2 | **W13C** — friends list, live presence, direct challenge & friend spectate | `SOCIAL-001` (done), `OPS-001`, `UI-ASSETS-001` | [SOCIAL-002](goals/OMEN-SOCIAL-002.md) |
+| `OMEN-PUZZLES-001` | P2 | **W13D** — 12–15 Set 1+2 tactical puzzles & hints | `TUTORIAL-002`, `SET-001` (done), `UI-ASSETS-001` | [PUZZLES-001](goals/OMEN-PUZZLES-001.md) |
 | `OMEN-A11Y-001` | P2 | **W14A** — text scale, glyphs, keyboard/gamepad & adaptive audio | `COHERENCE-001`, `UI-ASSETS-001`, `CLIENT-UX-002` | [A11Y-001](goals/OMEN-A11Y-001.md) |
 | `OMEN-I18N-001` | P3 | **W14B** — `tr()` localization & pseudo-locale QA | `CLIENT-UX-002`, `A11Y-001` | [I18N-001](goals/OMEN-I18N-001.md) |
 | `OMEN-CLIENT-PACKAGING-001` | P2 | **W14C Release Gate** — export presets, Web/itch.io, >25 MB trim & final visual sweep | `ART-005`, `VISUAL-QA-001`, `UX-002`, `A11Y-001`, `I18N-001` | [PACKAGING-001](goals/OMEN-CLIENT-PACKAGING-001.md) |
