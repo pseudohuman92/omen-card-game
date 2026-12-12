@@ -18,7 +18,7 @@ const MODAL_STYLE: StyleBox = preload("res://assets/ui/kit/styles/ui_panel_modal
 const DIVIDER_STYLE: StyleBox = preload("res://assets/ui/kit/styles/ui_divider_ornate_h.tres")
 const ICON_BACK: Texture2D = preload("res://assets/ui/kit/icons/png_64/ui_icon_back_64.png")
 const ICON_CONFIRM: Texture2D = preload("res://assets/ui/kit/icons/png_64/ui_icon_confirm_64.png")
-const CARD_BACK_TEX: Texture2D = preload("res://assets/card-backs/Visitor_All_Factions_Card_Back(2).png")
+const CARD_BACK_TEX: Texture2D = preload("res://assets/card-backs/omen_default_card_back.png")
 
 const TAB_FEATURED := "featured"
 const TAB_CARD_VARIANTS := "card_variants"
@@ -790,10 +790,11 @@ func _build_tile_thumbnail(item: Dictionary, accent: Color) -> PanelContainer:
 			hbox.add_child(sw)
 		box.add_child(hbox)
 	elif cat == StoreState.CAT_CARD_BACK:
-		var spec := ThemeManager.get_card_back_spec(O.theme_id, str(item.get("target_id", "obsidian_gold")))
+		var cid := str(item.get("target_id", "obsidian_gold"))
+		var spec := ThemeManager.get_card_back_spec(O.theme_id, cid)
 		var tr := TextureRect.new()
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tr.texture = CARD_BACK_TEX
+		tr.texture = GS.get_card_back_texture(cid, O.theme_id)
 		tr.modulate = spec.get("modulate", Color.WHITE)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -971,7 +972,7 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 		preview_stage_host.add_child(frame)
 
 		var tr := TextureRect.new()
-		tr.texture = CARD_BACK_TEX
+		tr.texture = GS.get_card_back_texture(cid, O.theme_id)
 		tr.modulate = spec.get("modulate", Color.WHITE)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

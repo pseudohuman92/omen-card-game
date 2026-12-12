@@ -16,7 +16,56 @@ const DecklistCardScene = preload("res://src/Cards/DecklistCard.tscn")
 const CardPreview = preload("res://src/Cards/CardPreview.gd")
 const server_name = "omen.atalaymertileri.com"
 const websocket_url = "wss://"+server_name+"/profiles/"
-const card_back_path = "res://assets/card-backs/Visitor_All_Factions_Card_Back(2).png"
+const card_back_path = "res://assets/card-backs/omen_default_card_back.png"
+const CARD_BACK_DIR = "res://assets/card-backs/"
+const CARD_BACK_PATHS: Dictionary = {
+	"default": CARD_BACK_DIR + "omen_default_card_back.png",
+	"obsidian_gold": CARD_BACK_DIR + "omen_default_card_back.png",
+	"parallax": CARD_BACK_DIR + "omen_parallax_card_back.png",
+	"parallax_cyan": CARD_BACK_DIR + "omen_parallax_card_back.png",
+	"strain": CARD_BACK_DIR + "omen_strain_card_back.png",
+	"strain_verdigris": CARD_BACK_DIR + "omen_strain_card_back.png",
+	"covenant": CARD_BACK_DIR + "omen_covenant_card_back.png",
+	"covenant_amethyst": CARD_BACK_DIR + "omen_covenant_card_back.png",
+	"ash": CARD_BACK_DIR + "omen_ash_card_back.png",
+	"ash_ember": CARD_BACK_DIR + "omen_ash_card_back.png",
+	"aegis": CARD_BACK_DIR + "omen_aegis_card_back.png",
+	"aegis_containment": CARD_BACK_DIR + "omen_aegis_card_back.png",
+	"bg": CARD_BACK_DIR + "omen_bg_card_back.png",
+	"bp": CARD_BACK_DIR + "omen_bp_card_back.png",
+	"br": CARD_BACK_DIR + "omen_br_card_back.png",
+	"by": CARD_BACK_DIR + "omen_by_card_back.png",
+	"gp": CARD_BACK_DIR + "omen_gp_card_back.png",
+	"gr": CARD_BACK_DIR + "omen_gr_card_back.png",
+	"gy": CARD_BACK_DIR + "omen_gy_card_back.png",
+	"pr": CARD_BACK_DIR + "omen_pr_card_back.png",
+	"py": CARD_BACK_DIR + "omen_py_card_back.png",
+	"ry": CARD_BACK_DIR + "omen_ry_card_back.png",
+}
+const CARD_BACK_THEME_FACTION_MAP: Dictionary = {
+	"parallax_steel": "parallax",
+	"strain_moss": "strain",
+	"covenant_amethyst": "covenant",
+	"ash_iron": "ash",
+	"aegis_containment": "aegis",
+}
+
+func get_card_back_path(card_back_id: String = "", theme_id: String = "") -> String:
+	var cid := card_back_id.strip_edges().to_lower()
+	if cid.is_empty() or cid == "theme_matched":
+		var tid := theme_id.strip_edges().to_lower()
+		if CARD_BACK_THEME_FACTION_MAP.has(tid):
+			return str(CARD_BACK_PATHS[CARD_BACK_THEME_FACTION_MAP[tid]])
+		return card_back_path
+	if CARD_BACK_PATHS.has(cid):
+		return str(CARD_BACK_PATHS[cid])
+	return card_back_path
+
+func get_card_back_texture(card_back_id: String = "", theme_id: String = "") -> Texture2D:
+	var path := get_card_back_path(card_back_id, theme_id)
+	if ResourceLoader.exists(path, "Texture2D"):
+		return load(path) as Texture2D
+	return load(card_back_path) as Texture2D
 
 var ai_vs_ai_demo_decklist = [
 	"3;base.TacticalBriefing",

@@ -404,6 +404,38 @@ static func _build_appearance_section(section: VBoxContainer, refs: Dictionary, 
 	refs["card_back_option"] = cb_opt
 	refs["card_back_swatch"] = cb_swatch
 
+	# 5b. Player Avatar portrait selector row (15 canonical OMEN characters).
+	var avatar_cls := preload("res://src/GameBoard/PlayerAvatar.gd")
+	var av_row := HBoxContainer.new()
+	av_row.name = "PlayerAvatarRow"
+	av_row.add_theme_constant_override("separation", 10)
+	av_row.add_child(_make_row_label("PlayerAvatarLabel", "PLAYER AVATAR", font_size))
+	var av_preview := TextureRect.new()
+	av_preview.name = "PlayerAvatarPreview"
+	av_preview.custom_minimum_size = Vector2(36.0, 36.0)
+	av_preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	av_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	av_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	av_preview.texture = avatar_cls.get_avatar_texture(O.player_avatar_id)
+	av_row.add_child(av_preview)
+	var av_opt := OptionButton.new()
+	av_opt.name = "PlayerAvatarOption"
+	av_opt.custom_minimum_size = Vector2(220.0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+	av_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in range(avatar_cls.AVATAR_ORDER.size()):
+		var aid: String = avatar_cls.AVATAR_ORDER[i]
+		av_opt.add_item(avatar_cls.get_avatar_display_name(aid), i)
+		av_opt.set_item_metadata(i, aid)
+	av_opt.item_selected.connect(func(index: int):
+		var chosen := str(av_opt.get_item_metadata(index))
+		O.set_player_avatar_id(chosen)
+		SFX.play(&"ui_confirm")
+	)
+	av_row.add_child(av_opt)
+	section.add_child(av_row)
+	refs["avatar_option"] = av_opt
+	refs["avatar_preview"] = av_preview
+
 	# 6. Reset Appearance button.
 	var reset_btn := Button.new()
 	reset_btn.name = "ResetAppearanceButton"
@@ -463,6 +495,7 @@ static func sync(refs: Dictionary) -> void:
 	_select_option_by_metadata(refs.get("theme_option") as OptionButton, O.theme_id)
 	_select_option_by_metadata(refs.get("backdrop_option") as OptionButton, O.board_backdrop_id)
 	_select_option_by_metadata(refs.get("card_back_option") as OptionButton, O.card_back_accent_id)
+	_select_option_by_metadata(refs.get("avatar_option") as OptionButton, O.player_avatar_id)
 	_sync_appearance_preview(refs)
 
 static func _select_option_by_metadata(opt: OptionButton, target_id: String) -> void:
@@ -507,6 +540,11 @@ static func _sync_appearance_preview(refs: Dictionary) -> void:
 	var cb_swatch := refs.get("card_back_swatch") as ColorRect
 	if is_instance_valid(cb_swatch):
 		cb_swatch.color = ThemeManager.get_card_back_spec(O.theme_id, O.card_back_accent_id)["border"]
+
+	var av_preview := refs.get("avatar_preview") as TextureRect
+	if is_instance_valid(av_preview):
+		var avatar_cls := preload("res://src/GameBoard/PlayerAvatar.gd")
+		av_preview.texture = avatar_cls.get_avatar_texture(O.player_avatar_id)
 
 	var swatch_buttons: Dictionary = refs.get("theme_swatch_buttons", {})
 	for tid in swatch_buttons.keys():

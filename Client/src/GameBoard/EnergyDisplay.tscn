@@ -58,15 +58,18 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="AvatarContainer" type="PanelContainer" parent="."]
-visible = false
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 1
 theme_override_styles/panel = ExtResource("4_djh1v")
 script = ExtResource("5_gfaja")
 
 [node name="Avatar" type="TextureRect" parent="AvatarContainer"]
+custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
-expand_mode = 3
+expand_mode = 1
+stretch_mode = 5
 
 [connection signal="gui_input" from="AvatarContainer" to="AvatarContainer" method="_on_gui_input"]
 [connection signal="mouse_entered" from="AvatarContainer" to="AvatarContainer" method="_on_mouse_entered"]

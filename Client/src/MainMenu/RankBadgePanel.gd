@@ -16,17 +16,29 @@ const TIER_COLORS := {
 	"Apex": Color(0.98, 0.82, 0.40, 1.0),
 }
 
+const TIER_EMBLEM_PATHS := {
+	"Initiate": "res://assets/ui/ranks/rank_initiate.png",
+	"Operative": "res://assets/ui/ranks/rank_operative.png",
+	"Analyst": "res://assets/ui/ranks/rank_analyst.png",
+	"Warden": "res://assets/ui/ranks/rank_warden.png",
+	"Arbiter": "res://assets/ui/ranks/rank_arbiter.png",
+	"Sovereign": "res://assets/ui/ranks/rank_sovereign.png",
+	"Apex": "res://assets/ui/ranks/rank_apex.png",
+}
+
 var _constructed_tier_label: Label
 var _constructed_meta_label: Label
 var _constructed_swatch: ColorRect
+var _constructed_emblem: TextureRect
 var _draft_tier_label: Label
 var _draft_meta_label: Label
 var _draft_swatch: ColorRect
+var _draft_emblem: TextureRect
 
 func _init() -> void:
 	name = "RankBadgePanel"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(316, 128)
+	custom_minimum_size = Vector2(348, 136)
 	add_theme_stylebox_override("panel", ELEVATED_STYLE)
 	_build_ui()
 
@@ -74,6 +86,7 @@ func _build_ui() -> void:
 
 	var c_row := _make_ladder_row("ConstructedRow", "CONSTRUCTED")
 	_constructed_swatch = c_row["swatch"]
+	_constructed_emblem = c_row["emblem"]
 	_constructed_tier_label = c_row["tier"]
 	_constructed_meta_label = c_row["meta"]
 	vbox.add_child(c_row["node"])
@@ -86,6 +99,7 @@ func _build_ui() -> void:
 
 	var d_row := _make_ladder_row("DraftRow", "DRAFT")
 	_draft_swatch = d_row["swatch"]
+	_draft_emblem = d_row["emblem"]
 	_draft_tier_label = d_row["tier"]
 	_draft_meta_label = d_row["meta"]
 	vbox.add_child(d_row["node"])
@@ -98,10 +112,20 @@ func _make_ladder_row(row_name: String, ladder_title: String) -> Dictionary:
 
 	var swatch := ColorRect.new()
 	swatch.name = "TierAccent"
-	swatch.custom_minimum_size = Vector2(6, 36)
+	swatch.custom_minimum_size = Vector2(5, 38)
 	swatch.color = TIER_COLORS["Initiate"]
 	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(swatch)
+
+	var emblem := TextureRect.new()
+	emblem.name = "TierEmblem"
+	emblem.custom_minimum_size = Vector2(38, 38)
+	emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	emblem.texture = tier_emblem_texture("Initiate")
+	row.add_child(emblem)
 
 	var text_col := VBoxContainer.new()
 	text_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -139,6 +163,7 @@ func _make_ladder_row(row_name: String, ladder_title: String) -> Dictionary:
 	return {
 		"node": row,
 		"swatch": swatch,
+		"emblem": emblem,
 		"tier": tier_label,
 		"meta": meta_label,
 	}
@@ -148,14 +173,14 @@ func refresh_from_state() -> void:
 	apply_rank_summary(summary.get("constructed", default_rank_dict()), summary.get("draft", default_rank_dict()))
 
 func apply_rank_summary(constructed: Dictionary, draft: Dictionary) -> void:
-	_apply_row(_constructed_swatch, _constructed_tier_label, _constructed_meta_label, constructed)
-	_apply_row(_draft_swatch, _draft_tier_label, _draft_meta_label, draft)
+	_apply_row(_constructed_swatch, _constructed_emblem, _constructed_tier_label, _constructed_meta_label, constructed)
+	_apply_row(_draft_swatch, _draft_emblem, _draft_tier_label, _draft_meta_label, draft)
 
 func apply_login_response(login_response) -> void:
 	store_from_login_response(login_response)
 	refresh_from_state()
 
-func _apply_row(swatch: ColorRect, tier_label: Label, meta_label: Label, info: Dictionary) -> void:
+func _apply_row(swatch: ColorRect, emblem: TextureRect, tier_label: Label, meta_label: Label, info: Dictionary) -> void:
 	var tier := str(info.get("tier", "Initiate"))
 	var division := str(info.get("division", "I"))
 	var rating := int(info.get("rating", 1200))
@@ -165,6 +190,8 @@ func _apply_row(swatch: ColorRect, tier_label: Label, meta_label: Label, info: D
 	var color := tier_color(tier)
 
 	swatch.color = color
+	if is_instance_valid(emblem):
+		emblem.texture = tier_emblem_texture(tier)
 	tier_label.text = format_tier_label(tier, division).to_upper()
 	tier_label.add_theme_color_override("font_color", color)
 	var suffix := "  ·  Provisional" if provisional else ""
@@ -172,6 +199,15 @@ func _apply_row(swatch: ColorRect, tier_label: Label, meta_label: Label, info: D
 
 static func tier_color(tier_name: String) -> Color:
 	return TIER_COLORS.get(tier_name, TIER_COLORS["Initiate"])
+
+static func tier_emblem_path(tier_name: String) -> String:
+	return str(TIER_EMBLEM_PATHS.get(tier_name, TIER_EMBLEM_PATHS["Initiate"]))
+
+static func tier_emblem_texture(tier_name: String) -> Texture2D:
+	var path := tier_emblem_path(tier_name)
+	if ResourceLoader.exists(path, "Texture2D"):
+		return load(path) as Texture2D
+	return null
 
 static func format_tier_label(tier: String, division: String) -> String:
 	var clean_tier := tier if not tier.is_empty() else "Initiate"

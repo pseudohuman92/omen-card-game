@@ -6,6 +6,7 @@ signal theme_changed(theme_id: String)
 const SETTINGS_PATH := "user://settings.cfg"
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const ThemeManager = preload("res://src/Themes/ThemeManager.gd")
+const PlayerAvatar = preload("res://src/GameBoard/PlayerAvatar.gd")
 
 var smart_pass: bool = true
 var smart_select: bool = true
@@ -24,6 +25,7 @@ var music_muted: bool = false
 var theme_id: String = ThemeManager.DEFAULT_THEME_ID
 var board_backdrop_id: String = ThemeManager.DEFAULT_BACKDROP_ID
 var card_back_accent_id: String = ThemeManager.DEFAULT_CARD_BACK_ID
+var player_avatar_id: String = PlayerAvatar.DEFAULT_AVATAR_ID
 
 func _ready() -> void:
 	load_settings()
@@ -118,10 +120,17 @@ func set_card_back_accent_id(id: String, persist := true) -> void:
 	theme_changed.emit(theme_id)
 	settings_changed.emit()
 
+func set_player_avatar_id(id: String, persist := true) -> void:
+	player_avatar_id = PlayerAvatar.sanitize_avatar_id(id)
+	if persist:
+		save_settings()
+	settings_changed.emit()
+
 func reset_appearance_defaults(persist := true) -> void:
 	theme_id = ThemeManager.DEFAULT_THEME_ID
 	board_backdrop_id = ThemeManager.DEFAULT_BACKDROP_ID
 	card_back_accent_id = ThemeManager.DEFAULT_CARD_BACK_ID
+	player_avatar_id = PlayerAvatar.DEFAULT_AVATAR_ID
 	apply_current_theme_to_tree()
 	if persist:
 		save_settings()
@@ -181,6 +190,7 @@ func save_settings(path: String = SETTINGS_PATH) -> int:
 	cfg.set_value("appearance", "theme_id", theme_id)
 	cfg.set_value("appearance", "board_backdrop_id", board_backdrop_id)
 	cfg.set_value("appearance", "card_back_accent_id", card_back_accent_id)
+	cfg.set_value("appearance", "player_avatar_id", player_avatar_id)
 	return cfg.save(path)
 
 func load_settings(path: String = SETTINGS_PATH) -> int:
@@ -199,6 +209,7 @@ func load_settings(path: String = SETTINGS_PATH) -> int:
 		theme_id = ThemeManager.DEFAULT_THEME_ID
 		board_backdrop_id = ThemeManager.DEFAULT_BACKDROP_ID
 		card_back_accent_id = ThemeManager.DEFAULT_CARD_BACK_ID
+		player_avatar_id = PlayerAvatar.DEFAULT_AVATAR_ID
 		_apply_all_audio()
 		apply_current_theme_to_tree()
 		return err
@@ -214,6 +225,7 @@ func load_settings(path: String = SETTINGS_PATH) -> int:
 	theme_id = ThemeManager.sanitize_theme_id(str(cfg.get_value("appearance", "theme_id", ThemeManager.DEFAULT_THEME_ID)))
 	board_backdrop_id = ThemeManager.sanitize_backdrop_id(str(cfg.get_value("appearance", "board_backdrop_id", ThemeManager.DEFAULT_BACKDROP_ID)))
 	card_back_accent_id = ThemeManager.sanitize_card_back_id(str(cfg.get_value("appearance", "card_back_accent_id", ThemeManager.DEFAULT_CARD_BACK_ID)))
+	player_avatar_id = PlayerAvatar.sanitize_avatar_id(str(cfg.get_value("appearance", "player_avatar_id", PlayerAvatar.DEFAULT_AVATAR_ID)))
 	_apply_all_audio()
 	apply_current_theme_to_tree()
 	theme_changed.emit(theme_id)

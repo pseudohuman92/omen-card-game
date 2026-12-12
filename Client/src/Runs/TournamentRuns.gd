@@ -24,6 +24,8 @@ const BTN_DANGER_PRESSED: StyleBox = preload("res://assets/ui/kit/styles/ui_btn_
 const BTN_DANGER_DISABLED: StyleBox = preload("res://assets/ui/kit/styles/ui_btn_danger_disabled.tres")
 const BACK_ICON: Texture2D = preload("res://assets/ui/kit/icons/png_64/ui_icon_back_64.png")
 const DECK_ICON: Texture2D = preload("res://assets/ui/kit/icons/png_64/ui_icon_deck_64.png")
+const RUN_TROPHY_CREST: Texture2D = preload("res://assets/ui/runs/run_trophy_crest.png")
+const RUN_ELIMINATED_CREST: Texture2D = preload("res://assets/ui/runs/run_eliminated_crest.png")
 const NAV_FONT: Font = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 const TRACKED_FONT: Font = preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres")
 
@@ -103,6 +105,7 @@ var cancel_resign_button: Button
 var completion_overlay: Control
 var completion_dimmer: ColorRect
 var completion_panel: PanelContainer
+var completion_crest_rect: TextureRect
 var completion_emblem_label: Label
 var completion_title_label: Label
 var completion_format_label: Label
@@ -787,6 +790,16 @@ func _build_completion_modal() -> void:
 	vbox.add_theme_constant_override("separation", 14)
 	margin.add_child(vbox)
 
+	completion_crest_rect = TextureRect.new()
+	completion_crest_rect.name = "CompletionCrest"
+	completion_crest_rect.texture = RUN_TROPHY_CREST
+	completion_crest_rect.custom_minimum_size = Vector2(112, 112)
+	completion_crest_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	completion_crest_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	completion_crest_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	completion_crest_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(completion_crest_rect)
+
 	completion_emblem_label = Label.new()
 	completion_emblem_label.name = "CompletionEmblem"
 	completion_emblem_label.text = "VII  ·  TROPHY"
@@ -1288,6 +1301,9 @@ func show_completion_modal(run: Dictionary) -> void:
 
 	match status:
 		"COMPLETED_TROPHY":
+			if is_instance_valid(completion_crest_rect):
+				completion_crest_rect.texture = RUN_TROPHY_CREST
+				completion_crest_rect.modulate = Color.WHITE
 			completion_emblem_label.text = "VII  ·  TOURNAMENT TROPHY"
 			completion_emblem_label.add_theme_color_override("font_color", COLOR_GOLD)
 			completion_title_label.text = "TROPHY CLAIMED"
@@ -1295,6 +1311,9 @@ func show_completion_modal(run: Dictionary) -> void:
 			completion_detail_label.text = "Seven victories secured across %d matches. The run concludes in triumph." % maxi(wins + losses, match_count)
 			SFX.play(&"tournament_trophy")
 		"ELIMINATED":
+			if is_instance_valid(completion_crest_rect):
+				completion_crest_rect.texture = RUN_ELIMINATED_CREST
+				completion_crest_rect.modulate = Color.WHITE
 			completion_emblem_label.text = "III STRIKES  ·  ELIMINATION"
 			completion_emblem_label.add_theme_color_override("font_color", COLOR_CRIMSON)
 			completion_title_label.text = "RUN ELIMINATED"
@@ -1302,6 +1321,9 @@ func show_completion_modal(run: Dictionary) -> void:
 			completion_detail_label.text = "Third defeat suffered after %d matches. Review your list and enter anew." % maxi(wins + losses, match_count)
 			SFX.play(&"defeat")
 		_:
+			if is_instance_valid(completion_crest_rect):
+				completion_crest_rect.texture = RUN_ELIMINATED_CREST
+				completion_crest_rect.modulate = Color(0.76, 0.78, 0.80, 0.85)
 			completion_emblem_label.text = "VOLUNTARY WITHDRAWAL"
 			completion_emblem_label.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
 			completion_title_label.text = "RUN RESIGNED"

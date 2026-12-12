@@ -325,18 +325,22 @@ static func run(ctx):
 		"A depleted printed Shield remains visible as a red zero")
 	empty_shield_view.queue_free()
 	var spell_card = ctx.sample_card()
+	spell_card.set_name("Missing Art Test Card")
 	spell_card.get_types().clear()
 	spell_card.add_types("Spell")
 	spell_card.add_subtypes("Ritual")
 	var spell_view = GS.CardScene.instantiate()
 	spell_view.setup(spell_card)
-	ctx.expect(spell_view.find_child("Artwork").texture.resource_path.ends_with("/Ritual.png") and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Spell/"),
-		"Ritual spells use subtype placeholder and Spell nameplate")
+	var spell_art := spell_view.find_child("Artwork") as TextureRect
+	var spell_img := spell_art.texture.get_image() if spell_art != null and spell_art.texture != null else null
+	ctx.expect(spell_img != null and spell_img.get_pixel(0, 0) == Color.BLACK and bool(spell_art.get_meta("missing_art_fallback", false)) and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Action/"),
+		"Missing art renders clean solid black background and legacy Spell maps to Action nameplate")
 	spell_card.get_subtypes().clear()
 	spell_card.add_subtypes("Cantrip")
 	spell_view.setup(spell_card)
-	ctx.expect(spell_view.find_child("Artwork").texture.resource_path.ends_with("/Cantrip.png") and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Spell/"),
-		"Cantrips use subtype placeholder and Spell nameplate")
+	var cantrip_img := spell_art.texture.get_image() if spell_art != null and spell_art.texture != null else null
+	ctx.expect(cantrip_img != null and cantrip_img.get_pixel(0, 0) == Color.BLACK and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Action/"),
+		"Action subtypes without art render solid black background and Action nameplate")
 	ctx.add_child(spell_view)
 	ctx.expect(not spell_view.find_child("Stats", true, false).visible,
 		"Non-Unit cards hide their combat icon and stat fields")

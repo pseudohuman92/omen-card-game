@@ -2995,7 +2995,7 @@
       ],
       "flavorText": "A single calibrated pulse across the optical nerve leaves the target standing upright, unable to remember the step it was about to take.",
       "set": "base",
-      "artSha256": "06b111ba7e9699f6e5a64228e0099ec8633f338573e1b5df5313f303bc795869",
+      "artSha256": "93392d436977269c0554db7651a6d3ca511082e5e72c273f1da0d76028a02267",
       "squareFocalCrop": [
         0.0,
         0.0429,
@@ -3025,7 +3025,7 @@
       ],
       "flavorText": "The Containment Secretariat calls it \"sensory dampening.\" Former clinical participants like Nadi Rahal call it a cage without bars.",
       "set": "base",
-      "artSha256": "a1208af2a16b33ace6e19097823174c98d3f131ee3550c295345c7d04d6aca7d",
+      "artSha256": "3312b12b88b5106b77d2898ec1d69e057a5faac1b6a7fb03691e800a585eb411",
       "squareFocalCrop": [
         0.0,
         0.0571,
@@ -3055,7 +3055,7 @@
       ],
       "flavorText": "The intruder was not destroyed—merely filed six seconds earlier in a corridor that no longer connects to this door.",
       "set": "base",
-      "artSha256": "6475d5f311984c9329264a6e4710aae4c637d88a78e2c752a665a1e8aa981eb2",
+      "artSha256": "33593e4475ac2683984c802fd0baeb860cba58c1a3b3a8543cfcedcdce8ff98b",
       "squareFocalCrop": [
         0.0,
         0.1,
@@ -3081,7 +3081,7 @@
       "supertypes": [],
       "flavorText": "When the Methods Council declares an entity statistically impossible, the ward's refractive lenses enforce the ruling.",
       "set": "base",
-      "artSha256": "790988a8e02c788422965e0b0150920ac66a13857917ba4f1769628553d8b3a0",
+      "artSha256": "c654219154c3b281d95dfe331100c2613829b5a89e1988b35928c3a4d3c610a6",
       "squareFocalCrop": [
         0.0,
         0.2429,
@@ -3109,7 +3109,7 @@
       ],
       "flavorText": "In the overgrown culverts, hesitation is a luxury reserved for people behind Aegis concrete.",
       "set": "base",
-      "artSha256": "1c37e76d0eb2deddbf26ddffa225f7436cf4e5488b743877141ead844fbdb5c3",
+      "artSha256": "e577fd113c90559e0854795b5e5c64162a4bba3dcc2d3f2bd36f87ab24bdf962",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3137,7 +3137,7 @@
       ],
       "flavorText": "Wet claws scrape rusted iron once—then the patrol lamp drops into the dark water.",
       "set": "base",
-      "artSha256": "2f191cfb874f2570b611987597c78240411cc307c8476ed4f8e12111720d4d6d",
+      "artSha256": "f5074c63412f4a6b7e5123b2446a44cc2ac34b455b903b0323e7c089ca116575",
       "squareFocalCrop": [
         0.0,
         0.0286,
@@ -3163,7 +3163,7 @@
       "supertypes": [],
       "flavorText": "Containment walls only delay the audit; in the canal ruins, the heavier silhouette keeps the corridor.",
       "set": "base",
-      "artSha256": "56c003843a875ea32a1250fb006d7112daecd49b6b123669a323f9abdb38b0cb",
+      "artSha256": "499a551fb51d7e30d537f6f7779caa7e832162f179de5333d3bf388e001a344e",
       "squareFocalCrop": [
         0.0,
         0.1143,
@@ -3189,7 +3189,7 @@
       "supertypes": [],
       "flavorText": "Two perimeter guards opened fire at once and succeeded only in feeding the thing that stepped out of the mist.",
       "set": "base",
-      "artSha256": "d6b1617b60b42b8a5616c93499385498ce77ed13837c927dc80ba4e25d18d286",
+      "artSha256": "6f792513af617683a2adfca0f30fe128c5b990bea1466fb398344f6ad9b9b1f2",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3224,7 +3224,7 @@
       "supertypes": [],
       "flavorText": "Its glass emitter bends incoming momentum into an adjacent reflection, leaving security teams swinging at cold air.",
       "set": "base",
-      "artSha256": "dab56c003eddab2fe162eb08d953aee4e8a45a252d647841aedb691997b5b051",
+      "artSha256": "6cdd2f332d8d5fb97c4ffa2f60d87eaa3dec5e1f0bdd3ffd694d4789c97d66d2",
       "squareFocalCrop": [
         0.0,
         0.0429,
@@ -3259,7 +3259,7 @@
       "supertypes": [],
       "flavorText": "Cold cyan fractures spider-webbed across the concrete floor, and something geometric stepped through without casting a shadow.",
       "set": "base",
-      "artSha256": "49e3d461154e4e433aeab8af10ef4bf4a17831e4cf260ad1fd030fd1f7d92c33",
+      "artSha256": "b8c3f2f43e95d4d94050b5e73b035fd505373e2f5b92383c1185016f4e5dbed2",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3285,7 +3285,7 @@
       "supertypes": [],
       "flavorText": "Even after the Floodline records vanished, the survivors' marrow remembered every toxin the water carried.",
       "set": "base",
-      "artSha256": "54f35199d5e03ba2396032d99b3263bbfebfb0124438d01c166e8c524b321636",
+      "artSha256": "c67e6ed06eee1f59f45ad6200f454f49d8659138f713455c45b921d347ed17c5",
       "squareFocalCrop": [
         0.0,
         0.0286,
@@ -3311,7 +3311,7 @@
       "supertypes": [],
       "flavorText": "\"We didn't choose adaptation out of vanity,\" Tomas Reed told the outsider. \"We chose it over being sealed in the dark.\"",
       "set": "base",
-      "artSha256": "76045135713250fcc2cde66b18f7632a09145b81a62f6727ad0f13c05a30310a",
+      "artSha256": "ae7bc28085b825765777775868d72ec4d74be6f573af1649b5ee7b50e9ec4a8b",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3337,7 +3337,7 @@
       "supertypes": [],
       "flavorText": "Plastic tarps, salvaged heat lamps, and humid moss—crude by hospital standards, yet it brings back bodies Aegis wrote off.",
       "set": "base",
-      "artSha256": "58aa70632bb87d9d3a5ca2f24c07885d60557cde8b9752ef8cbfcb7632784563",
+      "artSha256": "283e72d8be4b540349397ab1cef179a641bca33ffdb04c277da0fc51337c6aea",
       "squareFocalCrop": [
         0.0,
         0.0571,
@@ -3363,7 +3363,7 @@
       "supertypes": [],
       "flavorText": "Under the broken clerestory skylights of the Weir Nests, Ascendant trainees test how much trauma a frame can turn into armour.",
       "set": "base",
-      "artSha256": "c6c265d8fdfecd2630f501a7bac8dd0ac6b237b94da23303ff49496b62d90d2e",
+      "artSha256": "f37def8040605d02f4f837cf835bf1c4089d17ece29b35fe893c1dd0da928761",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3391,7 +3391,7 @@
       "supertypes": [],
       "flavorText": "The Ninth Ledger House never truly loses an asset; it simply charges interest to pull the drawer open again.",
       "set": "base",
-      "artSha256": "5696190e717d82d1ce14cb714af6d2cc942d6dae888cb42f715271b70e3d6033",
+      "artSha256": "20aae7a44ba18393b4d2816ba8f0b8780feed203c3a8e4f149d89db872d8a957",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3427,7 +3427,7 @@
       "transformInto": "base.KeeperoftheDead",
       "flavorText": "Nera Quill keeps duplicate books in separate vaults—and still cannot explain the entry opened in her name before she was born.",
       "set": "base",
-      "artSha256": "dfc8d2ead5817f2287e3210f0445d69a4c52d9eb98b6da6e012d8c978a03340d",
+      "artSha256": "d31e3dd352517bc8bf120551062bb02f3803e38a64f70fa45b4ac622b1b5dbc2",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3455,7 +3455,7 @@
       "supertypes": [],
       "flavorText": "Mother Selene Voss recites the clause without flinching; the heavier the offering, the clearer the Threshold speaks.",
       "set": "base",
-      "artSha256": "db75df99b80c9a419b174256a52c52860e8fc7ef457e4b4ff9a173349b360929",
+      "artSha256": "00fe8219c7b2bd1d1ced4a3b38e56ebe5c6c530ad0af0602be21ef210c44f5db",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3483,7 +3483,7 @@
       ],
       "flavorText": "Salvage Crews deliver clean bandages and taped magazines in the same oil-stained canvas crate.",
       "set": "base",
-      "artSha256": "6259e6a4ce81599a642aa101c63139cf0ec7dc71068504d84c4641542aaa2a7d",
+      "artSha256": "faaf85cdc0ab83c4cce6802b17a0a4bdbc32dccb2792f6c2365774219a4edfe3",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3509,7 +3509,7 @@
       "supertypes": [],
       "flavorText": "Every cracked Aegis transit van buys Cinder Row another week of heat, insulin, and salvaged wiring.",
       "set": "base",
-      "artSha256": "1f1993c24f6cfe8d381a32ee0bb7c401126b204513aacd035bd5b97fd3b9a358",
+      "artSha256": "411c1dc9fec96d12d13df58342481c2830a74f09cd5abe4547b5d949ef86b895",
       "squareFocalCrop": [
         0.0,
         0.0286,
@@ -3546,7 +3546,7 @@
       "transformInto": "base.AegisMarshal",
       "flavorText": "Lieutenant Oren Vale checks every transit badge twice—hoping the scanner never flashes a family name he recognizes.",
       "set": "base",
-      "artSha256": "31297a31c99be5fc7289196a505f0a926d7c9630589e921842c49def27b75fe9",
+      "artSha256": "d4be8c1d38706a2b20d8a934912d648429985470e66b91ebbd083486da440e2a",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3582,7 +3582,7 @@
       "transformInto": "base.BarrierEngineer",
       "flavorText": "With a multimeter and a pouch of calibrated amber capacitors, she keeps Bastion Nine's perimeter humming through the rain.",
       "set": "base",
-      "artSha256": "f0d5c81713caaed83185402fdda039c72620cd2b5bf84c747fffe5b6688a52fe",
+      "artSha256": "92a1c102d403a5bb4c00640ff28e165a6a45d82cc263869de065a735982d6da3",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3619,7 +3619,7 @@
       "transformInto": "base.AegisHighCommander",
       "flavorText": "\"Continuity is care. Hold the formation, log the breach, and let no anomaly cross the line.\"",
       "set": "base",
-      "artSha256": "23d31d49f496cb4bded4cae21e43baa643dfaa322776e916d12d12530a72e1d9",
+      "artSha256": "ca8bde76c7adbcb568e97bf731c5af156090d5153c5e07c28d5bd2cf5610b431",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3645,7 +3645,7 @@
       "supertypes": [],
       "flavorText": "Floodlight towers and automated ward-relays cycle power down the concrete wall without a single wasted volt.",
       "set": "base",
-      "artSha256": "c6657b5269fa1630b481735070c430869dbed09e7e63bb76e72da39627194e52",
+      "artSha256": "c19bed818284c19108e83aa924dd74be28fdf57ce7afb7aea83556e120ee9a51",
       "squareFocalCrop": [
         0.0,
         0.1,
@@ -3673,7 +3673,7 @@
       "supertypes": [],
       "flavorText": "Tiered consoles track every badge scan and barrier impact across the enclave—silent, symmetrical, and relentlessly logged.",
       "set": "base",
-      "artSha256": "7a35ca6b89d4f51becb1c4a308fbf8a67bcaa9619864a25e8117374d07578f78",
+      "artSha256": "4568aebb9d5969468e5ef1439080576e63f109bc77e6fa4690c50b2b5e0e67a1",
       "squareFocalCrop": [
         0.0,
         0.1286,
@@ -3701,7 +3701,7 @@
       ],
       "flavorText": "Sealed consortium crates drop precisely on schedule to any squad still holding a verified shield perimeter.",
       "set": "base",
-      "artSha256": "f4b404a9274f8576c06bcbd9503b0d9cb8dcf7a8e63265f3731a92194e62ad01",
+      "artSha256": "a1637d5be7f00e5358b16ad0213d09827a46d20ed9625a2fe57248dd3011381c",
       "squareFocalCrop": [
         0.0,
         0.0571,
@@ -3727,7 +3727,7 @@
       "supertypes": [],
       "flavorText": "When a checkpoint triggers a Class-3 alert, Containment Command dispatches fresh ceramic-plated responders within ninety seconds.",
       "set": "base",
-      "artSha256": "bc8d8ada441bd4e844709ee16f82ea2120427dd4d41ba777f2faa0a13fd9fe18",
+      "artSha256": "16a2441fd35867f3e832c314fa160a63e5feb192ea21e682cef4c2e89556910d",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3761,7 +3761,7 @@
       "supertypes": [],
       "flavorText": "Fluorescent biosensors map the wet chimeric tissue climbing the glass—learning faster than the ward can recalibrate.",
       "set": "set2",
-      "artSha256": "b1e251f79d33e5d264a647e005bfd755e94bfa113a415642242a5a38cb31d8a1",
+      "artSha256": "44ed6eaf2c2a60312299c2446e8e1ca5b2103a3a8d0bb0585c29952f75f97504",
       "squareFocalCrop": [
         0.0,
         0.0857,
@@ -3790,7 +3790,7 @@
       "supertypes": [],
       "flavorText": "Parallax imaging locates the lethal cellular fault; a Strain Graftkeeper turns the flaw into living armour.",
       "set": "set2",
-      "artSha256": "6c59c82c74a0e8c71e38b7dfc293bf365eccf6fd0764878614161b12b097d924",
+      "artSha256": "cc562788623f2ff95f51a5fd0b2c784856c24d28893f58e0ff61224638b0ec94",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3824,7 +3824,7 @@
       "supertypes": [],
       "flavorText": "Cold cyan neural probes descend into a candlelit mortuary drawer, harvesting fading testimony before Threshold decay wipes it clean.",
       "set": "set2",
-      "artSha256": "a0a9ebc1f8a14116497efe0423b62e8adcf2638924cf3e56084117f0c7c84270",
+      "artSha256": "85f13592eda98fb00c0a275d4dff42ece1d8033b5260a2c7f941ee33c0135fa9",
       "squareFocalCrop": [
         0.0,
         0.0429,
@@ -3851,7 +3851,7 @@
       "supertypes": [],
       "flavorText": "Parallax denies occult agency in public reports—yet still pays Covenant Keepers for quiet access to fresh Threshold subjects.",
       "set": "set2",
-      "artSha256": "8d729fe67ed639c28505dfeca49b2c9a705ec9a67c374579a38525d569cd2027",
+      "artSha256": "091fa6603d693c4c5950ddd0b6c2af213cfc70ed51916562f6cf688adce9aa7d",
       "squareFocalCrop": [
         0.0,
         0.0286,
@@ -3887,7 +3887,7 @@
       "supertypes": [],
       "flavorText": "Stolen Institute optics wired straight to a Cinder Row power pack—blindingly fast until the copper melts.",
       "set": "set2",
-      "artSha256": "fb9aac90e1c1f61548b48957c14af0d0c45b071e8028421334f4f42d0afc3974",
+      "artSha256": "24b7ad7a9171c2030c9eecb5ef3a756001442bbb8d4208a71b26a9f5f8830e25",
       "squareFocalCrop": [
         0.0,
         0.1714,
@@ -3916,7 +3916,7 @@
       ],
       "flavorText": "Parallax whistleblowers leaked the barrier schematics; Ash demolitionists calculated the exact load-bearing bolt.",
       "set": "set2",
-      "artSha256": "8ee26b7fadc76aba362cf48b4e4ae6a9a2c0f3ff09f2fdc4b43f91d1a5ef344f",
+      "artSha256": "e24a8f34062e62401aa4e212aaa2e4538f6f2d27cdd15ceab646d0955b56227c",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -3943,7 +3943,7 @@
       "supertypes": [],
       "flavorText": "Cyan trajectory lines flicker across the amber ward-grid, reinforcing the exact concrete panel three seconds before impact.",
       "set": "set2",
-      "artSha256": "75ede64d35f49d2488ebe7337b2ff3f6473a0935abe9062071a4d34bc52533d9",
+      "artSha256": "6559a2f0c1a13ad3ec2f5fafa77f628021c7f304492f3be5ea8de8c0f23cdb92",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -4006,7 +4006,7 @@
       "supertypes": [],
       "flavorText": "In the damp ossuaries beneath the canals, wet chimeric mycelium knits dry mortuary bone back into hungry mass.",
       "set": "set2",
-      "artSha256": "fe58f959296715fdbd1f849858139ca94b9784ebd6dd51a77d7740a8803fa162",
+      "artSha256": "7929040d92541355e42560dbc5b36b0b8a7c9858a5e610e93daa05d34c43a44a",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -4033,7 +4033,7 @@
       "supertypes": [],
       "flavorText": "Covenant Physicians preserve what falls; Strain scavengers ensure the living Nest inherits every usable gram.",
       "set": "set2",
-      "artSha256": "b1675727d622de8c38c4e7fadb84e8352ab8b5a4435ad5d3ea2ca0dfc8acf84a",
+      "artSha256": "34c9a23dc57c6e003418fcf7cc74a2723f893595b803ed19f0ab178dfc1cba2e",
       "squareFocalCrop": [
         0.0,
         0.0286,
@@ -4062,7 +4062,7 @@
       ],
       "flavorText": "Adrenaline, flare smoke, and shock-adapted muscle surging straight through a burning street barricade.",
       "set": "set2",
-      "artSha256": "a4c2869a77cc67dda5a8c44fd6623b5584b34ff677a86fcbfa45556deeeff827",
+      "artSha256": "2ffd6456429eddea5f846cb76287975911a405c3a70f265226ab206c4a950031",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -4098,7 +4098,7 @@
       "supertypes": [],
       "flavorText": "Scarred wet flesh gleaming under sodium firelight—it hits the checkpoint faster than any baseline insurgent can follow.",
       "set": "set2",
-      "artSha256": "845609622af2adeba984b780a31c277d9c9d842cf8634980abf39a0d1ea8b24a",
+      "artSha256": "b876513c3c7535fae29191e2a1c47b8927c4fbb25f1f2488efea9d66c39b5270",
       "squareFocalCrop": [
         0.0,
         0.1143,
@@ -4132,7 +4132,7 @@
       "supertypes": [],
       "flavorText": "Bolted Aegis ceramic plates groan against living chitin beneath—two incompatible doctrines keeping one heart beating.",
       "set": "set2",
-      "artSha256": "ed8f71c556d008fbda31350d3b04df0c347747c07c195522fccb12161d5c6c60",
+      "artSha256": "3a5f0f292f0ee326cb7aec2c19ffe64f8e139078e14e411cd3dc898cc2c20217",
       "squareFocalCrop": [
         0.0,
         0.1143,
@@ -4159,7 +4159,7 @@
       "supertypes": [],
       "flavorText": "At the quarantine clinic's edge, amber ward-seams and damp surgical gauze hold back the night together.",
       "set": "set2",
-      "artSha256": "e728af5ec3655f250cc4f04599322510637d3a0056dd0450abc995ae08ceed5f",
+      "artSha256": "8d1dd8ba6becdafbe8aa23e68bb053be6c605d38538b23541e0b9133b886cf8c",
       "squareFocalCrop": [
         0.0,
         0.0571,
@@ -4193,7 +4193,7 @@
       "supertypes": [],
       "flavorText": "His transit badge still hangs inside the cenotaph, anchoring an amber ward-field that outlived his shift.",
       "set": "set2",
-      "artSha256": "d104595f1002ee68f6160823e7521763f3168743d05dd429d2719f43448201b3",
+      "artSha256": "151e2365b1cbd4d31284392278b205e87fec3adc8e1bf7bc9bc0e7d83d312914",
       "squareFocalCrop": [
         0.0,
         0.1286,
@@ -4220,7 +4220,7 @@
       "supertypes": [],
       "flavorText": "Officially, Aegis charters blacklist Covenant rites; covertly, enclave cenotaphs burn violet incense beneath the floodlights.",
       "set": "set2",
-      "artSha256": "642ffb4b51605a0b924f35c4af4c1bb08da628d8e1a57c4b5709ea729aab7a79",
+      "artSha256": "002da400db3038bc03f3cb43d5a512841bf0b2efd1cf85222fc259c329d42e4f",
       "squareFocalCrop": [
         0.0,
         0.1429,
@@ -4254,7 +4254,7 @@
       "supertypes": [],
       "flavorText": "Soot-scarred hexagonal riot shields advancing through flare smoke—an uneasy utility ceasefire forged when the district grid collapsed.",
       "set": "set2",
-      "artSha256": "68268c4fd2084dc0f9e7e079a24a1ad5e47fc66e0cdf14a58b2fd81ce5f68635",
+      "artSha256": "a58374f8fd1f7bbf44a408762a9c5d26111e916e348695740d32456282bee293",
       "squareFocalCrop": [
         0.0,
         0.1143,
@@ -4283,7 +4283,7 @@
       ],
       "flavorText": "Ash tracer fire pins the breach while an Aegis squad snaps its amber barrier across the hospital doorway.",
       "set": "set2",
-      "artSha256": "aa46ee820db1f98295cde499dcac57a118a656f6cd4fc509ac93e94fbfc3d18a",
+      "artSha256": "9a66df7eae1ba12d09c2af1ee36b6a124042b49a70305a4299cca4c722098912",
       "squareFocalCrop": [
         0.0,
         0.0286,
@@ -4317,7 +4317,7 @@
       "supertypes": [],
       "flavorText": "She works where frosted observation glass meets damp canal moss, refusing to let either side reduce her patients to specimens.",
       "set": "set2",
-      "artSha256": "304f28d559cecc25e22d99ada559efa7f4c5effb28b34649380b19b7ffee4ca1",
+      "artSha256": "5038182c66f96dada956a5aef750a121d9364510c8537e4fe623332fb88afbe7",
       "squareFocalCrop": [
         0.0,
         0.1286,
@@ -4344,7 +4344,7 @@
       "supertypes": [],
       "flavorText": "The longitudinal chart revealed a frightening truth: the Nest survivors weren't mutating randomly—they were answering the city.",
       "set": "set2",
-      "artSha256": "68a5babe2bf765d79b11f1cfb0788c77eb8ba702eb9fc96e832927178c0a2c1b",
+      "artSha256": "a280e97e4278371c69200960102ec6258b6bf984a54bf6eba979083f1c193fe0",
       "squareFocalCrop": [
         0.0,
         0.1143,
@@ -4371,7 +4371,7 @@
       "supertypes": [],
       "flavorText": "Refrigerated tissue slides lined up beside discrepancy logs—valuable enough to save a Nest, dangerous enough to betray it.",
       "set": "set2",
-      "artSha256": "c4f1aa87e2e55b939f1b216ce0b098261fe54d24262f047fe1b92bc3bbbc8d25",
+      "artSha256": "6541a987e034959927a868c7a10b90982861ddb50b61316542b84873e316399e",
       "squareFocalCrop": [
         0.0,
         0.1,
@@ -4405,7 +4405,7 @@
       "supertypes": [],
       "flavorText": "He cross-references yellowed Ninth Ledger House death certificates against Meridian Annex instrument printouts that shouldn't match.",
       "set": "set2",
-      "artSha256": "84e8139c331861039698cfb774b1d9325326635bbe885ea679a7d062efc874f5",
+      "artSha256": "3b200bb9335ac8633792b467992fdfd686168ac80bd6a74d82fc9d2b39217922",
       "squareFocalCrop": [
         0.0,
         0.0429,
@@ -4432,7 +4432,7 @@
       "supertypes": [],
       "flavorText": "The dead rarely volunteer answers, unless you pair a brass witness key with a calibrated oscilloscope.",
       "set": "set2",
-      "artSha256": "625523bcca93aae9e696ca6124c0397be6c238e26c906e85f073c1f504d0a173",
+      "artSha256": "743e59566fc56e03e4954ee64599486546a6a027cefbe66c4029d831a16c28ca",
       "squareFocalCrop": [
         0.0,
         0.1857,
@@ -4459,7 +4459,7 @@
       "supertypes": [],
       "flavorText": "Overhead surgical lamps hum above oxblood ledgers—two competing theories of death sharing a single cold basement.",
       "set": "set2",
-      "artSha256": "a61ebe71cb1a70ba9c4c1c5da79316a2fd887645f3dd574c290eb276ef9b8994",
+      "artSha256": "12893db37ffeb02141569eafe8ac496e9f80a99e238c5448b16fd05898c86453",
       "squareFocalCrop": [
         0.0,
         0.0571,
@@ -4495,7 +4495,7 @@
       "supertypes": [],
       "flavorText": "She sprints through storm drains with a burner drive full of discrepancy logs and a Strike Cell clearing her exit.",
       "set": "set2",
-      "artSha256": "cf56c10716213e6f28e3078cd70e364c04f67f638d20c441c9f9c2112244890f",
+      "artSha256": "6cbb3a059208b4960ce1ad7a774bd93004e2e3ef2bfdbe53be7e8c3e9b48a5cd",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -4522,7 +4522,7 @@
       "supertypes": [],
       "flavorText": "Exposed-wire targeting lenses lock onto the structural seam before the salvaged mortar even leaves the tube.",
       "set": "set2",
-      "artSha256": "571b028232d9a7caf96d0c7f3a95b4551b95cedaf77365b5ed049fcbdd78a28c",
+      "artSha256": "6b042d8c4a8581228f6727efa9b75e95fbea689767bc857bbc253ac7b7ad182b",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -4556,7 +4556,7 @@
       "supertypes": [],
       "flavorText": "A fragile Parallax telemetry frame stripped of its safety governor and strapped to an Ash alchemical payload.",
       "set": "set2",
-      "artSha256": "353d84ad381f031a4095257af7c308302c3f9c04ef532a55ac7c3a6f4529c674",
+      "artSha256": "8478d543b8c96de20903394ba28cfc8483ee301214534b681e031b370a960ec0",
       "squareFocalCrop": [
         0.0,
         0.1571,
@@ -4590,7 +4590,7 @@
       "supertypes": [],
       "flavorText": "He watches two monitors at once: Aegis barrier telemetry on the left, and the discrepancy readings he isn't allowed to file on the right.",
       "set": "set2",
-      "artSha256": "8073452193e09484664b8a6d6efc9d655fa04a0ad4652fe76dcaf34f05db42c0",
+      "artSha256": "0f066b7ee8925b175bc6440bb5e1484252f66d8d775abd64bc9d8e4b8e2265b1",
       "squareFocalCrop": [
         0.0,
         0.2,
@@ -4621,7 +4621,7 @@
       ],
       "flavorText": "Twelve failure scenarios modeled in advance—none of which account for the human conscience standing at Gate Seven.",
       "set": "set2",
-      "artSha256": "39f4ebc6915ee982a8be270baf5b0843b7a6af740d4a08a709fc3ef57385f903",
+      "artSha256": "374313f159adc1d86f8b7d2351f863cac5af4cbf4863f8b69c6f29b9e44a83db",
       "squareFocalCrop": [
         0.0,
         0.1429,
@@ -4648,7 +4648,7 @@
       "supertypes": [],
       "flavorText": "Glass observation towers bolted onto brutalist concrete, turning every Forecast into a harder amber wall.",
       "set": "set2",
-      "artSha256": "53917e00db017e349e264fad1e1a5e2fe7a2eeb9a7c6e3565c411990979f7094",
+      "artSha256": "e40dbee1982c3ce60fa377773d0d3a020b89942082a36aaa6ed51064934f9db1",
       "squareFocalCrop": [
         0.0,
         0.0571,
@@ -4682,7 +4682,7 @@
       "supertypes": [],
       "flavorText": "It haunts the flooded vaults between Weir Nests and Ninth Ledger House, growing thicker on every unclaimed burial.",
       "set": "set2",
-      "artSha256": "6efd83d71d5c9ef674bbd94d940da84286286badc6e9b583ac5d0fa4363794b1",
+      "artSha256": "e8d037ca6cd4d69067cc6f5c5c8463adda08d01c6d71a8ee25d85da48ad4738f",
       "squareFocalCrop": [
         0.0,
         0.0429,
@@ -4709,7 +4709,7 @@
       "supertypes": [],
       "flavorText": "A wax-sealed vial of preserved bloodline marrow—enough to save a failing mutant, if you can stomach the Patron's terms.",
       "set": "set2",
-      "artSha256": "1ce51c34c05f5f17d3910b0bb9becebc357e6da773d6d3581cb983a21696364a",
+      "artSha256": "a9db66742ed5ca50eacfbd4afde131d94bd897cde117c37463170566689e5301",
       "squareFocalCrop": [
         0.0,
         0.2286,
@@ -4736,7 +4736,7 @@
       "supertypes": [],
       "flavorText": "Surgical staples, wet roots, and candlelit mortuary vats—turning quiet decay into relentless cellular momentum.",
       "set": "set2",
-      "artSha256": "6c4a07885e20b59185a97652cf42d6e294c4ff85e9341a3d40adc01fff061ed5",
+      "artSha256": "0cecd6d18690a99d602d9f5bbebceef563ef63296c998323e56a212e0f71785a",
       "squareFocalCrop": [
         0.0,
         0.1143,
@@ -4772,7 +4772,7 @@
       "supertypes": [],
       "flavorText": "Ash districts gave his family shelter from the quarantine sweeps; now he pays the debt in bent riot shields.",
       "set": "set2",
-      "artSha256": "80e96a917b3b946be544d55abe49570bd76f3bcc47536120be5e906e2af0de46",
+      "artSha256": "8681e41bf98dc0caf651765bf9d4c4e2ad3d65547f5c7bb3a5305758534b0f7f",
       "squareFocalCrop": [
         0.0,
         0.0714,
@@ -4801,7 +4801,7 @@
       ],
       "flavorText": "No tactic survives a chimeric ambush launched out of thick black smoke.",
       "set": "set2",
-      "artSha256": "edb43bfcd86233d5e08073adbc3efd554167608068b6098e7b67ff7b71ca1cd5",
+      "artSha256": "fb37508e7613792d54bd3c42cb4c82cf312d567c35ab098bce245f45459ab359",
       "squareFocalCrop": [
         0.0,
         0.1286,
@@ -4828,7 +4828,7 @@
       "supertypes": [],
       "flavorText": "Every street skirmish hardens the survivors—until Ash War Cadres forget they are fighting beside neighbors, not weapons.",
       "set": "set2",
-      "artSha256": "39a90726ba44e93de1d8121021cfa7948d3ab8f1842429843aca479a86f3d787",
+      "artSha256": "bb67940fdca802826b05e049e9c6d3f6b69ab51de61d5ca23178e20ef2b2bf05",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -4891,7 +4891,7 @@
       ],
       "flavorText": "Composite plating stops the first blow; living Strain cartilage makes sure the second blow never lands the same way.",
       "set": "set2",
-      "artSha256": "06d8bf0c1b8d3e9ca1fb27218922964f0a6ab16bf36229c26a89c6c3f2a70f76",
+      "artSha256": "a32a018a8c2bbce62d53554a651f113121b155b6192036b5b2df78d973450cc6",
       "squareFocalCrop": [
         0.0,
         0.2143,
@@ -4918,7 +4918,7 @@
       "supertypes": [],
       "flavorText": "Contracted medical triage was supposed to be temporary—until the enamel fused permanently with the patient's ribs.",
       "set": "set2",
-      "artSha256": "71a242aa144782d731f2c2254189700c1beb37e2b89002e5290e1cb32fbe2600",
+      "artSha256": "fc0d8739439a29a497bb5205df9844f3ebbaed4f58aaa1b5c2710008d32fa1dd",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -4979,7 +4979,7 @@
       "supertypes": [],
       "flavorText": "A quiet vigil behind locked brutalist doors—one defender's sworn clearance transferred to the squad holding the gate.",
       "set": "set2",
-      "artSha256": "f9bfc4174a093e83eddd9bbaf99ee61b0e115028b226a2797f34aa393180d5b4",
+      "artSha256": "47dd9bf4ff2ce26bf04770f5264f6024e7fdb46ce56eadd6a1c200b1d657e1f1",
       "squareFocalCrop": [
         0.0,
         0.1286,
@@ -5006,7 +5006,7 @@
       "supertypes": [],
       "flavorText": "Inspector Hana Saye found the hidden line item under \"structural continuity\"—black mourning drapes and sealed brass drawers.",
       "set": "set2",
-      "artSha256": "2fa03fc1bfca240b56910dcf6808fd7b602941f13fe6e346c14e6d10a7eddc32",
+      "artSha256": "63b1df14f7091258259070de5a07ecd878212083d2bbb29b851bbbfafee8ced2",
       "squareFocalCrop": [
         0.0,
         0.1286,
@@ -5042,7 +5042,7 @@
       "supertypes": [],
       "flavorText": "Ex-Directorate composite plates welded with Cinder Row chevrons—a defector who kept the armour and ditched the charter.",
       "set": "set2",
-      "artSha256": "466c1ce438d94cc1b78f75a35329b4ed7efee90c722b4741284faa1948c60f1b",
+      "artSha256": "72d24953b1d5997913204a1ddf4d23b2318ba4dc2cdbff80df7def1f39ce2803",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -5071,7 +5071,7 @@
       ],
       "flavorText": "For twenty tense minutes, Salvage Crew mortars and Civic Protection shields answered the same radio frequency.",
       "set": "set2",
-      "artSha256": "37f962d15be99e96f4f9186959a41d15899116113545a2ab529519e044082790",
+      "artSha256": "ecc6553f0018ec8cc69a1454baf2a7867c7392091d304c84eb3dc6fd9471fe49",
       "squareFocalCrop": [
         0.0,
         0.0571,
@@ -5098,7 +5098,7 @@
       "supertypes": [],
       "flavorText": "An amber beacon bolted to a scorched street barricade—proof that both sides can cooperate until the crisis ends and the badges come back out.",
       "set": "set2",
-      "artSha256": "823fe74020acf39c500d6a79d771912a435fedc93da822485b70d192bcb6dcf1",
+      "artSha256": "1d0b28df70b04b0a7c6505cb898c1df0af2553ccad94b74365622f59c4305d04",
       "squareFocalCrop": [
         0.0,
         0.0143,
@@ -5127,10 +5127,10 @@
       "supertypes": [],
       "flavorText": "\"Read every syllable aloud,\" the Witness reminded him. \"The entity on the other side of the seal certainly will.\"",
       "set": "base",
-      "artSha256": "ecf8fd82a77782db8842d94ff617c8920e72ee54d0741992b5493893ccc1ae82",
+      "artSha256": "582c6af1e14ac8fe867a02015495e213f113381650f8b79e71fb6e62b83da046",
       "squareFocalCrop": [
         0.0,
-        0.1429,
+        0.1571,
         1.0,
         0.7143
       ]
@@ -5162,7 +5162,7 @@
       "supertypes": [],
       "flavorText": "He buys distressed hospital debt at a discount and collects in favours no municipal court recognizes.",
       "set": "base",
-      "artSha256": "57d5c2c10b066b59fe35d359bccc71aa2885cc1de9d8c0ab14a5060db63faeaa",
+      "artSha256": "2fa09c518343f3e3dcfcaa6b0762f9f30223d1f82e44b04085ac66cff52a9396",
       "squareFocalCrop": [
         0.0,
         0.1143,
@@ -5192,10 +5192,10 @@
       ],
       "flavorText": "Signed in duplicate, stamped in dried crimson wax, and served without appeal.",
       "set": "base",
-      "artSha256": "f94dc07477c101e9408755392275f65f2bd6cb1c986cfc3c1acfacb38cb8c364",
+      "artSha256": "eb1d009dc51dd336ce1db3d3f64c9a7a17324c3981c6ed2f0a0e1c8445ba5f0c",
       "squareFocalCrop": [
         0.0,
-        0.0143,
+        0.2714,
         1.0,
         0.7143
       ]
@@ -7674,10 +7674,10 @@
       "supertypes": [],
       "flavorText": "Twenty sworn witnesses laid their brass keys upon the vault table—and the Threshold opened wide enough to swallow the block.",
       "set": "base",
-      "artSha256": "6c053d45bf065b2e7c10e3df75cc2ab09260a82a2c0e7d1b2c435fb911b01a8a",
+      "artSha256": "297afc5665f6d44ccdd12f1ef04e8ba0f9748d13ec8256cf0a7f7bbc9d2aca68",
       "squareFocalCrop": [
         0.0,
-        0.0143,
+        0.2286,
         1.0,
         0.7143
       ]
@@ -7700,10 +7700,10 @@
       "supertypes": [],
       "flavorText": "When twenty-five barricades ignite across the city at once, no private charter can hold the streets together.",
       "set": "base",
-      "artSha256": "ead888996e27366e7eafa35649f8393e999f1fa22a1cf080f5fba381e9b24f1b",
+      "artSha256": "797790945d5bcefdea8f5a484e03946341ba495d523d14a8a4b7b7ec4f1a9d86",
       "squareFocalCrop": [
         0.0,
-        0.0714,
+        0.1143,
         1.0,
         0.7143
       ]
@@ -7728,10 +7728,10 @@
       "supertypes": [],
       "flavorText": "Every corridor verified, every perimeter locked, every discrepancy sealed behind poured concrete—continuity achieved at total cost.",
       "set": "base",
-      "artSha256": "751d5379760c0ae900bb6e948a449497a09c97b5f68db0f126574cb18aaf9edd",
+      "artSha256": "bcb8fdd041fb2d5ced483fdf9454634e96f5cfb448c1499e27f16b9247522562",
       "squareFocalCrop": [
         0.0,
-        0.0143,
+        0.1143,
         1.0,
         0.7143
       ]
@@ -8205,30 +8205,30 @@
   ],
   "tokenArt": {
     "token/Bat.png": {
-      "artSha256": "efca59bdad2ae38da2c38bbc2d8323558910a5cc84f5653b522187a596d27462",
+      "artSha256": "bc392405f74dc777b979c6c573451a8f0a1c0e1d3f23a3e47eeee1f52f11fa59",
       "squareFocalCrop": [
         0.0,
-        0.0149,
+        0.2429,
         1.0,
-        0.75
+        0.7143
       ]
     },
     "token/Insect.png": {
-      "artSha256": "3f384c6d0411ded1af4ad7d5ba2c7223e5d49539dbbe3ba1a4e0d3b567d87019",
+      "artSha256": "8107dfac1edd3720a2c40128e73236d1d32e4fec38e7c582fb438bc8c60e2bc0",
       "squareFocalCrop": [
         0.0,
-        0.0149,
+        0.0143,
         1.0,
-        0.75
+        0.7143
       ]
     },
     "token/Zombie.png": {
-      "artSha256": "22206040e86e6c1b4e5eecb1962347f1f2ffb3c0b54c9d8dbbac84f2e66e892e",
+      "artSha256": "800cd4a45b440f272f7cffcc54dd1c00ca65cfbddd3b78b0c40f5033a4c1bbf2",
       "squareFocalCrop": [
         0.0,
-        0.0149,
+        0.0143,
         1.0,
-        0.744
+        0.7143
       ]
     }
   }

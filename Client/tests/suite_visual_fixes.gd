@@ -261,4 +261,132 @@ static func run(ctx):
 		and int(ProjectSettings.get_setting("gui/theme/default_font_hinting")) == 1,
 		"Fix 17: project.godot uses grayscale AA and light hinting for crisp WebGL2 font rendering")
 
+	# 21. OMEN-ART-005: Solid black missing-art fallback & retired placeholders/Spell nameplates.
+	var missing_card = _make_unit("art005-missing", "Nonexistent Card Art 005", "base", "3", GS.Types.Knowledge.BLUE, 2, 3, false, "Hand")
+	var missing_view = GS.CardScene.instantiate()
+	ctx.root.add_child(missing_view)
+	missing_view.setup(missing_card)
+	var missing_art := missing_view.find_child("Artwork", true, false) as TextureRect
+	var missing_img := missing_art.texture.get_image() if missing_art != null and missing_art.texture != null else null
+	ctx.expect(missing_img != null and missing_img.get_pixel(0, 0) == Color.BLACK
+		and missing_art.modulate == Color.WHITE
+		and bool(missing_art.get_meta("missing_art_fallback", false)),
+		"OMEN-ART-005: Missing card art renders a clean solid black background")
+	ctx.expect(not ResourceLoader.exists("res://assets/card-components/Nameplates/Spell/Colorless.png", "Texture2D"),
+		"OMEN-ART-005: Legacy Nameplates/Spell/ directory is retired")
+	missing_view.queue_free()
+
+	# 22. OMEN-ART-005: Token art normalized to exact 750x1050 (5:7).
+	for tok_name in ["Bat", "Insect", "Zombie"]:
+		var tok_tex = CS.get_card_image("token", tok_name)
+		ctx.expect(tok_tex != null and tok_tex.get_width() == 750 and tok_tex.get_height() == 1050,
+			"OMEN-ART-005: Token %s.png resolves at exact 750x1050" % tok_name)
+
+	# 23. OMEN-ART-005: All 16 OMEN card backs resolve at 750x1050 (default + 5 mono + 10 dual-faction).
+	ctx.expect(GS.card_back_path == "res://assets/card-backs/omen_default_card_back.png",
+		"OMEN-ART-005: GameState card_back_path points to omen_default_card_back.png")
+	var all_card_back_ids := [
+		"default", "parallax", "strain", "covenant", "ash", "aegis",
+		"bg", "bp", "br", "by", "gp", "gr", "gy", "pr", "py", "ry",
+	]
+	var all_backs_ok := true
+	for cb_id in all_card_back_ids:
+		var cb_tex := GS.get_card_back_texture(cb_id, "")
+		if cb_tex == null or cb_tex.get_width() != 750 or cb_tex.get_height() != 1050:
+			all_backs_ok = false
+			break
+	ctx.expect(all_backs_ok, "OMEN-ART-005: All 16 OMEN card backs load at exact 750x1050")
+
+	# 24. OMEN-ART-005: 7 Rank Tier Emblems wire into RankBadgePanel.
+	var rank_panel_cls = preload("res://src/MainMenu/RankBadgePanel.gd")
+	var rank_panel = rank_panel_cls.new()
+	ctx.root.add_child(rank_panel)
+	var all_ranks_ok := true
+	for tier_name in ["Initiate", "Operative", "Analyst", "Warden", "Arbiter", "Sovereign", "Apex"]:
+		var r_tex: Texture2D = rank_panel_cls.tier_emblem_texture(tier_name)
+		if r_tex == null or r_tex.get_width() != 256 or r_tex.get_height() != 256:
+			all_ranks_ok = false
+			break
+	rank_panel.apply_rank_summary(
+		{"tier": "Apex", "division": "I", "rating": 2150, "wins": 42, "losses": 12, "provisional": false},
+		{"tier": "Warden", "division": "II", "rating": 1620, "wins": 18, "losses": 9, "provisional": false}
+	)
+	var c_row_emblem := rank_panel.find_child("ConstructedRow", true, false).find_child("TierEmblem", true, false) as TextureRect
+	var d_row_emblem := rank_panel.find_child("DraftRow", true, false).find_child("TierEmblem", true, false) as TextureRect
+	ctx.expect(all_ranks_ok and is_instance_valid(c_row_emblem) and c_row_emblem.texture != null
+		and c_row_emblem.texture.resource_path.ends_with("rank_apex.png")
+		and is_instance_valid(d_row_emblem) and d_row_emblem.texture != null
+		and d_row_emblem.texture.resource_path.ends_with("rank_warden.png"),
+		"OMEN-ART-005: All 7 Rank Tier Emblems load and wire into RankBadgePanel rows")
+	rank_panel.queue_free()
+
+	# 25. OMEN-ART-005: Run Trophy & Eliminated Crests wire into TournamentRuns completion modal.
+	var runs_view = load("res://src/Runs/TournamentRuns.tscn").instantiate()
+	runs_view.auto_connect = false
+	ctx.root.add_child(runs_view)
+	await ctx.get_tree().process_frame
+	runs_view.show_completion_modal({"format": "constructed", "status": "COMPLETED_TROPHY", "wins": 7, "losses": 1, "matches_played": 8})
+	var trophy_ok := is_instance_valid(runs_view.completion_crest_rect) and runs_view.completion_crest_rect.texture != null and runs_view.completion_crest_rect.texture.resource_path.ends_with("run_trophy_crest.png")
+	runs_view.show_completion_modal({"format": "draft", "status": "ELIMINATED", "wins": 2, "losses": 3, "matches_played": 5})
+	var elim_ok := is_instance_valid(runs_view.completion_crest_rect) and runs_view.completion_crest_rect.texture != null and runs_view.completion_crest_rect.texture.resource_path.ends_with("run_eliminated_crest.png")
+	ctx.expect(trophy_ok and elim_ok, "OMEN-ART-005: TournamentRuns completion modal displays Trophy and Eliminated crests")
+	runs_view.queue_free()
+
+	# 26. OMEN-ART-005: 15 Character Avatars load and activate EnergyDisplay AvatarContainer.
+	var avatar_cls = preload("res://src/GameBoard/PlayerAvatar.gd")
+	var all_avatars_ok: bool = avatar_cls.AVATAR_ORDER.size() == 15
+	for aid in avatar_cls.AVATAR_ORDER:
+		var a_tex: Texture2D = avatar_cls.get_avatar_texture(aid)
+		if a_tex == null or a_tex.get_width() != 256 or a_tex.get_height() != 256:
+			all_avatars_ok = false
+			break
+	var prev_avatar := O.player_avatar_id
+	O.set_player_avatar_id("selene_voss", false)
+	var ed_player = load("res://src/GameBoard/EnergyDisplay.tscn").instantiate()
+	ed_player.name = "PlayerEnergyDisplay"
+	ctx.root.add_child(ed_player)
+	var ed_opp = load("res://src/GameBoard/EnergyDisplay.tscn").instantiate()
+	ed_opp.name = "OpponentEnergyDisplay"
+	ctx.root.add_child(ed_opp)
+	await ctx.get_tree().process_frame
+	var p_cont := ed_player.find_child("AvatarContainer", true, false) as Control
+	var p_rect := ed_player.find_child("Avatar", true, false) as TextureRect
+	var o_rect := ed_opp.find_child("Avatar", true, false) as TextureRect
+	ctx.expect(all_avatars_ok and is_instance_valid(p_cont) and p_cont.visible
+		and is_instance_valid(p_rect) and p_rect.texture != null and p_rect.texture.resource_path.ends_with("avatar_selene_voss.png")
+		and is_instance_valid(o_rect) and o_rect.texture != null and str(o_rect.get_meta("avatar_id", "")) != "selene_voss",
+		"OMEN-ART-005: All 15 character avatars load, activate EnergyDisplay AvatarContainer, and distinguish player vs opponent")
+	O.set_player_avatar_id(prev_avatar, false)
+	ed_player.queue_free()
+	ed_opp.queue_free()
+
+	# 27. OMEN-ART-005: All 10 dual-color hybrid Borders/ frames resolve in CardScript.
+	var hybrid_pairs := [
+		[GS.Types.Knowledge.BLUE, GS.Types.Knowledge.GREEN, "Parallax-Strain"],
+		[GS.Types.Knowledge.BLUE, GS.Types.Knowledge.PURPLE, "Parallax-Covenant"],
+		[GS.Types.Knowledge.BLUE, GS.Types.Knowledge.RED, "Parallax-Ash"],
+		[GS.Types.Knowledge.BLUE, GS.Types.Knowledge.YELLOW, "Parallax-Aegis"],
+		[GS.Types.Knowledge.GREEN, GS.Types.Knowledge.PURPLE, "Strain-Covenant"],
+		[GS.Types.Knowledge.GREEN, GS.Types.Knowledge.RED, "Strain-Ash"],
+		[GS.Types.Knowledge.GREEN, GS.Types.Knowledge.YELLOW, "Strain-Aegis"],
+		[GS.Types.Knowledge.PURPLE, GS.Types.Knowledge.RED, "Covenant-Ash"],
+		[GS.Types.Knowledge.PURPLE, GS.Types.Knowledge.YELLOW, "Covenant-Aegis"],
+		[GS.Types.Knowledge.RED, GS.Types.Knowledge.YELLOW, "Ash-Aegis"],
+	]
+	var all_hybrids_ok := true
+	var hybrid_view = GS.CardScene.instantiate()
+	ctx.root.add_child(hybrid_view)
+	for pair in hybrid_pairs:
+		var hc = _make_unit("hyb-" + str(pair[2]), "Cinder Militant", "base", "3", pair[0], 3, 3, false, "Hand")
+		var k2 = hc.add_knowledgeCost()
+		k2.set_knowledge(pair[1])
+		k2.set_count(1)
+		hybrid_view.setup(hc)
+		var f_node := hybrid_view.find_child("FactionFrame", true, false) as TextureRect
+		if f_node == null or f_node.texture == null or not f_node.texture.resource_path.ends_with("/Borders/" + str(pair[2]) + ".png"):
+			all_hybrids_ok = false
+			break
+	ctx.expect(all_hybrids_ok, "OMEN-ART-005: All 10 dual-color hybrid Borders/ frames resolve on dual-faction cards")
+	hybrid_view.queue_free()
+
 	await ctx.get_tree().process_frame

@@ -86,6 +86,23 @@ const CARD_ZONES = ["PlayerHand", "PlayerUnitArea", "PlayerAssetArea", "PlayerDi
 func _find_board_node(node_name: String):
 	return find_child(node_name, true, false)
 
+func _on_board_theme_changed(_theme_id: String = "") -> void:
+	_apply_deck_card_backs()
+
+func _apply_deck_card_backs() -> void:
+	var tex := GS.get_card_back_texture(O.card_back_accent_id, O.theme_id)
+	if tex == null:
+		return
+	for deck_name in ["PlayerDeck", "OpponentDeck"]:
+		var deck_panel := _find_board_node(deck_name) as Control
+		if not is_instance_valid(deck_panel):
+			continue
+		var sb := deck_panel.get_theme_stylebox("panel")
+		if sb is StyleBoxTexture:
+			var dup := (sb as StyleBoxTexture).duplicate() as StyleBoxTexture
+			dup.texture = tex
+			deck_panel.add_theme_stylebox_override("panel", dup)
+
 func _ready():
 	# The profile socket finds or starts a match; its response then opens the
 	# match socket. Tutorial mode supplies local snapshots through the same view.
@@ -96,6 +113,9 @@ func _ready():
 	GS.close_connections()
 	_match_loading_started_msec = Time.get_ticks_msec()
 	_apply_reference_board_composition()
+	_apply_deck_card_backs()
+	if not O.theme_changed.is_connected(_on_board_theme_changed):
+		O.theme_changed.connect(_on_board_theme_changed)
 	SFX.reset_match()
 	SFX.set_board_damage_presentation_active(true)
 	if tutorial_mode:
@@ -1725,6 +1745,8 @@ func _format_clock(time_msec: int) -> String:
 	return preload("res://src/GameBoard/BoardPlayerPresentation.gd").format_clock(time_msec)
 
 func _exit_tree():
+	if O.theme_changed.is_connected(_on_board_theme_changed):
+		O.theme_changed.disconnect(_on_board_theme_changed)
 	_state_revision += 1
 	SFX.set_board_damage_presentation_active(false)
 	SocialStateStore.clear_spectator_session()

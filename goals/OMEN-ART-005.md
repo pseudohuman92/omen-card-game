@@ -1,7 +1,7 @@
 # Goal: OMEN-ART-005 — OMEN UI/Cosmetic Art Pack, Token/Placeholder Cleanup & Final 74-Card 750×1050 Polish
 
 - **Goal ID:** `OMEN-ART-005`
-- **Status:** `Approved / Queued (Wave 11B)` (scope approved by user 2026-12-11: full UI/Cosmetic Art Pack + token/placeholder/test/`Nameplates/Spell/` cleanup + ALL 74 remaining sub-750×1050 cards [6 `<700px` + 68 `700×980`] standardized to `750×1050` Dark Low Fantasy PNGs)
+- **Status:** `Completed (Local Verified; ready for merge)` (scope approved by user 2026-12-11: full UI/Cosmetic Art Pack + token/placeholder/test/`Nameplates/Spell/` cleanup + ALL 74 remaining sub-750×1050 cards [6 `<700px` + 68 `700×980`] standardized to `750×1050` Dark Low Fantasy PNGs)
 - **Priority:** `P1`
 - **Branch:** `work/omen-art-005`
 - **Dependencies:** `OMEN-ART-003` (done), `OMEN-CARD-VARIANTS-001` (done), `OMEN-STORE-001` (done), `OMEN-UI-ASSETS-001`
@@ -31,6 +31,13 @@
 
 ## Acceptance Criteria
 
-- [ ] `Card Art/test/` and all placeholder card art (`Card Art/placeholders/` & client placeholder fallbacks) removed, `token/` normalized to `5:7`, zero `Spell` placeholder/nameplate refs remain, and missing card art renders a clean solid black background (`artwork_audit.py --strict` & `client_asset_audit.py` pass).
-- [ ] OMEN default + 5 mono + 10 hybrid card backs, 7 Rank Emblems, Run Trophy crests, 15 player avatars, and 10 hybrid card borders render cleanly in-client (`xvfb-run -a` inspected).
-- [ ] All 272/272 catalog cards are exact `750×1050` RGB full-bleed PNGs passing `artwork_audit.py --strict` (`missing=0`, `orphaned=0`, `exact_duplicates=0`, `issues=0`) and full Client/Python tests.
+- [x] `Card Art/test/` and all placeholder card art (`Card Art/placeholders/` & client placeholder fallbacks) removed, `token/` normalized to `5:7`, zero `Spell` placeholder/nameplate refs remain, and missing card art renders a clean solid black background (`artwork_audit.py --strict` & `client_asset_audit.py` pass).
+- [x] OMEN default + 5 mono + 10 hybrid card backs, 7 Rank Emblems, Run Trophy crests, 15 player avatars, and 10 hybrid card borders render cleanly in-client (`xvfb-run -a` inspected).
+- [x] All 272/272 catalog cards are exact `750×1050` RGB full-bleed PNGs passing `artwork_audit.py --strict` (`missing=0`, `orphaned=0`, `exact_duplicates=0`, `issues=0`) and full Client/Python tests.
+
+## Verification Log (2026-12-12)
+
+- `python3 Scripts/artwork_audit.py --strict`: PASS (`total=272`, `existing=272`, `missing=0`, `orphaned=0`, `exact_duplicates=0`, `issues=0`, `sizes={(750, 1050): 272}`, `variants=5`, `variant_duplicates=0`).
+- `python3 Scripts/client_asset_audit.py`: PASS (`total=394`, `decode_failed=0`, `missing_keyword_icons=0`, `missing_type_icons=0`, `missing_nameplate_types=0`, `missing_combat_text_icons=0`).
+- `python3 .agents/scripts/goal_ctl.py verify OMEN-ART-005 --cwd /tmp/omen-wt/omen-art-005`: PASS (`python=98/98`, `server=1621/1621`, all 11 headless Client suites PASS, `integration:full=146/146`).
+- `xvfb-run -a godot --path Client --rendering-driver opengl3 res://tests/art_pack_005_visual_check.tscn`: PASS (`art_pack_showcase.png` & `runs_crest_modal.png` visually inspected: 7 Rank Emblems in `RankBadgePanel`, Run Trophy Crest in `TournamentRuns`, 15 Avatars activating `EnergyDisplay`, hybrid card borders, OMEN card backs, and solid `Color.BLACK` missing-art fallback).

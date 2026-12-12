@@ -2,6 +2,80 @@ extends PanelContainer
 
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 
+const AVATAR_DIR := "res://assets/ui/avatars/"
+const DEFAULT_AVATAR_ID := "corin_hale"
+const AVATAR_ORDER: Array[String] = [
+	"corin_hale",
+	"edda_vale",
+	"elian_rusk",
+	"hana_saye",
+	"ilya_sorn",
+	"jax_orin",
+	"mara_vey",
+	"mina_sol",
+	"nadi_rahal",
+	"nera_quill",
+	"oren_vale",
+	"rhea_calder",
+	"sable_korr",
+	"selene_voss",
+	"tomas_reed",
+]
+const AVATAR_NAMES: Dictionary = {
+	"corin_hale": "Corin Hale",
+	"edda_vale": "Edda Vale",
+	"elian_rusk": "Elian Rusk",
+	"hana_saye": "Hana Saye",
+	"ilya_sorn": "Ilya Sorn",
+	"jax_orin": "Jax Orin",
+	"mara_vey": "Mara Vey",
+	"mina_sol": "Mina Sol",
+	"nadi_rahal": "Nadi Rahal",
+	"nera_quill": "Nera Quill",
+	"oren_vale": "Oren Vale",
+	"rhea_calder": "Rhea Calder",
+	"sable_korr": "Sable Korr",
+	"selene_voss": "Selene Voss",
+	"tomas_reed": "Tomas Reed",
+}
+
+static var _avatar_texture_cache: Dictionary = {}
+
+static func sanitize_avatar_id(avatar_id: String) -> String:
+	var clean := avatar_id.strip_edges().to_lower()
+	return clean if AVATAR_NAMES.has(clean) else DEFAULT_AVATAR_ID
+
+static func get_avatar_display_name(avatar_id: String) -> String:
+	return str(AVATAR_NAMES.get(sanitize_avatar_id(avatar_id), "Corin Hale"))
+
+static func get_avatar_path(avatar_id: String) -> String:
+	return AVATAR_DIR + "avatar_" + sanitize_avatar_id(avatar_id) + ".png"
+
+static func get_avatar_texture(avatar_id: String) -> Texture2D:
+	var cid := sanitize_avatar_id(avatar_id)
+	if _avatar_texture_cache.has(cid):
+		return _avatar_texture_cache[cid]
+	var path := get_avatar_path(cid)
+	if ResourceLoader.exists(path, "Texture2D"):
+		var tex := load(path) as Texture2D
+		if tex != null:
+			_avatar_texture_cache[cid] = tex
+			return tex
+	return null
+
+static func avatar_id_for_player(player_id: String, is_local_player: bool, preferred_local_id: String = "") -> String:
+	var local_id := sanitize_avatar_id(preferred_local_id) if not preferred_local_id.is_empty() else DEFAULT_AVATAR_ID
+	if is_local_player:
+		return local_id
+	var seed_str := player_id.strip_edges()
+	if seed_str.is_empty():
+		seed_str = "opponent"
+	var idx := absi(seed_str.hash()) % AVATAR_ORDER.size()
+	var chosen := AVATAR_ORDER[idx]
+	if chosen == local_id:
+		chosen = AVATAR_ORDER[(idx + 1) % AVATAR_ORDER.size()]
+	return chosen
+
 var hover = false
 var _base_panel_style: StyleBox
 var _last_visual_state = -1

@@ -72,6 +72,16 @@ const CARD_FRAME_OPENING_BY_NAME = {
 	"Factionless": Rect2(0.082, 0.096, 0.837, 0.827),
 	"Parallax": Rect2(0.065, 0.081, 0.870, 0.843),
 	"Strain": Rect2(0.084, 0.082, 0.831, 0.841),
+	"Parallax-Strain": Rect2(0.061, 0.073, 0.855, 0.857),
+	"Parallax-Covenant": Rect2(0.061, 0.073, 0.877, 0.842),
+	"Parallax-Ash": Rect2(0.061, 0.073, 0.875, 0.875),
+	"Parallax-Aegis": Rect2(0.061, 0.073, 0.880, 0.873),
+	"Strain-Covenant": Rect2(0.076, 0.074, 0.862, 0.841),
+	"Strain-Ash": Rect2(0.076, 0.074, 0.859, 0.873),
+	"Strain-Aegis": Rect2(0.076, 0.074, 0.865, 0.871),
+	"Covenant-Ash": Rect2(0.061, 0.107, 0.875, 0.840),
+	"Covenant-Aegis": Rect2(0.061, 0.107, 0.880, 0.838),
+	"Ash-Aegis": Rect2(0.066, 0.095, 0.875, 0.850),
 }
 const DEFAULT_SQUARE_FOCAL_CROP := Rect2(0.0, 0.06, 1.0, 5.0 / 7.0)
 const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
@@ -80,6 +90,7 @@ var _downloaded_art_textures: Dictionary = {}
 var _variant_art_textures: Dictionary = {}
 var _printed_stats: Dictionary = {}
 var _square_focal_crops: Dictionary = {}
+var _missing_art_texture: Texture2D = null
 
 func _ready():
 	# Bundled catalogue may not exist in a clean checkout. The downloader
@@ -170,16 +181,30 @@ func set_stat_label(label: Label, value: int, card, stat: String) -> void:
 func _resolve_card_frame_name(card) -> String:
 	if card == null:
 		return "Factionless"
+	var present := {}
 	var knowledge_cost = card.get_knowledgeCost()
-	if knowledge_cost != null and not knowledge_cost.is_empty():
-		var color = to_knowledge_string(knowledge_cost[0].get_knowledge())
-		return CARD_FRAME_BY_COLOR.get(color, "Factionless")
-	if _resolve_nameplate_type(card) == "Tome":
+	if knowledge_cost != null:
+		for group in knowledge_cost:
+			if group.get_count() > 0:
+				var code := str(to_knowledge_string(group.get_knowledge()))
+				if not code.is_empty():
+					present[code] = true
+	if present.is_empty() and _resolve_nameplate_type(card) == "Tome":
 		var study_text: String = str(card.get_description()).get_slice("\n", 0)
 		for code in NAMEPLATE_COLOR_ORDER:
 			if study_text.contains("{" + code + "}"):
-				return CARD_FRAME_BY_COLOR.get(code, "Factionless")
-	return "Factionless"
+				present[code] = true
+	var factions: PackedStringArray = []
+	for code in NAMEPLATE_COLOR_ORDER:
+		if present.has(code) and factions.size() < 2:
+			factions.append(CARD_FRAME_BY_COLOR[code])
+	if factions.is_empty():
+		return "Factionless"
+	if factions.size() == 2:
+		var hybrid_name := "-".join(factions)
+		if CARD_FRAME_OPENING_BY_NAME.has(hybrid_name):
+			return hybrid_name
+	return factions[0]
 
 func set_card_frame(card_view, card):
 	if card_view == null:
@@ -301,15 +326,16 @@ func get_card_image(set_name, card_name, art_variant_id: String = ""):
 	_downloaded_art_textures[cached_path] = texture
 	return texture
 
-func get_placeholder_image(type):
-	var path := "res://assets/card-images/placeholders/" + str(type) + ".png"
-	if ResourceLoader.exists(path, "Texture2D"):
-		return load(path)
-	if type == "Action":
-		var action_fallback := "res://assets/card-images/placeholders/Spell.png"
-		if ResourceLoader.exists(action_fallback, "Texture2D"):
-			return load(action_fallback)
-	return load("res://assets/card-images/placeholders/Asset.png")
+func get_missing_art_texture() -> Texture2D:
+	if _missing_art_texture != null:
+		return _missing_art_texture
+	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	img.fill(Color.BLACK)
+	_missing_art_texture = ImageTexture.create_from_image(img)
+	return _missing_art_texture
+
+func get_placeholder_image(_type = "") -> Texture2D:
+	return get_missing_art_texture()
 
 func to_knowledge_string(knowledge):
 	match knowledge:
@@ -419,18 +445,13 @@ func set_stylebox_knowledge_color(field, node, color):
 		elif style_box is StyleBoxFlat:
 			style_box.bg_color = color)
 
-func _resolve_placeholder_type(card) -> String:
-	for subtype in card.get_subtypes():
-		if ResourceLoader.exists("res://assets/card-images/placeholders/" + str(subtype) + ".png", "Texture2D"):
-			return str(subtype)
-	var types = card.get_types()
-	return str(types[0]) if not types.is_empty() else "Asset"
-
 func _resolve_nameplate_type(card) -> String:
 	var types = card.get_types()
 	for type in NAMEPLATE_TYPES:
 		if types.has(type):
 			return type
+	if types.has("Spell"):
+		return "Action"
 	for type in types:
 		if ResourceLoader.exists(NAMEPLATE_DIR + str(type) + "/Colorless.png", "Texture2D"):
 			return str(type)
@@ -477,18 +498,18 @@ func load_card_image(c):
 		image = get_card_image("token", c.card.get_name())
 		if image != null:
 			resolved_set = "token"
-	var tint = Color.WHITE
-	var is_placeholder := false
+	var tint := Color.WHITE
+	var is_missing_art := false
 	if image == null:
-		image = get_placeholder_image(_resolve_placeholder_type(c.card))
-		tint = Color.GRAY
-		is_placeholder = true
-	if not is_placeholder and _is_square_card_view(c):
+		image = get_missing_art_texture()
+		is_missing_art = true
+	if not is_missing_art and _is_square_card_view(c):
 		image = _apply_square_focal_crop(image, resolved_set, str(c.card.get_name()))
 	set_card_art(art_node, image, tint)
 	if is_instance_valid(art_node):
 		art_node.set_meta("resolved_art_variant_id", used_variant)
-		art_node.set_meta("square_focal_cropped", not is_placeholder and _is_square_card_view(c))
+		art_node.set_meta("missing_art_fallback", is_missing_art)
+		art_node.set_meta("square_focal_cropped", not is_missing_art and _is_square_card_view(c))
 
 func _ensure_foil_node(card_image: Control, node_name: String, is_rim: bool) -> ColorRect:
 	var overlay = card_image.get_node_or_null(node_name) as ColorRect
@@ -785,7 +806,7 @@ func setup_card(n, card=null):
 				n.find_child("Ability").set_text_custom(ability_text, card.get_name())
 	else:
 		var art_node = n.find_child("Artwork")
-		CS.set_card_art(art_node, load(GS.card_back_path))
+		CS.set_card_art(art_node, GS.get_card_back_texture(O.card_back_accent_id, O.theme_id))
 		if art_node is CanvasItem:
 			(art_node as CanvasItem).modulate = O.get_card_back_modulate()
 		if is_instance_valid(art_node):

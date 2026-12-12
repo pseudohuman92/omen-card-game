@@ -5,7 +5,7 @@
 [ext_resource type="StyleBox" uid="uid://cjylp6j4h6fb3" path="res://src/Themes/PlayerDisplay.tres" id="4_oeguh"]
 [ext_resource type="Script" uid="uid://b0pmtb5fwbngg" path="res://src/GameBoard/DiscardPile.gd" id="5_ccn7t"]
 [ext_resource type="Script" uid="uid://2bvk4qh46ojp" path="res://src/GameBoard/CardContainer.gd" id="6_b5knn"]
-[ext_resource type="Texture2D" uid="uid://wy2v3a4ku5g0" path="res://assets/card-backs/Visitor_All_Factions_Card_Back(2).png" id="7_k5ecn"]
+[ext_resource type="Texture2D" path="res://assets/card-backs/omen_default_card_back.png" id="7_k5ecn"]
 [ext_resource type="Script" uid="uid://1xnqrdexuvl0" path="res://src/GameBoard/DropArea.gd" id="8_82ntk"]
 [ext_resource type="PackedScene" uid="uid://dpjjtpkohrwke" path="res://src/GameBoard/KnowledgeDisplay.tscn" id="9_i3v6k"]
 [ext_resource type="Script" uid="uid://cg4oib2lkfbyb" path="res://src/GameBoard/KnowledgeDisplay.gd" id="10_wn45f"]
