@@ -125,7 +125,7 @@ public class OmenCards001BlueMechanicsRegressionTest extends OmenCards001TestSup
         assertEquals(3, enemy.getHealth());
 
         // Undiscounted Action (cost 1 == printed 1) must NOT trigger Singularity Protocol damage.
-        AcceleratedLearning learning = f.hand(new AcceleratedLearning(g, a.getId()), a);
+        AcceleratedCalibration learning = f.hand(new AcceleratedCalibration(g, a.getId()), a);
         g.playCard(a.getId(), learning.getId(), new Arraylist<>());
         assertEquals(3, enemy.getHealth());
         resolveTop();

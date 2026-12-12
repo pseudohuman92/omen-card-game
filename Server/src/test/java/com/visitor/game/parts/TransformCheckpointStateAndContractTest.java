@@ -6,7 +6,7 @@ import com.visitor.game.events.TypedObserver;
 import com.visitor.game.events.TestFacts;
 
 import com.visitor.game.PendingTransform;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -45,7 +45,7 @@ public class TransformCheckpointStateAndContractTest {
 
     @Test public void registryFreeFailedCheckpointRetainsSourceAndQueuedRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant source = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
                     "base.ExperimentalDrone", "base.PredictiveDrone")));
@@ -59,7 +59,7 @@ public class TransformCheckpointStateAndContractTest {
 
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant card = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
             f.game.enqueuePendingTransform(request);
             // Production installs the source-owned executor by default; explicitly
@@ -76,10 +76,10 @@ public class TransformCheckpointStateAndContractTest {
     }
     @Test public void gameExecutesInjectedFormDefinitionAtPhaseCheckpoint() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant card = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             f.game.setTransformCheckpointExecutor(new com.visitor.game.TransformCheckpointTransaction(
                     f.game, pending -> new com.visitor.game.TransformFormDefinition(
-                            pending.destinationId(), new Stormtrooper(f.game, pending.card().controller),
+                            pending.destinationId(), new CinderMilitant(f.game, pending.card().controller),
                             java.util.Collections.emptyList(), java.util.Collections.emptyList()))::execute);
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
                     card, "base.ExperimentalDrone", "base.PredictiveDrone")));
@@ -254,8 +254,8 @@ public class TransformCheckpointStateAndContractTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.AlphaPredator source = f.play(
                     new com.visitor.sets.base.AlphaPredator(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper attachment = f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.CinderMilitant attachment = f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game, f.player.getId()), f.player);
             java.util.concurrent.atomic.AtomicBoolean legal = new java.util.concurrent.atomic.AtomicBoolean(true);
             java.util.concurrent.atomic.AtomicInteger removed = new java.util.concurrent.atomic.AtomicInteger();
             attachment.setAttachable(target -> legal.get() && target.getId().equals(source.getId()),

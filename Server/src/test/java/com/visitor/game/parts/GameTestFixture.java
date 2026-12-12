@@ -93,8 +93,8 @@ public final class GameTestFixture implements AutoCloseable {
 
     public GameTestFixture(Game game) {
         this.game = game;
-        player = new Player(game, "player", new String[]{"20;base.Stormtrooper"});
-        opponent = new Player(game, "opponent", new String[]{"20;base.Stormtrooper"});
+        player = new Player(game, "player", new String[]{"20;base.CinderMilitant"});
+        opponent = new Player(game, "opponent", new String[]{"20;base.CinderMilitant"});
         game.addPlayers(player, opponent);
         player.clock.pause();
         opponent.clock.pause();

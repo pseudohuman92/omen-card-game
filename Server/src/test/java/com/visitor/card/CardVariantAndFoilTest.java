@@ -20,8 +20,8 @@ import com.visitor.server.GameServer;
 import com.visitor.server.GeneralEndpoint;
 import com.visitor.server.SessionRegistry;
 import com.visitor.server.TournamentRunValidator;
-import com.visitor.sets.base.NuclearBlast;
-import com.visitor.sets.base.OptimalPrimo;
+import com.visitor.sets.base.AlchemicalCataclysm;
+import com.visitor.sets.base.DirectorateApexRig;
 import com.visitor.sets.base.ProbabilityEngine;
 import org.junit.After;
 import org.junit.Before;
@@ -84,11 +84,11 @@ public class CardVariantAndFoilTest {
 
     private static String[] legal45RedDeckWithVariants(String... overrides) {
         List<String> list = new ArrayList<>(Arrays.asList(
-                "3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-                "3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-                "3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-                "3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-                "3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire"
+                "3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+                "3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+                "3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+                "3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+                "3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine"
         ));
         for (int i = 0; i < overrides.length && i < list.size(); i++) {
             if (overrides[i] != null) {
@@ -103,9 +103,9 @@ public class CardVariantAndFoilTest {
         List<String> flagshipIds = Arrays.asList(
                 "base.OracleofSingularity",
                 "base.ApexPredator",
-                "base.PactAscendant",
-                "base.NuclearBlast",
-                "base.OptimalPrimo"
+                "base.ExaltedPactkeeper",
+                "base.AlchemicalCataclysm",
+                "base.DirectorateApexRig"
         );
         assertEquals(5, CardVariantRegistry.allArtVariants().size());
         Path variantsDir = Paths.get("..", "Card Art", "variants").toAbsolutePath().normalize();
@@ -132,7 +132,7 @@ public class CardVariantAndFoilTest {
 
     @Test
     public void allFiveFoilStylesSerializeAndRoundTripOnCardPWithoutGameplayMutation() throws Exception {
-        Card standard = new OptimalPrimo(game, p1.getId());
+        Card standard = new DirectorateApexRig(game, p1.getId());
         Types.CardP stdMsg = standard.toCardMessage().build();
         assertEquals("", stdMsg.getArtVariantId());
         assertEquals(Types.FoilStyle.STANDARD, stdMsg.getFoilStyle());
@@ -144,7 +144,7 @@ public class CardVariantAndFoilTest {
                 Types.FoilStyle.ETCHED_GOLD,
                 Types.FoilStyle.VOID_FOIL
         }) {
-            Card variant = new OptimalPrimo(game, p1.getId());
+            Card variant = new DirectorateApexRig(game, p1.getId());
             variant.setCosmeticVariant("alt_01", style);
             Types.CardP msg = variant.toCardMessage().build();
             Types.CardP decoded = Types.CardP.parseFrom(msg.toByteArray());
@@ -170,7 +170,7 @@ public class CardVariantAndFoilTest {
 
     @Test
     public void unknownUnsafeAndMalformedVariantSpecsFallBackGracefullyToStandard() {
-        Card card = new NuclearBlast(game, p1.getId());
+        Card card = new AlchemicalCataclysm(game, p1.getId());
         for (String badArt : new String[]{"unknown_99", "../secret", "alt/01", "alt;01", "  ", null}) {
             card.setCosmeticVariant(badArt, Types.FoilStyle.ETCHED_GOLD);
             assertEquals("Invalid art must fall back to empty standard for: " + badArt, "", card.getArtVariantId());
@@ -181,13 +181,13 @@ public class CardVariantAndFoilTest {
         assertEquals(Types.FoilStyle.STANDARD, card.getFoilStyle());
 
         // Card with no registered alt art accepts all foil styles while safely dropping unknown art IDs.
-        Card storm = HelperFunctions.createCard(game, p1.getId(), "base.Stormtrooper");
+        Card storm = HelperFunctions.createCard(game, p1.getId(), "base.CinderMilitant");
         storm.setCosmeticVariant("alt_01", Types.FoilStyle.VOID_FOIL);
         assertEquals("", storm.getArtVariantId());
         assertEquals(Types.FoilStyle.VOID_FOIL, storm.getFoilStyle());
 
         // Deck construction with unknown variant token never crashes and cleanly degrades to standard.
-        Deck degraded = new Deck(game, p1.getId(), new String[]{"1;base.NuclearBlast|art=missing_99,foil=NOT_A_FOIL"});
+        Deck degraded = new Deck(game, p1.getId(), new String[]{"1;base.AlchemicalCataclysm|art=missing_99,foil=NOT_A_FOIL"});
         assertEquals(1, degraded.size());
         assertEquals("", degraded.get(0).getArtVariantId());
         assertEquals(Types.FoilStyle.STANDARD, degraded.get(0).getFoilStyle());
@@ -197,16 +197,16 @@ public class CardVariantAndFoilTest {
     public void constructedLegalityStrictlyEnforces3CopyCapAcrossMixedVariantsAndFoils() {
         // 1 standard + 1 alt_01 + 1 alt_01+VOID_FOIL = 3 copies -> LEGAL
         List<String> mixedLegal = new ArrayList<>(Arrays.asList(legal45RedDeckWithVariants()));
-        mixedLegal.set(0, "1;base.NuclearBlast");
-        mixedLegal.add("1;base.NuclearBlast|art=alt_01");
-        mixedLegal.add("1;base.NuclearBlast|art=alt_01,foil=VOID_FOIL");
+        mixedLegal.set(0, "1;base.AlchemicalCataclysm");
+        mixedLegal.add("1;base.AlchemicalCataclysm|art=alt_01");
+        mixedLegal.add("1;base.AlchemicalCataclysm|art=alt_01,foil=VOID_FOIL");
         Deck.validateConstructedDecklist(mixedLegal.toArray(new String[0]));
 
         Deck built = new Deck(game, p1.getId(), mixedLegal.toArray(new String[0]));
         assertEquals(45, built.size());
         int stdCount = 0, altOnlyCount = 0, altVoidCount = 0;
         for (Card c : built) {
-            if ("base.NuclearBlast".equals(c.getCanonicalCardId())) {
+            if ("base.AlchemicalCataclysm".equals(c.getCanonicalCardId())) {
                 if (c.getArtVariantId().isEmpty() && c.getFoilStyle() == Types.FoilStyle.STANDARD) stdCount++;
                 else if ("alt_01".equals(c.getArtVariantId()) && c.getFoilStyle() == Types.FoilStyle.STANDARD) altOnlyCount++;
                 else if ("alt_01".equals(c.getArtVariantId()) && c.getFoilStyle() == Types.FoilStyle.VOID_FOIL) altVoidCount++;
@@ -218,7 +218,7 @@ public class CardVariantAndFoilTest {
 
         // Adding a 4th copy of NuclearBlast with a different foil must be REJECTED!
         List<String> mixedIllegal = new ArrayList<>(mixedLegal);
-        mixedIllegal.add("1;base.NuclearBlast|foil=ETCHED_GOLD");
+        mixedIllegal.add("1;base.AlchemicalCataclysm|foil=ETCHED_GOLD");
         assertThrows(IllegalArgumentException.class,
                 () -> Deck.validateConstructedDecklist(mixedIllegal.toArray(new String[0])));
     }
@@ -226,24 +226,24 @@ public class CardVariantAndFoilTest {
     @Test
     public void bo3SideboardRunAndDraftValidatorsEnforceCanonicalLimitsAcrossVariants() {
         // BO3-1A: 2 alt-art in Main + 1 foil in Sideboard = 3 combined -> LEGAL
-        String[] main = legal45RedDeckWithVariants("2;base.NuclearBlast|art=alt_01,foil=BRUSHED_METAL", null);
+        String[] main = legal45RedDeckWithVariants("2;base.AlchemicalCataclysm|art=alt_01,foil=BRUSHED_METAL", null);
         // Add 1 card so main stays >= 45
         List<String> mainList = new ArrayList<>(Arrays.asList(main));
-        mainList.add("1;base.AmmoFactory");
-        String[] sbLegal = new String[]{"1;base.NuclearBlast|foil=PRISM_SHEEN"};
+        mainList.add("1;base.SalvageOrdnanceShop");
+        String[] sbLegal = new String[]{"1;base.AlchemicalCataclysm|foil=PRISM_SHEEN"};
         Bo3SideboardValidator.ValidatedDeckConfig cfg =
                 Bo3SideboardValidator.validateConstructedRegistration(mainList.toArray(new String[0]), sbLegal);
-        assertEquals(Integer.valueOf(3), cfg.combinedPool.get("base.NuclearBlast"));
+        assertEquals(Integer.valueOf(3), cfg.combinedPool.get("base.AlchemicalCataclysm"));
 
         // 2 in Main + 2 in Sideboard across different variants = 4 combined -> REJECTED
-        String[] sbOver = new String[]{"2;base.NuclearBlast|art=alt_01,foil=ETCHED_GOLD"};
+        String[] sbOver = new String[]{"2;base.AlchemicalCataclysm|art=alt_01,foil=ETCHED_GOLD"};
         assertThrows(IllegalArgumentException.class,
                 () -> Bo3SideboardValidator.validateConstructedRegistration(mainList.toArray(new String[0]), sbOver));
 
         // TournamentRunValidator accepts 3 mixed copies and rejects 4 mixed copies
         List<String> runValid = TournamentRunValidator.validateAndNormalizeConstructedDeck(mainList.toArray(new String[0]));
         assertFalse(runValid.isEmpty());
-        mainList.add("2;base.NuclearBlast|foil=VOID_FOIL");
+        mainList.add("2;base.AlchemicalCataclysm|foil=VOID_FOIL");
         assertThrows(IllegalArgumentException.class,
                 () -> TournamentRunValidator.validateAndNormalizeConstructedDeck(mainList.toArray(new String[0])));
 
@@ -252,23 +252,23 @@ public class CardVariantAndFoilTest {
                 () -> new Deck(game, p1.getId(), new String[]{"1;base.OracleofSingularity|art=alt_01,foil=VOID_FOIL"}));
         // Malformed extra semicolon remains rejected
         assertThrows(IllegalArgumentException.class,
-                () -> new Deck(game, p1.getId(), new String[]{"1;base.NuclearBlast;extra"}));
+                () -> new Deck(game, p1.getId(), new String[]{"1;base.AlchemicalCataclysm;extra"}));
     }
 
     @Test
     public void deckExportRoundTripPreservesLegacyFormatForStandardAndSpecsForVariants() {
-        Deck stdDeck = new Deck(game, p1.getId(), new String[]{"2;base.NuclearBlast", "1;base.Stormtrooper"});
-        assertEquals(Arrays.asList("2;base.NuclearBlast", "1;base.Stormtrooper"), stdDeck.toDeckList());
+        Deck stdDeck = new Deck(game, p1.getId(), new String[]{"2;base.AlchemicalCataclysm", "1;base.CinderMilitant"});
+        assertEquals(Arrays.asList("2;base.AlchemicalCataclysm", "1;base.CinderMilitant"), stdDeck.toDeckList());
 
         Deck varDeck = new Deck(game, p1.getId(), new String[]{
-                "1;base.NuclearBlast",
-                "1;base.NuclearBlast|art=alt_01,foil=ETCHED_GOLD",
-                "1;base.Stormtrooper|foil=BRUSHED_METAL"
+                "1;base.AlchemicalCataclysm",
+                "1;base.AlchemicalCataclysm|art=alt_01,foil=ETCHED_GOLD",
+                "1;base.CinderMilitant|foil=BRUSHED_METAL"
         });
         List<String> exported = varDeck.toDeckList();
-        assertTrue(exported.contains("1;base.NuclearBlast"));
-        assertTrue(exported.contains("1;base.NuclearBlast|art=alt_01,foil=ETCHED_GOLD"));
-        assertTrue(exported.contains("1;base.Stormtrooper|foil=BRUSHED_METAL"));
+        assertTrue(exported.contains("1;base.AlchemicalCataclysm"));
+        assertTrue(exported.contains("1;base.AlchemicalCataclysm|art=alt_01,foil=ETCHED_GOLD"));
+        assertTrue(exported.contains("1;base.CinderMilitant|foil=BRUSHED_METAL"));
 
         Deck restored = new Deck(game, p1.getId(), exported.toArray(new String[0]));
         assertEquals(exported, restored.toDeckList());
@@ -277,7 +277,7 @@ public class CardVariantAndFoilTest {
     @Test
     public void entitlementSeamEnforcesOwnershipOnStoreGatedVariants() {
         CardVariantRegistry.ArtVariantDefinition storeGated = new CardVariantRegistry.ArtVariantDefinition(
-                "base.NuclearBlast", "store_exclusive_02",
+                "base.AlchemicalCataclysm", "store_exclusive_02",
                 "Store Exclusive — Fallout Prototype",
                 "Alchemical Cataclysm__store_exclusive_02.png",
                 "sku_store_cataclysm_02",
@@ -288,18 +288,18 @@ public class CardVariantAndFoilTest {
 
         // Without ownership, selection falls back to standard and isSelectionOwned returns false.
         assertFalse(CardVariantRegistry.isSelectionOwned(
-                "base.NuclearBlast", "store_exclusive_02", Types.FoilStyle.STANDARD, playerId, Collections.emptySet()));
+                "base.AlchemicalCataclysm", "store_exclusive_02", Types.FoilStyle.STANDARD, playerId, Collections.emptySet()));
         CardVariantRegistry.CardVariantSpec unownedNorm = CardVariantRegistry.normalizeForCard(
-                "base.NuclearBlast", "store_exclusive_02", Types.FoilStyle.ETCHED_GOLD, playerId, Collections.emptySet());
+                "base.AlchemicalCataclysm", "store_exclusive_02", Types.FoilStyle.ETCHED_GOLD, playerId, Collections.emptySet());
         assertEquals("", unownedNorm.artVariantId);
         assertEquals(Types.FoilStyle.ETCHED_GOLD, unownedNorm.foilStyle);
 
         // Granting ownership via either ownership key or store SKU unlocks the variant cleanly.
         Set<String> ownedBySku = Collections.singleton("sku:sku_store_cataclysm_02");
         assertTrue(CardVariantRegistry.isSelectionOwned(
-                "base.NuclearBlast", "store_exclusive_02", Types.FoilStyle.VOID_FOIL, playerId, ownedBySku));
+                "base.AlchemicalCataclysm", "store_exclusive_02", Types.FoilStyle.VOID_FOIL, playerId, ownedBySku));
         CardVariantRegistry.CardVariantSpec ownedNorm = CardVariantRegistry.normalizeForCard(
-                "base.NuclearBlast", "store_exclusive_02", Types.FoilStyle.VOID_FOIL, playerId, ownedBySku);
+                "base.AlchemicalCataclysm", "store_exclusive_02", Types.FoilStyle.VOID_FOIL, playerId, ownedBySku);
         assertEquals("store_exclusive_02", ownedNorm.artVariantId);
         assertEquals(Types.FoilStyle.VOID_FOIL, ownedNorm.foilStyle);
     }
@@ -313,17 +313,17 @@ public class CardVariantAndFoilTest {
         InMemoryPersistenceProvider mem = new InMemoryPersistenceProvider();
         mem.profiles().upsert(PlayerProfileRecord.newProfile(playerId, "Archivist", 1000L));
         mem.profiles().grantCardVariantOwnership(playerId, "sku:sku_store_test", 1500L);
-        mem.profiles().updateCardVariantPreference(playerId, "base.NuclearBlast", "alt_01|ETCHED_GOLD", 2000L);
+        mem.profiles().updateCardVariantPreference(playerId, "base.AlchemicalCataclysm", "alt_01|ETCHED_GOLD", 2000L);
         mem.profiles().updateCardVariantPreference(playerId, "base.OracleofSingularity", "alt_01|VOID_FOIL", 2100L);
 
         PlayerProfileRecord memLoaded = mem.profiles().findById(playerId).orElseThrow(AssertionError::new);
         assertTrue(memLoaded.ownedCardVariants.contains("sku:sku_store_test"));
-        assertEquals("alt_01|ETCHED_GOLD", memLoaded.selectedCardVariants.get("base.NuclearBlast"));
+        assertEquals("alt_01|ETCHED_GOLD", memLoaded.selectedCardVariants.get("base.AlchemicalCataclysm"));
         assertEquals("alt_01|VOID_FOIL", memLoaded.selectedCardVariants.get("base.OracleofSingularity"));
 
         // Clearing back to standard removes the preference entry cleanly
-        mem.profiles().updateCardVariantPreference(playerId, "base.NuclearBlast", "", 2200L);
-        assertFalse(mem.profiles().findById(playerId).get().selectedCardVariants.containsKey("base.NuclearBlast"));
+        mem.profiles().updateCardVariantPreference(playerId, "base.AlchemicalCataclysm", "", 2200L);
+        assertFalse(mem.profiles().findById(playerId).get().selectedCardVariants.containsKey("base.AlchemicalCataclysm"));
 
         // 2. DynamoDB repositories (offline fake DynamoDbClient) round-trip + legacy record compatibility
         Map<String, Map<String, AttributeValue>> store = new ConcurrentHashMap<>();
@@ -365,19 +365,19 @@ public class CardVariantAndFoilTest {
         assertTrue(legacyLoaded.selectedCardVariants.isEmpty());
 
         // Write & reload variant preferences and ownership via DynamoDB
-        ddbProfiles.grantCardVariantOwnership(playerId, "art:base.OptimalPrimo:alt_01", 3000L);
-        ddbProfiles.updateCardVariantPreference(playerId, "base.OptimalPrimo", "alt_01|BRUSHED_METAL", 3100L);
+        ddbProfiles.grantCardVariantOwnership(playerId, "art:base.DirectorateApexRig:alt_01", 3000L);
+        ddbProfiles.updateCardVariantPreference(playerId, "base.DirectorateApexRig", "alt_01|BRUSHED_METAL", 3100L);
         PlayerProfileRecord ddbLoaded = ddbProfiles.findById(playerId).orElseThrow(AssertionError::new);
-        assertTrue(ddbLoaded.ownedCardVariants.contains("art:base.OptimalPrimo:alt_01"));
-        assertEquals("alt_01|BRUSHED_METAL", ddbLoaded.selectedCardVariants.get("base.OptimalPrimo"));
+        assertTrue(ddbLoaded.ownedCardVariants.contains("art:base.DirectorateApexRig:alt_01"));
+        assertEquals("alt_01|BRUSHED_METAL", ddbLoaded.selectedCardVariants.get("base.DirectorateApexRig"));
 
         // SavedDeckRecord variant specs round-trip via DynamoDbDeckRepository
-        Map<String, String> deckSpecs = Collections.singletonMap("base.NuclearBlast", "alt_01|PRISM_SHEEN");
+        Map<String, String> deckSpecs = Collections.singletonMap("base.AlchemicalCataclysm", "alt_01|PRISM_SHEEN");
         ddbDecks.save(new SavedDeckRecord(playerId, deckId, "Foil Ash",
-                Arrays.asList("3;base.NuclearBlast|art=alt_01,foil=PRISM_SHEEN"),
+                Arrays.asList("3;base.AlchemicalCataclysm|art=alt_01,foil=PRISM_SHEEN"),
                 Collections.emptyList(), deckSpecs, 4000L, 4000L));
         SavedDeckRecord loadedDeck = ddbDecks.findById(playerId, deckId).orElseThrow(AssertionError::new);
-        assertEquals("alt_01|PRISM_SHEEN", loadedDeck.cardVariantSpecs.get("base.NuclearBlast"));
+        assertEquals("alt_01|PRISM_SHEEN", loadedDeck.cardVariantSpecs.get("base.AlchemicalCataclysm"));
     }
 
     @Test
@@ -406,7 +406,7 @@ public class CardVariantAndFoilTest {
         assertEquals(Types.FoilStyle.ETCHED_GOLD, p2Dest.getFoilStyle());
 
         // freshCopy preserves cosmetic variant and foil style.
-        OptimalPrimo rig = new OptimalPrimo(game, p1.getId());
+        DirectorateApexRig rig = new DirectorateApexRig(game, p1.getId());
         rig.setCosmeticVariant("alt_01", Types.FoilStyle.PRISM_SHEEN);
         Card copy = rig.freshCopy(p1.getId());
         assertEquals("alt_01", copy.getArtVariantId());
@@ -415,7 +415,7 @@ public class CardVariantAndFoilTest {
 
     @Test
     public void deltaSyncAndHiddenZoneSecurityPreserveVariantsWithoutLeakingHiddenHands() {
-        Card c = new OptimalPrimo(game, p1.getId());
+        Card c = new DirectorateApexRig(game, p1.getId());
         c.zone = Game.Zone.Hand;
         c.setCosmeticVariant("alt_01", Types.FoilStyle.ETCHED_GOLD);
         p1.hand.add(c);
@@ -450,8 +450,8 @@ public class CardVariantAndFoilTest {
             UUID sessionId = issued.record.sessionId;
 
             // Save preferences via GameServer API
-            server.setCardVariantPreference(sessionId, "Collector", "base.NuclearBlast", "alt_01", Types.FoilStyle.ETCHED_GOLD);
-            server.setCardVariantPreference(sessionId, "Collector", "base.Stormtrooper", "", Types.FoilStyle.BRUSHED_METAL);
+            server.setCardVariantPreference(sessionId, "Collector", "base.AlchemicalCataclysm", "alt_01", Types.FoilStyle.ETCHED_GOLD);
+            server.setCardVariantPreference(sessionId, "Collector", "base.CinderMilitant", "", Types.FoilStyle.BRUSHED_METAL);
 
             // Collection response decorates those cards and includes all 5 flagship catalog entries
             ServerMessages.GetCollectionResponse collection = server.buildCollectionResponse(sessionId).build();
@@ -472,13 +472,13 @@ public class CardVariantAndFoilTest {
             // Wire message round-trip for SetCardVariantPreference and CardVariantsResponse
             ClientMessages.ClientMessage req = ClientMessages.ClientMessage.newBuilder()
                     .setSetCardVariantPreference(ClientMessages.SetCardVariantPreference.newBuilder()
-                            .setCardId("base.OptimalPrimo")
+                            .setCardId("base.DirectorateApexRig")
                             .setArtVariantId("alt_01")
                             .setFoilStyle(Types.FoilStyle.VOID_FOIL))
                     .build();
             ClientMessages.ClientMessage decodedReq = ClientMessages.ClientMessage.parseFrom(req.toByteArray());
             assertEquals(ClientMessages.ClientMessage.PayloadCase.SETCARDVARIANTPREFERENCE, decodedReq.getPayloadCase());
-            assertEquals("base.OptimalPrimo", decodedReq.getSetCardVariantPreference().getCardId());
+            assertEquals("base.DirectorateApexRig", decodedReq.getSetCardVariantPreference().getCardId());
             assertEquals("alt_01", decodedReq.getSetCardVariantPreference().getArtVariantId());
             assertEquals(Types.FoilStyle.VOID_FOIL, decodedReq.getSetCardVariantPreference().getFoilStyle());
         } catch (Exception ex) {

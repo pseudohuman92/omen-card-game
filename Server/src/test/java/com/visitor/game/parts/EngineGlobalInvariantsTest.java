@@ -34,7 +34,7 @@ import com.visitor.protocol.Types.Knowledge;
 import com.visitor.server.GameEndpoint;
 import com.visitor.server.GameServer;
 import com.visitor.server.GeneralEndpoint;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import com.visitor.sets.test.Attacher;
 import org.junit.Test;
 
@@ -500,7 +500,7 @@ public class EngineGlobalInvariantsTest {
     @Test
     public void slowActionsAndStudiesAreIllegalWhileTypedTriggersAreOnStack() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Unit slowUnit = f.hand(new Stormtrooper(f.game, f.player.getId()), f.player);
+            Unit slowUnit = f.hand(new CinderMilitant(f.game, f.player.getId()), f.player);
             Cantrip fastSpell = f.hand(new Cantrip(f.game, "FastPing", 0, new CounterMap<>(), "", f.player.getId()) {}, f.player);
             f.player.addEnergy(2, false);
             f.player.addKnowledge(new CounterMap<>(RED, 2));
@@ -661,8 +661,8 @@ public class EngineGlobalInvariantsTest {
     @Test
     public void clientActionsAreRejectedWhileOptionalReplacementDecisionIsSuspended() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper target = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant source = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant target = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             target.addAttackAndHealth(0, 3, false);
 
             UUID abilityId = UUID.randomUUID();
@@ -1430,8 +1430,8 @@ public class EngineGlobalInvariantsTest {
         for (long seed : seeds) {
             Random rng = new Random(seed);
             try (Game game = new Game()) {
-                Player p1 = new Player(game, "p1", new String[]{"24;base.Stormtrooper"});
-                Player p2 = new Player(game, "p2", new String[]{"24;base.Stormtrooper"});
+                Player p1 = new Player(game, "p1", new String[]{"24;base.CinderMilitant"});
+                Player p2 = new Player(game, "p2", new String[]{"24;base.CinderMilitant"});
                 game.addPlayers(p1, p2);
                 p1.clock.pause();
                 p2.clock.pause();

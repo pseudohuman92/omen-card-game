@@ -14,8 +14,8 @@ import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Predicates;
 import com.visitor.protocol.Types;
-import com.visitor.sets.base.ShieldBarrage;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.BarrierDischarge;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -438,7 +438,7 @@ public class EffectOrderingTest {
 
     @Test public void failedActivationClearsUnexecutedTargetGroups() {
         Game game=f.game;
-        Card source=f.play(new Stormtrooper(game,f.player.getId()),f.player);
+        Card source=f.play(new CinderMilitant(game,f.player.getId()),f.player);
         Card target=f.player.hand.get(0);
         ActivatedAbility ability=new ActivatedAbility(game,source,0,"fixture");
         ability.addAbility("fail",() -> { throw new IllegalStateException("fixture"); },true);
@@ -661,10 +661,10 @@ public class EffectOrderingTest {
 
     @Test public void shieldBarrageRemovesShieldsBeforeCalculatingDamage() {
         f.player.addEnergy(1,false); f.player.addKnowledge(new CounterMap<>(YELLOW,1));
-        Card ally=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
-        Card enemy=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+        Card ally=f.play(new CinderMilitant(f.game,f.player.getId()),f.player);
+        Card enemy=f.play(new CinderMilitant(f.game,f.opponent.getId()),f.opponent);
         enemy.setHealth(10); ally.addShield(4,false);
-        Card spell=f.hand(new ShieldBarrage(f.game,f.player.getId()),f.player);
+        Card spell=f.hand(new BarrierDischarge(f.game,f.player.getId()),f.player);
         List<Types.Targeting> groups=spell.toCardMessage().getPlayable().getPlayTargetsList();
         assertEquals("Remove all shields from ally unit.",groups.get(0).getTargetMessage());
         Arraylist<Types.TargetSelection> selections=new Arraylist<>();

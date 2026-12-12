@@ -27,7 +27,7 @@ public class NeuralAnalyst extends Unit {
                     getTransformProgress().creditEvent(1);
                     if (getTransformProgress().reached(3))
                         game.enqueuePendingTransform(new PendingTransform(this,
-                                "base.NeuralAnalyst", "base.NeuralAscendant"));
+                                "base.NeuralAnalyst", "base.NeuralSavant"));
                 }));
         addObserver(TypedObserver.on(this, TypedFacts.KnowledgeGained.class, e -> zone == Base.Zone.Play && controller.equals(e.playerId()), e -> {
                     int bonus = game.getKnowledgeCount(controller, BLUE) >= 5 ? 2 : 1;
@@ -36,7 +36,7 @@ public class NeuralAnalyst extends Unit {
     }
 
     @Override public com.visitor.card.Card createTransformDestination() {
-        return new NeuralAscendant(game, controller);
+        return new NeuralSavant(game, controller);
     }
 
 }

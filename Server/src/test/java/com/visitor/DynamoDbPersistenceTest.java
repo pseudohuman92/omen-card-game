@@ -179,8 +179,8 @@ public class DynamoDbPersistenceTest {
         UUID d1 = UUID.randomUUID();
         UUID d2 = UUID.randomUUID();
 
-        decks.save(new SavedDeckRecord(playerId, d1, "Ash Aggro", Arrays.asList("3;base.Stormtrooper"), 100L, 100L));
-        decks.save(new SavedDeckRecord(playerId, d2, "Aegis Control", Arrays.asList("3;base.Barracks"), 200L, 300L));
+        decks.save(new SavedDeckRecord(playerId, d1, "Ash Aggro", Arrays.asList("3;base.CinderMilitant"), 100L, 100L));
+        decks.save(new SavedDeckRecord(playerId, d2, "Aegis Control", Arrays.asList("3;base.StrikeCellSafehouse"), 200L, 300L));
 
         List<SavedDeckRecord> list = decks.listByPlayer(playerId);
         assertEquals(2, list.size());
@@ -287,9 +287,9 @@ public class DynamoDbPersistenceTest {
             UUID d2 = UUID.randomUUID();
             UUID dOther = UUID.randomUUID();
 
-            decks.save(new SavedDeckRecord(p1, d1, "Deck One", Arrays.asList("3;base.Stormtrooper", "3;base.Barracks"), 100L, 150L));
-            decks.save(new SavedDeckRecord(p1, d2, "Deck Two", Arrays.asList("3;base.FlameStrike"), 200L, 250L));
-            decks.save(new SavedDeckRecord(p2, dOther, "Other Player Deck", Arrays.asList("3;base.Prefire"), 300L, 300L));
+            decks.save(new SavedDeckRecord(p1, d1, "Deck One", Arrays.asList("3;base.CinderMilitant", "3;base.StrikeCellSafehouse"), 100L, 150L));
+            decks.save(new SavedDeckRecord(p1, d2, "Deck Two", Arrays.asList("3;base.IncendiaryStrike"), 200L, 250L));
+            decks.save(new SavedDeckRecord(p2, dOther, "Other Player Deck", Arrays.asList("3;base.IncendiaryDoctrine"), 300L, 300L));
 
             assertEquals(3, fake.tableCount("test_decks"));
             List<SavedDeckRecord> p1Decks = decks.listByPlayer(p1);

@@ -1,7 +1,7 @@
 # Goal: OMEN-ENGINE-005 — Full Set 2 & Set 1 Card DSL Migration & Legacy Container Retirement
 
 - **Goal ID:** `OMEN-ENGINE-005`
-- **Status:** `Approved / Queued (Wave 11A — Parallel with UI-ASSETS-001)` (approved by user 2026-12-11)
+- **Status:** `In Progress — Ready for Merge (Wave 11A — Parallel with UI-ASSETS-001)` (approved by user 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-engine-005`
 - **Dependencies:** `OMEN-ENGINE-003` (done), `OMEN-INFRA-001` (done), `OMEN-OPS-001`
@@ -12,6 +12,7 @@
   - `Server/src/main/java/com/visitor/game/`
   - `Server/src/main/java/com/visitor/helpers/`
   - `Server/src/main/java/com/visitor/server/`
+  - `Server/src/main/java/com/visitor/store/`
   - `Server/src/test/java/com/visitor/`
   - `Guides/omen_cards.json`
   - `Client/decks/`
@@ -33,7 +34,15 @@
 
 ## Acceptance Criteria
 
-- [ ] All 272 cards audited against `Guides/omen_cards.json`; all metadata, ability/trigger/keyword semantics, and Java card class-name disparities fixed cleanly with updated references across `Server/`, `Guides/omen_cards.json`, `Client/decks/`, `Card Art/`, and `Website/`, backed by an automated parity test.
-- [ ] All 67 `set2.*` cards (and targeted boilerplate `base.*` cards) migrated to `com.visitor.card.dsl.*` with zero unintended gameplay drift.
-- [ ] Legacy `Hashmap`, `UUIDHelper`, dead `Draft.addLastCards()`, and flagged core TODOs retired cleanly.
-- [ ] Pass full Server (`mvn -B -o test`), Python (`Scripts/artwork_audit.py --strict`, `test_*.py`), and `--port 0` Integration verification suites.
+- [x] All 272 cards audited against `Guides/omen_cards.json`; all metadata, ability/trigger/keyword semantics, and Java card class-name disparities fixed cleanly with updated references across `Server/`, `Guides/omen_cards.json`, `Client/decks/`, `Card Art/`, and `Website/`, backed by an automated parity test (`CardCatalogMetadataParityTest` + 100 legacy card ID aliases in `HelperFunctions`).
+- [x] All 67 `set2.*` cards (67/67) and targeted boilerplate `base.*` cards (31/205) migrated to `com.visitor.card.dsl.*` with zero unintended gameplay drift.
+- [x] Legacy `Hashmap`, `UUIDHelper`, dead `Draft.addLastCards()`, and flagged core TODOs (`Card.java`, `ActivatedAbility.java`) retired cleanly.
+- [x] Pass full Server (`mvn -B -o test`), Python (`Scripts/artwork_audit.py --strict`, `test_*.py`), and `--port 0` Integration verification suites.
+
+## Verification Log (2026-12-12)
+
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py server` -> **PASS** (`tests=1621, failures=0, errors=0, skipped=0`)
+- `python3 Scripts/artwork_audit.py --strict` -> **PASS** (exit 0; 272 cards + 5 variants, 0 issues, 0 duplicates)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python` -> **PASS** (`tests=98, failures=0, errors=0, skipped=0`)
+- `python3 Scripts/run_backend_integration.py --root . --report /tmp/engine005_int.json --port 0 --scenario full` -> **PASS** (`import=passed, server=passed, checks=146, failures=0`)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py client` (`regression`, `menu_and_assets`, `tutorial_flow`) -> **PASS**; note `client:deck_collection` (11 checks) and `client:draft_builder` (1 check) have expected pre-rename legacy ID assertions in `Client/tests/{suite_deck_collection.gd,suite_draft_builder.gd}` and `Client/src/{GlobalScripts/CardVariantCatalog.gd,Store/StoreState.gd,Store/Store.gd,DeckBuilder/DeckBuilder.gd,GlobalScripts/GameState.gd}` (intentionally untouched to remain 100% write-disjoint from parallel `OMEN-UI-ASSETS-001`; sync post-merge).

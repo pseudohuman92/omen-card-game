@@ -77,7 +77,7 @@ public class OmenBalance002RegressionTest extends OmenCards001TestSupport {
 
     @Test
     public void prickIsRedOneCostFastForkedUnitPing() {
-        Prick prick = new Prick(g, a.getId());
+        CheapShot prick = new CheapShot(g, a.getId());
         assertEquals(1, prick.getPrintedCost());
         assertEquals(1, prick.knowledge.getOrDefault(RED, 0).intValue());
         assertFalse(prick.isColorless());
@@ -119,7 +119,7 @@ public class OmenBalance002RegressionTest extends OmenCards001TestSupport {
         Card enemyAsset = new PredictionTerminal(g, b.getId());
         putInPlay(b.getId(), enemyAsset);
 
-        CalculatedErasure disp = new CalculatedErasure(g, a.getId());
+        SpatialDisplacement disp = new SpatialDisplacement(g, a.getId());
         assertEquals(1, disp.getKeywordValue(Insight));
         giveKnowledge(a.getId(), BLUE, 3); // 1 excess Blue -> Insight reduces 3 -> 2
         assertEquals(2, disp.getCost());
@@ -384,7 +384,7 @@ public class OmenBalance002RegressionTest extends OmenCards001TestSupport {
         assertEquals(None, d2.zone);
         assertEquals(hpBefore + 2, a.damagable.getHealth());
 
-        Card ally = new Stormtrooper(g, a.getId());
+        Card ally = new CinderMilitant(g, a.getId());
         putInPlay(a.getId(), ally);
         int handBefore = a.hand.size();
         SanctuaryQuarantine sq = new SanctuaryQuarantine(g, a.getId());
@@ -405,7 +405,7 @@ public class OmenBalance002RegressionTest extends OmenCards001TestSupport {
     @Test
     public void fortifyArmoredSurvivorAndBastionEvolutionTriggerOnShieldAbsorb() {
         ArmoredSurvivor survivor = new ArmoredSurvivor(g, a.getId());
-        BastionEvolution bioarmor = new BastionEvolution(g, a.getId());
+        ReactiveBioarmor bioarmor = new ReactiveBioarmor(g, a.getId());
         putInPlay(a.getId(), survivor);
         putInPlay(a.getId(), bioarmor);
 
@@ -533,7 +533,7 @@ public class OmenBalance002RegressionTest extends OmenCards001TestSupport {
 
     @Test
     public void blueHybridReworksAndAltWinThresholdsWork() {
-        CalculatedAssault ba = new CalculatedAssault(g, a.getId());
+        BallisticAnalysis ba = new BallisticAnalysis(g, a.getId());
         assertTrue(ba.hasType(Card.CardType.Asset));
         assertEquals(3, ba.getPrintedCost());
 

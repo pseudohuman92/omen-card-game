@@ -2,7 +2,7 @@ package com.visitor.sets.set2;
 
 import com.visitor.card.types.Tome;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.CounterMap;
+import com.visitor.card.dsl.KnowledgeCost;
 import java.util.UUID;
 import static com.visitor.protocol.Types.Knowledge.*;
 
@@ -11,8 +11,8 @@ public final class RitesofRuin extends Tome {
     public RitesofRuin(Game game, UUID owner) {
         super(game, "Rites of Ruin", "Study: Gain {P} or {R}. Create a Desperate Bargain in your hand.", owner,
                 (player, regular, knowledge) -> {
-                    game.putTo(player.getId(), new LastCredit(game, player.getId()), Game.Zone.Hand);
+                    game.putTo(player.getId(), new DesperateBargain(game, player.getId()), Game.Zone.Hand);
                 });
-        this.knowledge = new CounterMap<>(PURPLE, 1).add(RED, 1);
+        this.knowledge = KnowledgeCost.of(PURPLE, 1, RED, 1);
     }
 }

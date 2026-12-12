@@ -53,7 +53,7 @@ public class DebtLifecycleTest {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
             UUID player = fixture.player.getId();
-            com.visitor.card.Card spell = new com.visitor.sets.base.Stormtrooper(game, player);
+            com.visitor.card.Card spell = new com.visitor.sets.base.CinderMilitant(game, player);
             spell.addKeyword(com.visitor.card.Card.Keyword.Debt, 3, false);
             assertEquals(0, game.getDebtDue(player));
             // Cancellation before resolution incurs no Debt.
@@ -61,12 +61,12 @@ public class DebtLifecycleTest {
             spell.zone = Base.Zone.Stack;
             spell.resolve();
             assertEquals(3, game.getDebtDue(player));
-            com.visitor.card.Card cancelled = new com.visitor.sets.base.Stormtrooper(game, player);
+            com.visitor.card.Card cancelled = new com.visitor.sets.base.CinderMilitant(game, player);
             cancelled.addKeyword(com.visitor.card.Card.Keyword.Debt, 4, false);
             cancelled.zone = Base.Zone.Discard_Pile;
             cancelled.resolve();
             assertEquals(3, game.getDebtDue(player));
-            com.visitor.card.Card invalidated = new com.visitor.sets.base.Stormtrooper(game, player);
+            com.visitor.card.Card invalidated = new com.visitor.sets.base.CinderMilitant(game, player);
             invalidated.addKeyword(com.visitor.card.Card.Keyword.Debt, 5, false);
             invalidated.zone = Base.Zone.None;
             invalidated.resolve();
@@ -78,7 +78,7 @@ public class DebtLifecycleTest {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
             UUID player = fixture.player.getId();
-            com.visitor.card.Card cancelled = new com.visitor.sets.base.Stormtrooper(game, player);
+            com.visitor.card.Card cancelled = new com.visitor.sets.base.CinderMilitant(game, player);
             cancelled.addKeyword(com.visitor.card.Card.Keyword.Debt, 2, false);
             game.addToStack(cancelled);
             assertEquals(1, game.stack.size());
@@ -86,7 +86,7 @@ public class DebtLifecycleTest {
             cancelled.zone = Base.Zone.Discard_Pile;
             assertEquals(0, game.getDebtDue(player));
 
-            com.visitor.card.Card invalidated = new com.visitor.sets.base.Stormtrooper(game, player);
+            com.visitor.card.Card invalidated = new com.visitor.sets.base.CinderMilitant(game, player);
             invalidated.addKeyword(com.visitor.card.Card.Keyword.Debt, 4, false);
             game.addToStack(invalidated);
             invalidated.zone = Base.Zone.None;
@@ -153,8 +153,8 @@ public class DebtLifecycleTest {
     @Test public void pactAscendantIncurrenceTriggersOnlyForController() throws Exception {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
-            com.visitor.sets.base.PactAscendant ascendant = fixture.play(
-                    new com.visitor.sets.base.PactAscendant(game, fixture.player.getId()), fixture.player);
+            com.visitor.sets.base.ExaltedPactkeeper ascendant = fixture.play(
+                    new com.visitor.sets.base.ExaltedPactkeeper(game, fixture.player.getId()), fixture.player);
             game.registerObserverCard(fixture.player.getId(), ascendant);
             fixture.player.deck.clear();
             int health = fixture.player.damagable.getHealth();

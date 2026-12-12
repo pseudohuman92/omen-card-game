@@ -1,15 +1,14 @@
 package com.visitor.sets.set2;
 
-import com.visitor.game.events.TypedFacts;
-
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
-import com.visitor.card.Card;
+import com.visitor.card.dsl.KnowledgeCost;
+import com.visitor.card.dsl.TriggerDsl;
 import com.visitor.card.types.Unit;
+import com.visitor.game.events.TypedFacts;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.CounterMap;
 import java.util.UUID;
 
 public final class MnemonicReclaimer extends Unit {
@@ -18,7 +17,7 @@ public final class MnemonicReclaimer extends Unit {
         game,
         "Mnemonic Reclaimer",
         3,
-        cost(BLUE, 1, PURPLE, 2),
+        KnowledgeCost.of(BLUE, 1, PURPLE, 2),
         "The first time each turn another allied unit dies, gain {B}.",
         2,
         3,
@@ -26,13 +25,9 @@ public final class MnemonicReclaimer extends Unit {
         owner);
     subtypes.add(Human);
     subtypes.add(Reclaimer);
-    oncePerTurn(
-        game,
-        this,
-        TypedFacts.CardDied.class,
+    TriggerDsl.onOncePerTurnInPlay(
+        game, this, TypedFacts.CardDied.class,
         event -> alliedDeath(this, event),
-        event -> {
-          game.addKnowledge(controller, new CounterMap<>(BLUE, 1));
-        });
+        event -> game.addKnowledge(controller, KnowledgeCost.blue(1)));
   }
 }

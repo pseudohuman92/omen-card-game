@@ -38,11 +38,11 @@ public final class DiscardedSpecimen extends Unit {
     private void requestTransformIfQualified() {
         if (canRequestTransform()) {
             game.enqueuePendingTransform(new PendingTransform(this,
-                    "base.DiscardedSpecimen", "base.RecoveredAberration"));
+                    "base.DiscardedSpecimen", "base.ReconstitutedSpecimen"));
         }
     }
 
     @Override public com.visitor.card.Card createTransformDestination() {
-        return new RecoveredAberration(game, controller);
+        return new ReconstitutedSpecimen(game, controller);
     }
 }

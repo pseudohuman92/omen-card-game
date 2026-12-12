@@ -231,7 +231,7 @@ public class GameInactiveZoneTransactionTest {
     @Test public void registeredMandatoryExpansionCommitsTwoRealDraws() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0),second=f.player.deck.get(1);
-            Card sourceCard=f.play(new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            Card sourceCard=f.play(new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
             com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
                     com.visitor.game.events.EventCause.Kind.RULE,null,null);
             com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
@@ -310,7 +310,7 @@ public class GameInactiveZoneTransactionTest {
     @Test public void typedDrawTriggerCapturesOnlyAfterCommittedFacts() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0);
-            Card observerCard=f.play(new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            Card observerCard=f.play(new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
             UUID abilityId=UUID.randomUUID(),sourceId=observerCard.getId();
             com.visitor.game.events.SourceSnapshot source=
                     new com.visitor.game.events.SourceSnapshot(
@@ -347,7 +347,7 @@ public class GameInactiveZoneTransactionTest {
     @Test public void rejectedTriggerCaptureCannotPublishLiveDrawOrFacts() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0);
-            Card observerCard=f.play(new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            Card observerCard=f.play(new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
             UUID abilityId=UUID.randomUUID(),sourceId=observerCard.getId();
             com.visitor.game.events.SourceSnapshot source=
                     new com.visitor.game.events.SourceSnapshot(
@@ -717,10 +717,10 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void restrictedNonlethalDamageBatchRejectsInvalidLaterTargetWithoutHealthOrEvents() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper target=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant target=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             target.addAttackAndHealth(0,3,false);
             int health=target.getHealth(),shield=target.getShield();
             f.game.executeAction(()->{
@@ -736,10 +736,10 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void restrictedNonlethalDamageBatchCommitsRealHealthAndEvents() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper target=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant target=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             target.addAttackAndHealth(0,3,false);
             int health=target.getHealth(),shield=target.getShield();
             // One point is safely nonlethal only when the unit has spare Health.
@@ -753,10 +753,10 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void restrictedDamageRejectsDetachedSourceBeforeMutation() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper target=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant target=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             target.addAttackAndHealth(0,3,false);
             int before=target.getHealth();
             f.player.playArea.remove(source);
@@ -774,12 +774,12 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void restrictedDamageRejectsDuplicateLaterTargetMembershipAtomically() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper first=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
-            com.visitor.sets.base.Stormtrooper second=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant first=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant second=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             first.addAttackAndHealth(0,3,false);
             second.addAttackAndHealth(0,3,false);
             int before=first.getHealth();
@@ -798,10 +798,10 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void restrictedDamageAllowsShieldToPreventOtherwiseLethalAmount() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper target=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant target=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             target.addShield(2,false);
             int health=target.getHealth(),shield=target.getShield();
             assertTrue(health<=2);
@@ -815,12 +815,12 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void restrictedDamageRejectsShieldInsufficientForSurvivalBeforeAnyChild() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper first=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
-            com.visitor.sets.base.Stormtrooper second=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant first=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant second=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             first.addAttackAndHealth(0,3,false);
             second.addShield(1,false);
             int health=first.getHealth(),shield=second.getShield();
@@ -837,10 +837,10 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void damageDualOutboxRejectsInvalidLaterTargetWithoutMessages() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper target=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant target=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             target.addAttackAndHealth(0,3,false);
             int health=target.getHealth();
             com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
@@ -861,10 +861,10 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void damageDualOutboxRejectsUnknownRecipientBeforeMutation() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper target=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant target=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             target.addAttackAndHealth(0,3,false);
             int health=target.getHealth();
             UUID unknown=UUID.randomUUID();
@@ -883,10 +883,10 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void damageDualOutboxPublishesMessageAfterRealDamage() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper target=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant target=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             target.addAttackAndHealth(0,3,false);
             int health=target.getHealth();
             com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
@@ -901,10 +901,10 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void damageDualOutboxRejectsNonOwnerBeforeReadingMessages() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper target=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant target=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             target.addAttackAndHealth(0,3,false);
             int before=target.getHealth();
             assertThrows(IllegalStateException.class,()->f.game.dealNonlethalCardDamageWithBufferedEffects(
@@ -917,10 +917,10 @@ public class GameInactiveZoneTransactionTest {
 
     @Test public void damageDualOutboxCopiesCallerMessagesBeforeCommit() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
-            com.visitor.sets.base.Stormtrooper source=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
-            com.visitor.sets.base.Stormtrooper target=f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.CinderMilitant source=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.CinderMilitant target=f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game,f.opponent.getId()),f.opponent);
             target.addAttackAndHealth(0,3,false);
             java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages=
                     new java.util.LinkedHashMap<>();

@@ -3,14 +3,14 @@ package com.visitor.game.parts;
 import com.visitor.game.events.TestFacts;
 
 import com.visitor.game.PendingTransform;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class TransformCheckpointCardTriggersTest {
     @Test public void queuedTransformRunsBeforePhaseAdvances() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant card = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
             assertTrue(f.game.enqueuePendingTransform(request));
             f.game.setTransformCheckpointExecutor(pending -> {
@@ -76,8 +76,8 @@ public class TransformCheckpointCardTriggersTest {
 
     @Test public void weaponsFacilityCheckpointInstallsDoomsdayArsenal() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.WeaponsDevelopmentFacility facility = f.play(
-                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ClandestineOrdnanceShop facility = f.play(
+                    new com.visitor.sets.base.ClandestineOrdnanceShop(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
@@ -157,15 +157,15 @@ public class TransformCheckpointCardTriggersTest {
             f.game.changePhase();
             assertEquals(0, f.game.pendingTransformCount());
             com.visitor.card.Card evolved = f.game.getCard(keeper.getId());
-            assertTrue(evolved instanceof com.visitor.sets.base.PactAscendant);
+            assertTrue(evolved instanceof com.visitor.sets.base.ExaltedPactkeeper);
             assertNotSame(keeper, evolved);
             assertEquals(keeper.getId(), evolved.getId());
-            assertEquals("base.PactAscendant", evolved.getTransformProgress().transformedDestination());
+            assertEquals("base.ExaltedPactkeeper", evolved.getTransformProgress().transformedDestination());
             com.visitor.card.Card copy = evolved.freshCopy(f.player.getId());
-            assertTrue(copy instanceof com.visitor.sets.base.PactAscendant);
+            assertTrue(copy instanceof com.visitor.sets.base.ExaltedPactkeeper);
             assertNotEquals(evolved.getId(), copy.getId());
             assertNotSame(evolved.getTransforming(), copy.getTransforming());
-            assertEquals("base.PactAscendant", copy.getTransformProgress().transformedDestination());
+            assertEquals("base.ExaltedPactkeeper", copy.getTransformProgress().transformedDestination());
             assertEquals("base.PactKeeper", copy.getTransforming().sourceFormId());
         }
     }
@@ -174,11 +174,11 @@ public class TransformCheckpointCardTriggersTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.AegisCommander commander = f.play(
                     new com.visitor.sets.base.AegisCommander(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper[] allies = new com.visitor.sets.base.Stormtrooper[4];
+            com.visitor.sets.base.CinderMilitant[] allies = new com.visitor.sets.base.CinderMilitant[4];
             for (int i = 0; i < allies.length; i++)
-                allies[i] = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper enemy = f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+                allies[i] = f.play(new com.visitor.sets.base.CinderMilitant(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.CinderMilitant enemy = f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             assertTrue(commander.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             allies[3].deplete();
             commander.dispatchFact(TestFacts.turnEnd(f.player.getId()));
@@ -193,19 +193,19 @@ public class TransformCheckpointCardTriggersTest {
             f.game.changePhase();
             assertEquals(0, f.game.pendingTransformCount());
             com.visitor.card.Card transformed = f.game.getCard(commander.getId());
-            assertTrue(transformed instanceof com.visitor.sets.base.AegisHighCommander);
+            assertTrue(transformed instanceof com.visitor.sets.base.AegisSectorDirector);
             assertNotSame(commander, transformed);
             assertEquals(commander.getId(), transformed.getId());
-            assertEquals("base.AegisHighCommander", transformed.getTransformProgress().transformedDestination());
+            assertEquals("base.AegisSectorDirector", transformed.getTransformProgress().transformedDestination());
         }
     }
 
     @Test public void hitTeamRequiresOpponentAttackDamageOnDistinctTurnsAndTransformsAtCheckpoint() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.HitTeam team = f.play(
-                    new com.visitor.sets.base.HitTeam(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper enemy = f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            com.visitor.sets.base.BreachCell team = f.play(
+                    new com.visitor.sets.base.BreachCell(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.CinderMilitant enemy = f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             f.game.installSourceOwnedTransforms();
             assertTrue(team.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             com.visitor.card.containers.Damage combat = new com.visitor.card.containers.Damage(2, true, true);
@@ -223,10 +223,10 @@ public class TransformCheckpointCardTriggersTest {
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card transformed = f.game.getCard(team.getId());
-            assertTrue(transformed instanceof com.visitor.sets.base.VeteranHitTeam);
+            assertTrue(transformed instanceof com.visitor.sets.base.VeteranBreachCell);
             assertNotSame(team, transformed);
             assertEquals(team.getId(), transformed.getId());
-            assertEquals("base.VeteranHitTeam", transformed.getTransformProgress().transformedDestination());
+            assertEquals("base.VeteranBreachCell", transformed.getTransformProgress().transformedDestination());
         }
     }
 
@@ -234,8 +234,8 @@ public class TransformCheckpointCardTriggersTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.RecklessMercenary mercenary = f.play(
                     new com.visitor.sets.base.RecklessMercenary(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper enemy = f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            com.visitor.sets.base.CinderMilitant enemy = f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             f.game.installSourceOwnedTransforms();
             assertTrue(mercenary.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             mercenary.dispatchFact(TestFacts.damage(
@@ -261,10 +261,10 @@ public class TransformCheckpointCardTriggersTest {
 
     @Test public void blitzRobbersCountsOnlyOpponentAttackDamageAndTransformsAtCheckpoint() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.BlitzRobbers robbers = f.play(
-                    new com.visitor.sets.base.BlitzRobbers(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper enemy = f.play(
-                    new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            com.visitor.sets.base.ShockRaiders robbers = f.play(
+                    new com.visitor.sets.base.ShockRaiders(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.CinderMilitant enemy = f.play(
+                    new com.visitor.sets.base.CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             f.game.installSourceOwnedTransforms();
             assertTrue(robbers.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             robbers.dispatchFact(TestFacts.damage(
@@ -329,7 +329,7 @@ public class TransformCheckpointCardTriggersTest {
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(analyst.getId());
-            assertTrue(evolved instanceof com.visitor.sets.base.NeuralAscendant);
+            assertTrue(evolved instanceof com.visitor.sets.base.NeuralSavant);
             assertNotSame(analyst, evolved);
             assertEquals(analyst.getId(), evolved.getId());
         }
@@ -337,9 +337,9 @@ public class TransformCheckpointCardTriggersTest {
 
     @Test public void necropainterCountsAlliedSacrificesBeforeCheckpoint() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.Necropainter painter = f.play(new com.visitor.sets.base.Necropainter(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper ally = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper enemy = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            com.visitor.sets.base.MortuaryArtist painter = f.play(new com.visitor.sets.base.MortuaryArtist(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.CinderMilitant ally = f.play(new com.visitor.sets.base.CinderMilitant(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.CinderMilitant enemy = f.play(new com.visitor.sets.base.CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             f.game.installSourceOwnedTransforms();
             painter.dispatchFact(TestFacts.sacrifice(enemy));
             assertEquals(0, painter.getTransformProgress().total());
@@ -347,7 +347,7 @@ public class TransformCheckpointCardTriggersTest {
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(painter.getId());
-            assertTrue(evolved instanceof com.visitor.sets.base.SoulPainter);
+            assertTrue(evolved instanceof com.visitor.sets.base.SoulSculptor);
             assertNotSame(painter, evolved);
             assertEquals(painter.getId(), evolved.getId());
         }
@@ -355,9 +355,9 @@ public class TransformCheckpointCardTriggersTest {
 
     @Test public void assassinCountsEnemyCombatKillsByAlliedDeadlyUnits() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.Assassin assassin = f.play(new com.visitor.sets.base.Assassin(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Assassin ally = f.play(new com.visitor.sets.base.Assassin(f.game, f.player.getId()), f.player);
-            com.visitor.sets.base.Assassin enemy = f.play(new com.visitor.sets.base.Assassin(f.game, f.opponent.getId()), f.opponent);
+            com.visitor.sets.base.ThresholdAssassin assassin = f.play(new com.visitor.sets.base.ThresholdAssassin(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ThresholdAssassin ally = f.play(new com.visitor.sets.base.ThresholdAssassin(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ThresholdAssassin enemy = f.play(new com.visitor.sets.base.ThresholdAssassin(f.game, f.opponent.getId()), f.opponent);
             f.game.installSourceOwnedTransforms();
             assertTrue(assassin.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             assassin.dispatchFact(TestFacts.death(enemy));
@@ -370,7 +370,7 @@ public class TransformCheckpointCardTriggersTest {
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(assassin.getId());
-            assertTrue(evolved instanceof com.visitor.sets.base.Deathbringer);
+            assertTrue(evolved instanceof com.visitor.sets.base.SwornExecutioner);
             assertNotSame(assassin, evolved);
             assertEquals(assassin.getId(), evolved.getId());
         }
@@ -379,9 +379,9 @@ public class TransformCheckpointCardTriggersTest {
     @Test public void alphaPredatorRequiresTwoDistinctEnemyCombatKills() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.AlphaPredator predator = f.play(new com.visitor.sets.base.AlphaPredator(f.game, f.player.getId()), f.player);
-            Stormtrooper first = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            Stormtrooper second = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant first = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant second = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant ally = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             predator.dispatchFact(TestFacts.death(first));
             predator.dispatchFact(TestFacts.death(ally, predator.getId()));
@@ -435,16 +435,16 @@ public class TransformCheckpointCardTriggersTest {
             prime.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(2, f.game.pendingTransformCount());
             f.game.changePhase();
-            assertTrue(f.game.getCard(specimen.getId()) instanceof com.visitor.sets.base.RecoveredAberration);
+            assertTrue(f.game.getCard(specimen.getId()) instanceof com.visitor.sets.base.ReconstitutedSpecimen);
             assertTrue(f.game.getCard(prime.getId()) instanceof com.visitor.sets.base.ThePerfectOrganism);
         }
     }
 
     @Test public void tacticalGeniusNeedsThreeAlliedAttackersOnTwoTurns() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.TacticalGenius genius = f.play(new com.visitor.sets.base.TacticalGenius(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.FieldTactician genius = f.play(new com.visitor.sets.base.FieldTactician(f.game, f.player.getId()), f.player);
             com.visitor.helpers.Arraylist<com.visitor.card.Card> attackers = new com.visitor.helpers.Arraylist<>();
-            for (int i = 0; i < 3; i++) attackers.add(f.play(new Stormtrooper(f.game, f.player.getId()), f.player));
+            for (int i = 0; i < 3; i++) attackers.add(f.play(new CinderMilitant(f.game, f.player.getId()), f.player));
             f.game.installSourceOwnedTransforms();
             genius.dispatchFact(TestFacts.attack(attackers));
             genius.dispatchFact(TestFacts.attack(attackers));
@@ -463,8 +463,8 @@ public class TransformCheckpointCardTriggersTest {
     @Test public void realityArchitectCountsOtherAlliedInsightCardsAtCheckpoint() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.RealityArchitect architect = f.play(new com.visitor.sets.base.RealityArchitect(f.game, f.player.getId()), f.player);
-            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant ally = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             ally.addKeyword(com.visitor.card.Card.Keyword.Insight, false);
             enemy.addKeyword(com.visitor.card.Card.Keyword.Insight, false);
             f.game.installSourceOwnedTransforms();
@@ -499,7 +499,7 @@ public class TransformCheckpointCardTriggersTest {
 
     @Test public void rapidRegeneratorCountsOnlyActualHealing() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            com.visitor.sets.base.RapidRegenerator rapid = f.play(new com.visitor.sets.base.RapidRegenerator(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.RegenerativeMutant rapid = f.play(new com.visitor.sets.base.RegenerativeMutant(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             rapid.dispatchFact(TestFacts.healthHealed(rapid, 2));
             rapid.dispatchFact(TestFacts.healthHealed(rapid, 3));
@@ -508,7 +508,7 @@ public class TransformCheckpointCardTriggersTest {
             rapid.dispatchFact(TestFacts.healthHealed(rapid, 1));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
-            assertTrue(f.game.getCard(rapid.getId()) instanceof com.visitor.sets.base.ImmortalMutant);
+            assertTrue(f.game.getCard(rapid.getId()) instanceof com.visitor.sets.base.UndyingMutant);
         }
     }
 
@@ -537,14 +537,14 @@ public class TransformCheckpointCardTriggersTest {
         }
         ForecastRecordingGame game = new ForecastRecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            com.visitor.sets.base.SoulPainter sculptor = f.play(
-                    new com.visitor.sets.base.SoulPainter(game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper ally = f.play(
-                    new com.visitor.sets.base.Stormtrooper(game, f.player.getId()), f.player);
-            com.visitor.sets.base.Stormtrooper enemy = f.play(
-                    new com.visitor.sets.base.Stormtrooper(game, f.opponent.getId()), f.opponent);
-            com.visitor.sets.base.Barracks alliedAsset = f.play(
-                    new com.visitor.sets.base.Barracks(game, f.player.getId()), f.player);
+            com.visitor.sets.base.SoulSculptor sculptor = f.play(
+                    new com.visitor.sets.base.SoulSculptor(game, f.player.getId()), f.player);
+            com.visitor.sets.base.CinderMilitant ally = f.play(
+                    new com.visitor.sets.base.CinderMilitant(game, f.player.getId()), f.player);
+            com.visitor.sets.base.CinderMilitant enemy = f.play(
+                    new com.visitor.sets.base.CinderMilitant(game, f.opponent.getId()), f.opponent);
+            com.visitor.sets.base.StrikeCellSafehouse alliedAsset = f.play(
+                    new com.visitor.sets.base.StrikeCellSafehouse(game, f.player.getId()), f.player);
             assertTrue(alliedAsset.hasType(com.visitor.card.Card.CardType.Asset));
             assertFalse(alliedAsset.hasType(com.visitor.card.Card.CardType.Unit));
             sculptor.dispatchFact(TestFacts.sacrifice(alliedAsset));

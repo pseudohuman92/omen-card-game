@@ -2,7 +2,7 @@ package com.visitor.game;
 
 import com.visitor.card.Card;
 import com.visitor.game.parts.GameTestFixture;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 import java.util.EnumSet;
 import java.util.UUID;
@@ -12,7 +12,7 @@ import static org.junit.Assert.*;
 
 public class TransformKeywordAndAttachmentTest {
     @Test public void intrinsicKeywordReplacementPreservesExternalGrantsAndDurations() {
-        Stormtrooper card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        CinderMilitant card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         assertTrue(card.getIntrinsicKeywords().contains(Card.Keyword.Blitz));
         card.addKeyword(Card.Keyword.Blitz, false);
         card.addKeyword(Card.Keyword.Deadly, true);
@@ -28,8 +28,8 @@ public class TransformKeywordAndAttachmentTest {
 
     @Test public void illegalAttachmentUsesOrdinaryRemovalCallbackExactlyOnce() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper target = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant target = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant attachment = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             AtomicBoolean legal = new AtomicBoolean(true);
             AtomicInteger removed = new AtomicInteger();
             attachment.setAttachable(candidate -> legal.get() && candidate.getId().equals(target.getId()),
@@ -49,9 +49,9 @@ public class TransformKeywordAndAttachmentTest {
     }
     @Test public void hostedAttachmentCleanupContinuesAndClearsPointersWhenCallbacksThrow() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper first = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper second = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant host = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant first = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant second = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             AtomicBoolean legal = new AtomicBoolean(true);
             AtomicInteger firstRemoved = new AtomicInteger();
             AtomicInteger secondRemoved = new AtomicInteger();
@@ -80,8 +80,8 @@ public class TransformKeywordAndAttachmentTest {
 
     @Test public void attachmentEntryRejectsInvalidTargetWithoutRegisteringOrRunningCallback() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant host = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant attachment = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             AtomicBoolean legal = new AtomicBoolean(false);
             AtomicInteger attached = new AtomicInteger();
             attachment.setAttachable(candidate -> legal.get() && candidate.getId().equals(host.getId()),
@@ -99,8 +99,8 @@ public class TransformKeywordAndAttachmentTest {
 
     @Test public void attachmentCallbackFailureRollsBackHostRegistration() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant host = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant attachment = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             attachment.setAttachable(candidate -> candidate.getId().equals(host.getId()),
                     ignored -> { throw new IllegalStateException("attachment failed"); }, ignored -> {});
             attachment.setAttachmentTarget(host.getId());
@@ -112,9 +112,9 @@ public class TransformKeywordAndAttachmentTest {
 
     @Test public void departingHostDestroysAllAttachmentsDespiteDetachListMutation() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper first = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper second = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant host = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant first = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant second = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             AtomicInteger removed = new AtomicInteger();
             first.setAttachable(target -> target.getId().equals(host.getId()),
                     ignored -> {}, ignored -> removed.incrementAndGet());
@@ -138,8 +138,8 @@ public class TransformKeywordAndAttachmentTest {
 
     @Test public void repeatedAttachmentRegistrationDoesNotDuplicateHostLinkOrEffects() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant host = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant attachment = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             AtomicInteger applied = new AtomicInteger();
             AtomicInteger removed = new AtomicInteger();
             attachment.setAttachable(target -> target.getId().equals(host.getId()),
@@ -157,9 +157,9 @@ public class TransformKeywordAndAttachmentTest {
 
     @Test public void retargetingRegisteredAttachmentDetachesPreviousHostExactlyOnce() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper firstHost = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper secondHost = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant firstHost = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant secondHost = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant attachment = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             AtomicInteger applied = new AtomicInteger();
             AtomicInteger removed = new AtomicInteger();
             attachment.setAttachable(target -> target.getId().equals(firstHost.getId())
@@ -182,8 +182,8 @@ public class TransformKeywordAndAttachmentTest {
 
     @Test public void attachmentCannotRegisterOnHostThatHasLeftPlay() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
-            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant host = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant attachment = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             AtomicInteger applied = new AtomicInteger();
             attachment.setAttachable(target -> target.getId().equals(host.getId()),
                     ignored -> applied.incrementAndGet(), ignored -> {});
@@ -199,7 +199,7 @@ public class TransformKeywordAndAttachmentTest {
 
     @Test public void missingAttachmentHostStillRunsRemovalCallbackAndClearsPointer() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant attachment = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             AtomicInteger removed = new AtomicInteger();
             attachment.setAttachable(target -> true, ignored -> {}, ignored -> removed.incrementAndGet());
             attachment.setAttachmentTarget(UUID.randomUUID());

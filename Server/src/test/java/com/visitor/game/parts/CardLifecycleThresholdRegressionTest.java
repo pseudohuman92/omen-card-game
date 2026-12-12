@@ -10,10 +10,10 @@ import static org.junit.Assert.*;
 public class CardLifecycleThresholdRegressionTest {
     @Test public void overseerHealsOnlyOtherAlliedPermanentAttackGains() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            EvolutionaryOverseer observer = f.play(new EvolutionaryOverseer(f.game, f.player.getId()), f.player);
+            AscendantCultivator observer = f.play(new AscendantCultivator(f.game, f.player.getId()), f.player);
             observer.enterPlay();
-            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant ally = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             ally.addAttackAndHealth(0, 2, false);
             f.game.dealDamage(enemy.getId(), ally.getId(), 1);
             f.game.flushFacts();
@@ -33,8 +33,8 @@ public class CardLifecycleThresholdRegressionTest {
 
     @Test public void dominionAndTotalWarThresholdsRequireControllerTurnAndEnoughCounters() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(f.game, f.player.getId()), f.player);
-            TotalWar war = f.play(new TotalWar(f.game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(f.game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(f.game, f.player.getId()), f.player);
             dominion.enterPlay();
             war.enterPlay();
             dominion.addCounters("dominion", 4);
@@ -53,7 +53,7 @@ public class CardLifecycleThresholdRegressionTest {
             TheFinalEvolution evolution = f.play(new TheFinalEvolution(f.game, f.player.getId()), f.player);
             evolution.enterPlay();
             for (int i = 0; i < 3; i++) {
-                Stormtrooper unit = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+                CinderMilitant unit = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
                 unit.addAttackAndHealth(10, 10, false);
             }
             f.game.flushFacts();
@@ -70,7 +70,7 @@ public class CardLifecycleThresholdRegressionTest {
             }
         };
         try (GameTestFixture f = new GameTestFixture(recording)) {
-            EvolutionaryOverseer observer = f.play(new EvolutionaryOverseer(f.game, f.player.getId()), f.player);
+            AscendantCultivator observer = f.play(new AscendantCultivator(f.game, f.player.getId()), f.player);
             observer.enterPlay();
             TheIronCitadel asset = f.play(new TheIronCitadel(f.game, f.player.getId()), f.player);
             ApexPredator ally = f.play(new ApexPredator(f.game, f.player.getId()), f.player);
@@ -102,8 +102,8 @@ public class CardLifecycleThresholdRegressionTest {
             f.player.addKnowledge(new com.visitor.helpers.CounterMap<>(com.visitor.protocol.Types.Knowledge.YELLOW, 3));
             BarrierRecyclingSystem system = f.play(new BarrierRecyclingSystem(f.game, f.player.getId()), f.player);
             system.enterPlay();
-            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant ally = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             f.game.publishFact(TestFacts.shieldDamageAbsorbed(enemy, 1), true);
             assertEquals(0, draws[0]);
             f.game.publishFact(TestFacts.shieldDamageAbsorbed(ally, 1), true);
@@ -122,7 +122,7 @@ public class CardLifecycleThresholdRegressionTest {
         try (GameTestFixture f = new GameTestFixture()) {
             WarEconomy economy = f.play(new WarEconomy(f.game, f.player.getId()), f.player);
             economy.enterPlay();
-            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant ally = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             com.visitor.game.events.EventFact hit = TestFacts.damage(ally, f.opponent.getId(), new com.visitor.card.containers.Damage(1, false, true));
             int initial = f.player.getEnergy();
             f.game.publishFact(hit, true);

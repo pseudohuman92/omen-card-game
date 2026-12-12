@@ -1,14 +1,14 @@
 package com.visitor.game;
 
 import com.visitor.card.Card;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 import java.util.UUID;
 import static org.junit.Assert.*;
 
 public class TransformCombatStateTest {
     @Test public void printedStatsChangeWithoutHealingOrRefreshing() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         int beforeHealth = card.getHealth();
@@ -26,7 +26,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void combatSnapshotRetainsRuntimeFlagsAndTemporaryBonuses() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.deplete();
         card.addAttackAndHealth(1, 2, true);
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
@@ -48,7 +48,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void overflowingTransformStatsAreAtomic() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.addAttackAndHealth(2, 2, false);
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
         assertThrows(ArithmeticException.class, () ->
@@ -65,7 +65,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void shieldCapacityReplacementPreservesSpentCapacityAcrossForms() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.applyTransformedPrintedStats(attack, health, Integer.MAX_VALUE);
@@ -78,7 +78,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void shieldCapacityReductionToZeroPreservesValidLargeSpentState() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.applyTransformedPrintedStats(attack, health, Integer.MAX_VALUE);
@@ -91,7 +91,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesCombatLocksAndDamageHistorySnapshot() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.damagable.lockDuringNextControllerTurn();
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
         card.damagable.applyTransformedPrintedStats(before.printedAttack() + 1, before.printedHealth() + 1, before.printedShield());
@@ -104,7 +104,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesActiveLockAcrossControllerTurnCheckpoint() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.damagable.lockDuringNextControllerTurn();
         card.damagable.newTurn();
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
@@ -120,7 +120,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesActiveCombatAssignmentsAndDepletion() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         UUID target = UUID.randomUUID();
         UUID blocker = UUID.randomUUID();
         card.damagable.setAttacking(target);
@@ -142,7 +142,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesActiveBlockerAssignmentAndDepletion() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         UUID attacker = UUID.randomUUID();
         card.damagable.setBlocking(attacker);
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
@@ -159,7 +159,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesTemporaryModifiersDuringCombat() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         UUID attacker = UUID.randomUUID();
         card.damagable.setBlocking(attacker);
         card.addAttackAndHealth(3, 2, true);
@@ -176,7 +176,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesPermanentModifiersAndMarkedDamage() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.addAttackAndHealth(2, 3, false);
         card.damagable.loseHealth(1);
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
@@ -192,7 +192,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesTemporaryShieldAndSpentPrintedCapacity() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.applyTransformedPrintedStats(attack, health, 5);
@@ -210,7 +210,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesLastingShieldBonusAndSpentCapacity() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.applyTransformedPrintedStats(attack, health, 2);
@@ -233,7 +233,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformShieldCapacitySurvivesTurnCleanupWithoutRefresh() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.applyTransformedPrintedStats(attack, health, 5);
@@ -250,7 +250,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformShieldCapacityRemainsReadyForTurnEndRegeneration() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.applyTransformedPrintedStats(attack, health, 5);
@@ -268,7 +268,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesMarkedDamageUntilFreshBattlefieldEntry() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.addPersistentAttackAndHealth(1, 2);
@@ -285,7 +285,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformedBattlefieldReentryDropsTemporaryCombatBonusesAfterCleanup() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.addPersistentAttackAndHealth(2, 1);
@@ -302,7 +302,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformedBattlefieldReentryResetsSpentShieldToNewPrintedCapacity() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.applyTransformedPrintedStats(attack, health, 5);
@@ -317,7 +317,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesDepletionUntilOrdinaryNewTurn() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.deplete();
         card.damagable.setDeploying();
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
@@ -331,7 +331,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesPendingCombatLockThroughNextTurn() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.damagable.lockDuringNextControllerTurn();
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
         assertTrue(before.lockNextControllerTurn());
@@ -346,7 +346,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesAttackHistoryUntilOrdinaryEndTurn() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.damagable.markAttackedThisTurn();
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
         assertTrue(before.attackedThisTurn());
@@ -358,7 +358,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesCombatTargetHistoryUntilEndTurn() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         UUID target = UUID.randomUUID();
         UUID blocker = UUID.randomUUID();
         card.damagable.setAttacking(target);
@@ -376,8 +376,8 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesDeadlyCombatDamageHistoryUntilEndTurn() {
-        Card target = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
-        Card source = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card target = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card source = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         source.addKeyword(Card.Keyword.Deadly, false);
         target.damagable.receiveDamage(new com.visitor.card.containers.Damage(1, false, true), source);
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = target.damagable.transformCombatSnapshot();
@@ -395,8 +395,8 @@ public class TransformCombatStateTest {
     }
 
     @Test public void deadlyCombatLethalEligibilitySurvivesTransformUntilEndTurn() {
-        Card target = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
-        Card source = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card target = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card source = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         source.addKeyword(Card.Keyword.Deadly, false);
         target.damagable.receiveDamage(new com.visitor.card.containers.Damage(1, false, true), source);
         assertTrue(target.damagable.canDieFromAttack());
@@ -411,7 +411,7 @@ public class TransformCombatStateTest {
     }
 
     @Test public void invalidPrintedStatsLeaveCombatStateUnchanged() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.getAttack(), health = card.getHealth(), shields = card.getShields();
         assertThrows(IllegalArgumentException.class,
                 () -> card.damagable.applyTransformedPrintedStats(-1, 4, 0));
@@ -425,8 +425,8 @@ public class TransformCombatStateTest {
     }
     @Test public void shieldRefreshIsControllerTurnOnlyAndDoesNotRestoreTemporaryShield() throws Exception {
         try (com.visitor.game.parts.GameTestFixture f = new com.visitor.game.parts.GameTestFixture()) {
-            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant ally = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             ally.addShield(3, false);
             enemy.addShield(3, false);
             ally.damagable.removeShield(2);

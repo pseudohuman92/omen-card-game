@@ -5,7 +5,7 @@ import com.visitor.game.events.TestFacts;
 import com.visitor.card.Card;
 import com.visitor.sets.base.AlphaPredator;
 import com.visitor.sets.base.ApexPredator;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -13,12 +13,12 @@ import static org.junit.Assert.*;
 public class RestoreTransformProvenanceRegressionTest {
     @Test public void restoreOrdinaryDiscardedUnitUsesFreshIdentityAndPrintedStats() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper original = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant original = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             original.addAttackAndHealth(4, 4, false);
             original.moveToZone(Base.Zone.Discard_Pile);
             Card restored = f.game.restore(original.getId());
             assertNotNull(restored);
-            assertTrue(restored instanceof Stormtrooper);
+            assertTrue(restored instanceof CinderMilitant);
             assertNotEquals(original.getId(), restored.getId());
             assertEquals(1, restored.getAttack());
             assertEquals(Base.Zone.None, restored.zone);
@@ -29,8 +29,8 @@ public class RestoreTransformProvenanceRegressionTest {
     @Test public void restoreEvolvedDiscardedUnitKeepsDestinationAndFreshIdentity() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             AlphaPredator predator = f.play(new AlphaPredator(f.game, f.player.getId()), f.player);
-            Stormtrooper first = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            Stormtrooper second = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant first = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant second = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             predator.dispatchFact(TestFacts.death(first, predator.getId()));
             predator.dispatchFact(TestFacts.death(second, predator.getId()));
             assertEquals(1, f.game.pendingTransformCount());

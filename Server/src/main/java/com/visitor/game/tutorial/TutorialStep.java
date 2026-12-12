@@ -60,7 +60,7 @@ public final class TutorialStep {
         this.postCondition = postCondition;
     }
 
-    /** Resolve a symbolic target spec (e.g. {@code hand:base.Stormtrooper}) against live card UUIDs. */
+    /** Resolve a symbolic target spec (e.g. {@code hand:base.CinderMilitant}) against live card UUIDs. */
     public static String resolveTargetSpec(Game game, UUID playerId, String spec) {
         if (spec == null || spec.isEmpty() || game == null || playerId == null) {
             return spec == null ? "" : spec;

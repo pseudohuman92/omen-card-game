@@ -10,9 +10,9 @@ import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Predicates;
 import com.visitor.protocol.Types;
-import com.visitor.sets.base.Barracks;
-import com.visitor.sets.base.FlameStrike;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.StrikeCellSafehouse;
+import com.visitor.sets.base.IncendiaryStrike;
+import com.visitor.sets.base.CinderMilitant;
 import com.visitor.sets.base.TacticalBriefing;
 import com.visitor.sets.test.MultiActivatedAbilities;
 import com.visitor.sets.test.MultiActivatedAbilitiesWithMultiTargeting;
@@ -282,7 +282,7 @@ public class ClientActionLegalityTest {
         f.setPhase(ATTACK_PLAY,a.getId(),a.getId());
         reject(() -> g.playCard(a.getId(),card.getId(),none()));
         f.setPhase(MAIN_BEFORE,a.getId(),a.getId());
-        Card stacked=new Stormtrooper(g,b.getId()); stacked.zone=Stack; g.stack.add(stacked);
+        Card stacked=new CinderMilitant(g,b.getId()); stacked.zone=Stack; g.stack.add(stacked);
         reject(() -> g.playCard(a.getId(),card.getId(),none()));
     }
     @Test public void legalPlayPaysCostOnceAndHandsOverInitiative() {
@@ -301,7 +301,7 @@ public class ClientActionLegalityTest {
         assertEquals(0,a.getEnergy()); assertEquals(Arrays.asList(card),g.stack);
     }
     @Test public void missingUnknownAndMalformedTargetGroupsAreRejected() {
-        fund(a,3); Card spell=f.hand(new FlameStrike(g,a.getId()),a);
+        fund(a,3); Card spell=f.hand(new IncendiaryStrike(g,a.getId()),a);
         reject(() -> g.playCard(a.getId(),spell.getId(),none()));
         reject(() -> g.playCard(a.getId(),spell.getId(),null));
         Types.TargetSelection unknown=Types.TargetSelection.newBuilder().setId(UUID.randomUUID().toString()).addTargets(b.getId().toString()).build();
@@ -310,7 +310,7 @@ public class ClientActionLegalityTest {
         reject(() -> g.playCard(a.getId(),spell.getId(),new Arraylist<>(malformed)));
     }
     @Test public void illegalTargetsAndRepeatedGroupsAreRejectedBeforePaying() {
-        fund(a,3); Card spell=f.hand(new FlameStrike(g,a.getId()),a); Types.Targeting group=target(spell);
+        fund(a,3); Card spell=f.hand(new IncendiaryStrike(g,a.getId()),a); Types.Targeting group=target(spell);
         reject(() -> g.playCard(a.getId(),spell.getId(),new Arraylist<>(selection(group,a.getId()))));
         reject(() -> g.playCard(a.getId(),spell.getId(),new Arraylist<>(selection(group,UUID.randomUUID()))));
         reject(() -> g.playCard(a.getId(),spell.getId(),new Arraylist<>(selection(group,b.hand.get(0).getId()))));
@@ -329,7 +329,7 @@ public class ClientActionLegalityTest {
         assertTrue(g.stack.contains(spell)); assertTrue(spell.getAllTargets().isEmpty());
     }
     @Test public void legalTargetedPlayResolvesThroughNormalPasses() {
-        fund(a,2); Card spell=f.hand(new FlameStrike(g,a.getId()),a);
+        fund(a,2); Card spell=f.hand(new IncendiaryStrike(g,a.getId()),a);
         g.playCard(a.getId(),spell.getId(),new Arraylist<>(selection(target(spell),b.getId())));
         g.pass(b.getId()); g.pass(a.getId());
         assertEquals(27,b.damagable.getHealth());
@@ -357,7 +357,7 @@ public class ClientActionLegalityTest {
         }
     }
     @Test public void costOnlyTargetsAreAdvertisedAndRequired() {
-        Card unit=f.play(new Stormtrooper(g,a.getId()),a);
+        Card unit=f.play(new CinderMilitant(g,a.getId()),a);
         Card spell=f.hand(new CostOnlySpell(g,a.getId()),a);
         assertEquals(1,spell.toCardMessage().getPlayable().getPlayTargetsCount());
         reject(() -> g.playCard(a.getId(),spell.getId(),none()));
@@ -516,8 +516,8 @@ public class ClientActionLegalityTest {
         g.pass(b.getId()); assertEquals(ATTACK,g.phase);
     }
     @Test public void attackDeclarationsValidateEntireBatchBeforeDepletingAnything() {
-        Card first=f.play(new Stormtrooper(g,a.getId()),a);
-        Card enemy=f.play(new Stormtrooper(g,b.getId()),b);
+        Card first=f.play(new CinderMilitant(g,a.getId()),a);
+        Card enemy=f.play(new CinderMilitant(g,b.getId()),b);
         f.setPhase(ATTACK,a.getId(),a.getId());
         reject(() -> g.selectAttackers(b.getId(),new Types.AttackerAssignment[0]));
         reject(() -> g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(first,b.getId()),attack(enemy,a.getId())}));
@@ -527,9 +527,9 @@ public class ClientActionLegalityTest {
         assertFalse(first.isDepleted()); assertFalse(first.isAttacking());
     }
     @Test public void ordinaryAttacksRejectEnemyBattlefieldTargetsAtomically() {
-        Card first=f.play(new Stormtrooper(g,a.getId()),a);
-        Card second=f.play(new Stormtrooper(g,a.getId()),a);
-        Card enemy=f.play(new Stormtrooper(g,b.getId()),b);
+        Card first=f.play(new CinderMilitant(g,a.getId()),a);
+        Card second=f.play(new CinderMilitant(g,a.getId()),a);
+        Card enemy=f.play(new CinderMilitant(g,b.getId()),b);
         f.setPhase(ATTACK,a.getId(),a.getId());
         reject(() -> g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(first,b.getId()),attack(second,enemy.getId())}));
         assertFalse(first.isDepleted()); assertFalse(second.isDepleted());
@@ -540,7 +540,7 @@ public class ClientActionLegalityTest {
         assertEquals(2,g.attackers.size());
     }
     @Test public void attackFlagRejectsDepletedDeployingAndDefenderUnits() {
-        Card unit=f.play(new Stormtrooper(g,a.getId()),a);
+        Card unit=f.play(new CinderMilitant(g,a.getId()),a);
         f.setPhase(ATTACK,a.getId(),a.getId()); unit.deplete();
         reject(() -> g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(unit,b.getId())}));
         unit.newTurn(); unit.addCombatAbility(Defender,false);
@@ -550,7 +550,7 @@ public class ClientActionLegalityTest {
         reject(() -> g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(deploying,b.getId())}));
     }
     @Test public void legalAttackAndBlockUseCorrectActorsAndPhases() {
-        Card attacker=f.play(new Stormtrooper(g,a.getId()),a), blocker=f.play(new Stormtrooper(g,b.getId()),b);
+        Card attacker=f.play(new CinderMilitant(g,a.getId()),a), blocker=f.play(new CinderMilitant(g,b.getId()),b);
         f.setPhase(ATTACK,a.getId(),a.getId());
         g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(attacker,b.getId())});
         assertEquals(ATTACK_PLAY,g.phase); assertTrue(attacker.isDepleted()); assertTrue(attacker.isAttacking());
@@ -561,7 +561,7 @@ public class ClientActionLegalityTest {
         assertTrue(blocker.isDepleted()); assertTrue(blocker.toCardMessage().getDepleted());
     }
     @Test public void blockingChecksKeywordsAndCannotOverwriteAnExistingAssignment() {
-        Card attacker=f.play(new Stormtrooper(g,a.getId()),a), first=f.play(new Stormtrooper(g,b.getId()),b), second=f.play(new Stormtrooper(g,b.getId()),b);
+        Card attacker=f.play(new CinderMilitant(g,a.getId()),a), first=f.play(new CinderMilitant(g,b.getId()),b), second=f.play(new CinderMilitant(g,b.getId()),b);
         f.setPhase(ATTACK,a.getId(),a.getId());
         g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(attacker,b.getId())});
         f.setPhase(BLOCK,a.getId(),b.getId());
@@ -579,7 +579,7 @@ public class ClientActionLegalityTest {
         reject(() -> g.selectBlockers(b.getId(),new Types.BlockerAssignment[]{block(first,attacker)}));
     }
     @Test public void combatRejectsWrongPhaseAndUnknownOrUndeclaredCards() {
-        Card unit=f.play(new Stormtrooper(g,a.getId()),a), blocker=f.play(new Stormtrooper(g,b.getId()),b);
+        Card unit=f.play(new CinderMilitant(g,a.getId()),a), blocker=f.play(new CinderMilitant(g,b.getId()),b);
         reject(() -> g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(unit,b.getId())}));
         f.setPhase(ATTACK,a.getId(),a.getId());
         Types.AttackerAssignment bad=Types.AttackerAssignment.newBuilder().setAttackerId("broken").setAttacksTo(b.getId().toString()).build();

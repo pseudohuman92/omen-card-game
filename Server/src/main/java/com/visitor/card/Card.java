@@ -59,7 +59,7 @@ public abstract class Card implements Targetable {
     private String artVariantId = "";
     private Types.FoilStyle foilStyle = Types.FoilStyle.STANDARD;
 
-    /** Canonical set-qualified catalog identifier (e.g. {@code base.NuclearBlast}). */
+    /** Canonical set-qualified catalog identifier (e.g. {@code base.AlchemicalCataclysm}). */
     public final String getCanonicalCardId() {
         String pkg = getClass().getPackageName();
         String set = pkg.substring(pkg.lastIndexOf('.') + 1);
@@ -637,7 +637,6 @@ public abstract class Card implements Targetable {
                     game.liveEventCoordinator().nextFactSequence(), getId(), controller, attack));
     }
 
-    //TODO: Refactor these like above
     public final void unsetAttacking() {
         runIfNotNull(damagable, damagable::unsetAttacking);
     }
@@ -667,11 +666,11 @@ public abstract class Card implements Targetable {
     }
 
     public boolean canDieFromBlock() {
-        return runIfNotNull(damagable, damagable::canDieFromBlock);
+        return Boolean.TRUE.equals(runIfNotNull(damagable, damagable::canDieFromBlock));
     }
 
     public boolean canDieFromAttack() {
-        return runIfNotNull(damagable, damagable::canDieFromAttack);
+        return Boolean.TRUE.equals(runIfNotNull(damagable, damagable::canDieFromAttack));
     }
 
     public void maybeDieFromBlock() {

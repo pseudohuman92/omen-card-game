@@ -146,15 +146,15 @@ const SHOT_ROUTES = ['index.html', 'cards.html', 'factions.html', 'lore.html', '
       // Keyword normalization (First Strike on generated-only transformed units) + Shrapnel / Displace / Lien / Lockdown
       await page.locator('#availability-filter').selectOption('all');
       await page.locator('#keyword-filter').selectOption('First Strike');
-      await page.locator('[data-card-id="base.VeteranHitTeam"]').waitFor();
-      const fsText = await page.locator('[data-card-id="base.VeteranHitTeam"]').textContent();
+      await page.locator('[data-card-id="base.VeteranBreachCell"]').waitFor();
+      const fsText = await page.locator('[data-card-id="base.VeteranBreachCell"]').textContent();
       assert.match(fsText, /First Strike/);
       assert.doesNotMatch(fsText, /FirstStrike/);
       await page.locator('#availability-filter').selectOption('deck');
       await page.locator('#keyword-filter').selectOption('Shrapnel');
       await page.locator('[data-card-id="base.CinderRowBreacher"]').waitFor();
       await page.locator('#keyword-filter').selectOption('Displace');
-      await page.locator('[data-card-id="base.CalculatedErasure"]').waitFor();
+      await page.locator('[data-card-id="base.SpatialDisplacement"]').waitFor();
       await page.locator('#keyword-filter').selectOption('Lien');
       await page.locator('[data-card-id="base.ForeclosureWrit"]').waitFor();
       await page.locator('#keyword-filter').selectOption('Lockdown');
@@ -194,17 +194,17 @@ const SHOT_ROUTES = ['index.html', 'cards.html', 'factions.html', 'lore.html', '
       // Web Deckbuilder: add to Main + Sideboard, export # Sideboard code, import & 3-copy limit
       await page.locator('[data-add-main="base.AlphaPredator"]').click();
       await page.locator('#card-search').fill('Exclusion Order');
-      await page.locator('[data-add-sb="base.Prohibit"]').click();
+      await page.locator('[data-add-sb="base.ExclusionOrder"]').click();
       await page.locator('#toggle-deckbuilder').click();
       await page.locator('#deckbuilder-drawer.is-open').waitFor();
       await page.locator('#deck-copy-btn').click();
       const exported = await page.locator('#deck-code-box').inputValue();
       assert.match(exported, /1;base\.AlphaPredator/);
       assert.match(exported, /# Sideboard/);
-      assert.match(exported, /1;base\.Prohibit/);
+      assert.match(exported, /1;base\.ExclusionOrder/);
 
       // Import client format & test 3-copy combined limit
-      await page.locator('#deck-code-box').fill('# Smoke Test\n3;base.AlphaPredator\n2;set2.AshenReclaimer\n# Sideboard\n2;base.Prohibit');
+      await page.locator('#deck-code-box').fill('# Smoke Test\n3;base.AlphaPredator\n2;set2.AshenReclaimer\n# Sideboard\n2;base.ExclusionOrder');
       await page.locator('#deck-import-btn').click();
       assert.match(await page.locator('#deck-tab-main').textContent(), /Main \(5\)/);
       assert.match(await page.locator('#deck-tab-sideboard').textContent(), /Sideboard \(2\/15\)/);

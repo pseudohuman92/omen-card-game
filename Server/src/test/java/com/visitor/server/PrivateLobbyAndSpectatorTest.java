@@ -73,18 +73,18 @@ public class PrivateLobbyAndSpectatorTest {
 
     private static String[] legal45CardDeck() {
         return new String[]{
-                "3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-                "3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-                "3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-                "3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-                "3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire"
+                "3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+                "3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+                "3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+                "3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+                "3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine"
         };
     }
 
     private static String[] legalSideboard6() {
         return new String[]{
-                "3;base.AmmoFactory",
-                "3;base.NuclearBlast"
+                "3;base.SalvageOrdnanceShop",
+                "3;base.AlchemicalCataclysm"
         };
     }
 
@@ -561,7 +561,7 @@ public class PrivateLobbyAndSpectatorTest {
 
         // Invalid deck on create -> structured rejection, socket stays open!
         host.send(createLobbyMsg(Types.PrivateLobbyFormat.PRIVATE_LOBBY_CONSTRUCTED, false, true,
-                new String[]{"3;base.Stormtrooper"}, null));
+                new String[]{"3;base.CinderMilitant"}, null));
         host.waitForProfileFrames(2);
         assertEquals(Types.PrivateLobbyStatus.PRIVATE_LOBBY_REJECTED, host.lastLobbyUpdate().getStatus());
         assertTrue("Profile socket must remain open after deck validation error", host.ws.open.get());
@@ -589,7 +589,7 @@ public class PrivateLobbyAndSpectatorTest {
                 server.getPrivateLobbyManager().getWaitingLobby(roomCode));
 
         // Guest with illegal deck rejected without destroying waiting lobby
-        guest.send(joinLobbyMsg(roomCode, new String[]{"3;base.Stormtrooper"}, null));
+        guest.send(joinLobbyMsg(roomCode, new String[]{"3;base.CinderMilitant"}, null));
         guest.waitForProfileFrames(2);
         assertEquals(Types.PrivateLobbyStatus.PRIVATE_LOBBY_REJECTED, guest.lastLobbyUpdate().getStatus());
         assertNotNull("Waiting lobby must survive failed guest deck validation",

@@ -79,7 +79,7 @@ public class GameServerLegalityTest {
         assertFalse(f.player.hand.contains(card));
     }
     @Test public void websocketCombatCommandRetainsItsActualSender() throws Exception {
-        Card unit=f.play(new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+        Card unit=f.play(new com.visitor.sets.base.CinderMilitant(f.game,f.player.getId()),f.player);
         f.setPhase(Types.Phase.ATTACK,f.player.getId(),f.player.getId());
         GameTestFixture.StateSnapshot before=f.snapshot();
         GameEndpoint endpoint=new GameEndpoint();

@@ -12,7 +12,7 @@ import com.visitor.sets.MulticolorEffects;
 import com.visitor.sets.base.AegisMarshal;
 import com.visitor.sets.base.CitadelConstructionSite;
 import com.visitor.sets.base.SecurityOfficer;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import com.visitor.sets.base.TheIronCitadel;
 import org.junit.Test;
 

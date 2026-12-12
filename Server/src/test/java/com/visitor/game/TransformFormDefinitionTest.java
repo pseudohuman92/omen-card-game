@@ -8,7 +8,7 @@ import com.visitor.game.events.TestFacts;
 import com.visitor.card.Card;
 import com.visitor.card.containers.ActivatedAbility;
 import com.visitor.game.parts.GameTestFixture;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 import java.util.Arrays;
 import java.util.Collections;
@@ -19,13 +19,13 @@ import static org.junit.Assert.*;
 public class TransformFormDefinitionTest {
     @Test public void definitionInstallsAbilitiesAndHandlersBoundToLiveCardAndRetainsExternalGrants() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper live = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant live = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             ActivatedAbility external = new ActivatedAbility(fixture.game, live, 0, "external");
             live.activatableForTransform().addExternallyGrantedAbility(external);
             ActivatedAbility evolved = new ActivatedAbility(fixture.game, live, 0, "evolved");
             AtomicInteger triggered = new AtomicInteger();
             TypedObserver<?> handler = TypedObserver.on(live, TypedFacts.CardTransformed.class, event -> true, event -> triggered.incrementAndGet());
-            Stormtrooper destinationPrototype = new Stormtrooper(fixture.game, fixture.player.getId());
+            CinderMilitant destinationPrototype = new CinderMilitant(fixture.game, fixture.player.getId());
             destinationPrototype.name = "Evolved Stormtrooper";
             TransformFormDefinition definition = new TransformFormDefinition(destinationPrototype,
                     Arrays.asList(evolved), Collections.singletonList(handler));
@@ -42,11 +42,11 @@ public class TransformFormDefinitionTest {
     }
     @Test public void applyingDestinationFormMigratesPrintedStatsWithoutRefreshingExistingModifiersOrDamage() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper live = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant live = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             UUID identity = live.getId();
             live.damagable.addAttackAndHealth(2, 2, false);
             live.damagable.loseHealth(1);
-            Stormtrooper prototype = new Stormtrooper(fixture.game, fixture.player.getId());
+            CinderMilitant prototype = new CinderMilitant(fixture.game, fixture.player.getId());
             prototype.name = "Apex Form";
             prototype.damagable.applyTransformedPrintedStats(5, 5, 0);
             Card active = new TransformFormDefinition("base.ApexPredator", prototype,
@@ -65,8 +65,8 @@ public class TransformFormDefinitionTest {
             com.visitor.sets.base.AmmunitionCache asset = fixture.play(
                     new com.visitor.sets.base.AmmunitionCache(fixture.game, fixture.player.getId()), fixture.player);
             UUID assetId = asset.getId();
-            com.visitor.sets.base.Stormtrooper unitPrototype =
-                    new com.visitor.sets.base.Stormtrooper(fixture.game, fixture.player.getId());
+            com.visitor.sets.base.CinderMilitant unitPrototype =
+                    new com.visitor.sets.base.CinderMilitant(fixture.game, fixture.player.getId());
             unitPrototype.damagable.applyTransformedPrintedStats(4, 5, 1);
             Card unit = new TransformFormDefinition("base.ApexPredator", unitPrototype,
                     Collections.emptyList(), Collections.emptyList()).applyTo(asset);
@@ -87,10 +87,10 @@ public class TransformFormDefinitionTest {
 
     @Test public void destinationPrintedKeywordReplacementPreservesIndependentGrantsAndNumberedValues() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Stormtrooper live = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            CinderMilitant live = fixture.play(new CinderMilitant(fixture.game, fixture.player.getId()), fixture.player);
             live.addKeyword(Card.Keyword.Blitz, false);
             live.addKeyword(Card.Keyword.Forecast, 2, false);
-            Stormtrooper prototype = new Stormtrooper(fixture.game, fixture.player.getId());
+            CinderMilitant prototype = new CinderMilitant(fixture.game, fixture.player.getId());
             com.visitor.helpers.CounterMap<Card.Keyword> printed = new com.visitor.helpers.CounterMap<>();
             printed.put(Card.Keyword.Evasive, 1);
             printed.put(Card.Keyword.Regenerate, 2);
@@ -110,7 +110,7 @@ public class TransformFormDefinitionTest {
             java.util.concurrent.atomic.AtomicInteger transformTriggers = new java.util.concurrent.atomic.AtomicInteger();
             java.util.function.BiFunction<Card, String, TransformFormDefinition> buildForm =
                     (prototype, destinationId) -> {
-                        Stormtrooper destination = new Stormtrooper(fixture.game, prototype.controller);
+                        CinderMilitant destination = new CinderMilitant(fixture.game, prototype.controller);
                         destination.name = destinationId.substring("base.".length());
                         destination.text = "Destination form";
                         if (destination.damagable != null)
@@ -121,7 +121,7 @@ public class TransformFormDefinitionTest {
                     };
             fixture.game.installTransformFactories(
                     pending -> buildForm.apply(pending.card(), pending.destinationId()), buildForm);
-            Stormtrooper source = new Stormtrooper(fixture.game, fixture.player.getId());
+            CinderMilitant source = new CinderMilitant(fixture.game, fixture.player.getId());
             source.name = "Experimental Drone";
             source = fixture.play(source, fixture.player);
             source.enterPlay();

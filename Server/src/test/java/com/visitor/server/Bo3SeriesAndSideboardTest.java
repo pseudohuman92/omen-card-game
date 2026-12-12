@@ -142,18 +142,18 @@ public class Bo3SeriesAndSideboardTest {
 
     private static String[] legal45Main() {
         return new String[]{
-                "3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-                "3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-                "3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-                "3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-                "3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire"
+                "3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+                "3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+                "3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+                "3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+                "3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine"
         };
     }
 
     private static String[] legal15SideboardDisjoint() {
         return new String[]{
-                "3;base.AmmoFactory", "3;base.NuclearBlast", "3;base.AirBlaster",
-                "3;base.Banish", "3;base.Disassemble"
+                "3;base.SalvageOrdnanceShop", "3;base.AlchemicalCataclysm", "3;base.GuardianDrone",
+                "3;base.Interdiction", "3;base.ForcedWithdrawal"
         };
     }
 
@@ -301,17 +301,17 @@ public class Bo3SeriesAndSideboardTest {
     public void constructedRegistrationEnforcesCombinedThreeCopyLimitAcrossMainAndSideboard() {
         // 2 copies of Stormtrooper in Main + 1 copy in Sideboard = 3 combined -> LEGAL
         String[] mainWithTwoStorm = legal45Main();
-        mainWithTwoStorm[4] = "2;base.Stormtrooper";
+        mainWithTwoStorm[4] = "2;base.CinderMilitant";
         String[] main45 = Arrays.copyOf(mainWithTwoStorm, 16);
-        main45[15] = "1;base.AmmoFactory";
+        main45[15] = "1;base.SalvageOrdnanceShop";
         Bo3SideboardValidator.ValidatedDeckConfig ok = Bo3SideboardValidator.validateConstructedRegistration(
-                main45, new String[]{"1;base.Stormtrooper", "2;base.AmmoFactory"});
+                main45, new String[]{"1;base.CinderMilitant", "2;base.SalvageOrdnanceShop"});
         assertEquals(45, ok.mainCount);
         assertEquals(3, ok.sideboardCount);
 
         // 2 copies in Main + 2 copies in Sideboard = 4 combined -> REJECTED (BO3-1A)
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-                Deck.validateConstructedDeckWithSideboard(main45, new String[]{"2;base.Stormtrooper"}));
+                Deck.validateConstructedDeckWithSideboard(main45, new String[]{"2;base.CinderMilitant"}));
         assertTrue(ex.getMessage().contains("combined copies"));
     }
 
@@ -319,7 +319,7 @@ public class Bo3SeriesAndSideboardTest {
     public void constructedRegistrationRejectsOver15SideboardAndUnder45Main() {
         // 16-card sideboard rejected
         String[] sb16 = Arrays.copyOf(legal15SideboardDisjoint(), 6);
-        sb16[5] = "1;base.Drone";
+        sb16[5] = "1;base.ReconDrone";
         IllegalArgumentException sbEx = assertThrows(IllegalArgumentException.class, () ->
                 Deck.validateConstructedDeckWithSideboard(legal45Main(), sb16));
         assertTrue(sbEx.getMessage().contains("sideboard"));
@@ -336,14 +336,14 @@ public class Bo3SeriesAndSideboardTest {
         assertThrows(IllegalArgumentException.class, () ->
                 Deck.validateConstructedDeckWithSideboard(legal45Main(), new String[]{"1;base.BoneAltar"}));
         assertThrows(IllegalArgumentException.class, () ->
-                Deck.validateConstructedDeckWithSideboard(legal45Main(), new String[]{"1;base.NeuralAscendant"}));
+                Deck.validateConstructedDeckWithSideboard(legal45Main(), new String[]{"1;base.NeuralSavant"}));
         assertThrows(IllegalArgumentException.class, () ->
                 Deck.validateConstructedDeckWithSideboard(legal45Main(), new String[]{"1;token.UnitToken"}));
     }
 
     @Test
     public void deckFileFormatSupportsLegacyBo1AndSideboardSectionsBackwardCompatibly() {
-        String legacyText = "Legacy Bo1\n3;base.Stormtrooper\n2;base.FlameStrike\n";
+        String legacyText = "Legacy Bo1\n3;base.CinderMilitant\n2;base.IncendiaryStrike\n";
         Bo3SideboardValidator.ParsedDeckFile legacy = Bo3SideboardValidator.parseDeckFileText(legacyText);
         assertEquals("Legacy Bo1", legacy.name);
         assertEquals(2, legacy.mainDeck.size());
@@ -351,7 +351,7 @@ public class Bo3SeriesAndSideboardTest {
         String formattedBo1 = Bo3SideboardValidator.formatDeckFileText(legacy.name, legacy.mainDeck, legacy.sideboard);
         assertFalse("Empty sideboard must omit # Sideboard header", formattedBo1.contains("Sideboard"));
 
-        String bo3Text = "Ash Bo3\n2;base.Stormtrooper\n3;base.FlameStrike\n# Sideboard\n1;base.Stormtrooper\n2;base.AmmoFactory\n";
+        String bo3Text = "Ash Bo3\n2;base.CinderMilitant\n3;base.IncendiaryStrike\n# Sideboard\n1;base.CinderMilitant\n2;base.SalvageOrdnanceShop\n";
         Bo3SideboardValidator.ParsedDeckFile bo3 = Bo3SideboardValidator.parseDeckFileText(bo3Text);
         assertEquals("Ash Bo3", bo3.name);
         assertEquals(2, bo3.mainDeck.size());
@@ -363,7 +363,7 @@ public class Bo3SeriesAndSideboardTest {
         assertEquals(bo3.sideboard, reparsed.sideboard);
 
         // Exceeding 3 combined copies in .deck file rejected
-        String illegal = "Bad Bo3\n3;base.Stormtrooper\n# Sideboard\n1;base.Stormtrooper\n";
+        String illegal = "Bad Bo3\n3;base.CinderMilitant\n# Sideboard\n1;base.CinderMilitant\n";
         assertThrows(IllegalArgumentException.class, () -> Bo3SideboardValidator.parseDeckFileText(illegal));
     }
 
@@ -376,9 +376,9 @@ public class Bo3SeriesAndSideboardTest {
 
         // Asymmetric swap: board IN 3 AmmoFactory without taking anything out -> 48 main + 12 sideboard (60 total)
         List<String> main48 = new ArrayList<>(reg.mainDeck);
-        main48.add("3;base.AmmoFactory");
+        main48.add("3;base.SalvageOrdnanceShop");
         List<String> sb12 = new ArrayList<>(reg.sideboard);
-        sb12.remove("3;base.AmmoFactory");
+        sb12.remove("3;base.SalvageOrdnanceShop");
 
         Bo3SideboardValidator.ValidatedDeckConfig swapped =
                 Bo3SideboardValidator.validateBetweenGameSubmission(reg.combinedPool, false, main48, sb12);
@@ -396,7 +396,7 @@ public class Bo3SeriesAndSideboardTest {
 
         // Reject invented card not in registered pool
         List<String> inventedMain = new ArrayList<>(Arrays.asList(legal45Main()));
-        inventedMain.set(0, "3;base.Drone");
+        inventedMain.set(0, "3;base.ReconDrone");
         assertThrows(IllegalArgumentException.class, () ->
                 Bo3SideboardValidator.validateBetweenGameSubmission(reg.combinedPool, false, inventedMain, reg.sideboard));
 
@@ -411,11 +411,11 @@ public class Bo3SeriesAndSideboardTest {
     public void betweenGameDraftSideboardingAllows30To40MainWithinExact40CardPool() {
         // Build a synthetic 40-card draft pool (20 cards * 2 copies = 40)
         List<String> pool40 = Arrays.asList(
-                "2;base.TacticalBriefing", "2;base.BlitzRobbers", "2;base.ExplosiveShot", "2;base.PuncturingRounds",
-                "2;base.Stormtrooper", "2;base.FireAtWill", "2;base.FlameStrike", "2;base.HitTeam",
-                "2;base.RecklessMercenary", "2;base.TacticalGenius", "2;base.Barracks", "2;base.DeploymentTruck",
-                "2;base.FlameSweep", "2;base.InsurgentCommander", "2;base.Prefire", "2;base.AmmoFactory",
-                "2;base.NuclearBlast", "2;base.AirBlaster", "2;base.Banish", "2;base.Disassemble"
+                "2;base.TacticalBriefing", "2;base.ShockRaiders", "2;base.ExplosiveShot", "2;base.PuncturingRounds",
+                "2;base.CinderMilitant", "2;base.BarricadeVolley", "2;base.IncendiaryStrike", "2;base.BreachCell",
+                "2;base.RecklessMercenary", "2;base.FieldTactician", "2;base.StrikeCellSafehouse", "2;base.TroopCarrier",
+                "2;base.ScorchedEarth", "2;base.InsurgentCommander", "2;base.IncendiaryDoctrine", "2;base.SalvageOrdnanceShop",
+                "2;base.AlchemicalCataclysm", "2;base.GuardianDrone", "2;base.Interdiction", "2;base.ForcedWithdrawal"
         );
         List<String> main34 = pool40.subList(0, 17);
         Bo3SideboardValidator.ValidatedDeckConfig reg =
@@ -499,9 +499,9 @@ public class Bo3SeriesAndSideboardTest {
 
         // Alice performs asymmetric sideboard swap (48 main + 12 sideboard) and locks in
         List<String> aliceSwappedMain = new ArrayList<>(sbA1.getRegisteredMainDeckList());
-        aliceSwappedMain.add("3;base.AmmoFactory");
+        aliceSwappedMain.add("3;base.SalvageOrdnanceShop");
         List<String> aliceSwappedSb = new ArrayList<>(sbA1.getRegisteredSideboardList());
-        aliceSwappedSb.remove("3;base.AmmoFactory");
+        aliceSwappedSb.remove("3;base.SalvageOrdnanceShop");
 
         server.handleGameMessage(seriesId, aliceSeat, submitSideboardMsg(aliceSwappedMain, aliceSwappedSb, true)).join();
         // Bob receives opponentReady=true notification without leaking Alice's deck
@@ -629,9 +629,9 @@ public class Bo3SeriesAndSideboardTest {
 
         // Alice submits a valid non-ready draft swap (48 main + 12 SB), then 120s timer expires!
         List<String> aliceDraftMain = new ArrayList<>(sbA.getRegisteredMainDeckList());
-        aliceDraftMain.add("3;base.AmmoFactory");
+        aliceDraftMain.add("3;base.SalvageOrdnanceShop");
         List<String> aliceDraftSb = new ArrayList<>(sbA.getRegisteredSideboardList());
-        aliceDraftSb.remove("3;base.AmmoFactory");
+        aliceDraftSb.remove("3;base.SalvageOrdnanceShop");
         server.handleGameMessage(seriesId, aliceSeat, submitSideboardMsg(aliceDraftMain, aliceDraftSb, false)).join();
         assertTrue("Series remains in sideboarding while neither player locked in", series.isSideboarding());
 
@@ -887,7 +887,7 @@ public class Bo3SeriesAndSideboardTest {
         SessionRegistry.IssuedSession pBad = register("BadSb", epBad);
         assertThrows(IllegalArgumentException.class, () ->
                 server.joinQueue(pBad.record.sessionId, "BadSb", GameType.BO3_CONSTRUCTED,
-                        legal45Main(), new String[]{"1;base.Stormtrooper"}, new String[0], new String[0], null, ""));
+                        legal45Main(), new String[]{"1;base.CinderMilitant"}, new String[0], new String[0], null, ""));
         assertEquals("Waiting Bo3 player unaffected", 1, server.Bo3ConstructedQueue.size());
     }
 
@@ -995,7 +995,7 @@ public class Bo3SeriesAndSideboardTest {
         legacyItem.put("playerId", AttributeValue.fromS(playerId.toString()));
         legacyItem.put("deckId", AttributeValue.fromS(legacyDeckId.toString()));
         legacyItem.put("name", AttributeValue.fromS("Legacy Bo1"));
-        legacyItem.put("cardEntries", AttributeValue.fromL(Collections.singletonList(AttributeValue.fromS("3;base.Stormtrooper"))));
+        legacyItem.put("cardEntries", AttributeValue.fromL(Collections.singletonList(AttributeValue.fromS("3;base.CinderMilitant"))));
         fakeStore.put("omen_decks:" + playerId + ":" + legacyDeckId, legacyItem);
         SavedDeckRecord legacyLoaded = deckRepo.findById(playerId, legacyDeckId).orElseThrow();
         assertTrue(legacyLoaded.sideboardEntries.isEmpty());

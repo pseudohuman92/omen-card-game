@@ -6,8 +6,8 @@ import com.visitor.game.GameStateDeltaBuilder;
 import com.visitor.game.parts.GameTestFixture;
 import com.visitor.helpers.HelperFunctions;
 import com.visitor.protocol.Types;
-import com.visitor.sets.base.Assassin;
-import com.visitor.sets.base.Deathbringer;
+import com.visitor.sets.base.ThresholdAssassin;
+import com.visitor.sets.base.SwornExecutioner;
 import org.junit.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -60,30 +60,30 @@ public class OmenLore006RegressionTest {
     @Test
     public void all24RenamedCardsKeepStableIdsAndUpdatedDisplayNames() throws Exception {
         Map<String, String> expectedNames = new LinkedHashMap<>();
-        expectedNames.put("base.AcceleratedLearning", "Accelerated Calibration");
-        expectedNames.put("base.JuniorResearcher", "Field Observer");
-        expectedNames.put("base.TheTheoryofEverything", "The Unified Theorem");
-        expectedNames.put("base.MutationCatalyst", "Strain Graftkeeper");
-        expectedNames.put("base.EvolutionaryOverseer", "Ascendant Cultivator");
-        expectedNames.put("base.Assassin", "Threshold Assassin");
-        expectedNames.put("base.Deathbringer", "Sworn Executioner");
-        expectedNames.put("base.Contagion", "Final Foreclosure");
-        expectedNames.put("base.OutofCommision", "Foreclosure Mark");
-        expectedNames.put("base.Stormtrooper", "Cinder Militant");
-        expectedNames.put("base.AmmoFactory", "Salvage Ordnance Shop");
-        expectedNames.put("base.Barracks", "Strike Cell Safehouse");
-        expectedNames.put("base.HitTeam", "Breach Cell");
-        expectedNames.put("base.VeteranHitTeam", "Veteran Breach Cell");
-        expectedNames.put("base.FireAtWill", "Barricade Volley");
-        expectedNames.put("base.NuclearBlast", "Alchemical Cataclysm");
-        expectedNames.put("base.EmergencyOverdrive", "Overdrawn Grid");
-        expectedNames.put("base.BorrowedVictory", "Burn the Barricades");
-        expectedNames.put("base.WeaponsDevelopmentFacility", "Clandestine Ordnance Shop");
-        expectedNames.put("base.TotalWar", "Total Insurrection");
-        expectedNames.put("base.OptimalPrimo", "Directorate Apex Rig");
-        expectedNames.put("base.Prohibit", "Exclusion Order");
-        expectedNames.put("base.AegisHighCommander", "Aegis Sector Director");
-        expectedNames.put("base.AbsoluteDominion", "Total Containment Mandate");
+        expectedNames.put("base.AcceleratedCalibration", "Accelerated Calibration");
+        expectedNames.put("base.FieldObserver", "Field Observer");
+        expectedNames.put("base.TheUnifiedTheorem", "The Unified Theorem");
+        expectedNames.put("base.StrainGraftkeeper", "Strain Graftkeeper");
+        expectedNames.put("base.AscendantCultivator", "Ascendant Cultivator");
+        expectedNames.put("base.ThresholdAssassin", "Threshold Assassin");
+        expectedNames.put("base.SwornExecutioner", "Sworn Executioner");
+        expectedNames.put("base.FinalForeclosure", "Final Foreclosure");
+        expectedNames.put("base.ForeclosureMark", "Foreclosure Mark");
+        expectedNames.put("base.CinderMilitant", "Cinder Militant");
+        expectedNames.put("base.SalvageOrdnanceShop", "Salvage Ordnance Shop");
+        expectedNames.put("base.StrikeCellSafehouse", "Strike Cell Safehouse");
+        expectedNames.put("base.BreachCell", "Breach Cell");
+        expectedNames.put("base.VeteranBreachCell", "Veteran Breach Cell");
+        expectedNames.put("base.BarricadeVolley", "Barricade Volley");
+        expectedNames.put("base.AlchemicalCataclysm", "Alchemical Cataclysm");
+        expectedNames.put("base.OverdrawnGrid", "Overdrawn Grid");
+        expectedNames.put("base.BurntheBarricades", "Burn the Barricades");
+        expectedNames.put("base.ClandestineOrdnanceShop", "Clandestine Ordnance Shop");
+        expectedNames.put("base.TotalInsurrection", "Total Insurrection");
+        expectedNames.put("base.DirectorateApexRig", "Directorate Apex Rig");
+        expectedNames.put("base.ExclusionOrder", "Exclusion Order");
+        expectedNames.put("base.AegisSectorDirector", "Aegis Sector Director");
+        expectedNames.put("base.TotalContainmentMandate", "Total Containment Mandate");
 
         try (GameTestFixture fixture = new GameTestFixture()) {
             for (Map.Entry<String, String> e : expectedNames.entrySet()) {
@@ -92,15 +92,15 @@ public class OmenLore006RegressionTest {
                 assertEquals(e.getKey(), e.getValue(), card.name);
             }
             // Linked Transform & token rules-text references
-            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.Assassin")
+            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.ThresholdAssassin")
                     .text.contains("Sworn Executioner"));
-            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.HitTeam")
+            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.BreachCell")
                     .text.contains("Veteran Breach Cell"));
             assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.AegisCommander")
                     .text.contains("Aegis Sector Director"));
-            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.Barracks")
+            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.StrikeCellSafehouse")
                     .text.contains("Cinder Militant"));
-            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.DeploymentTruck")
+            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.TroopCarrier")
                     .text.contains("Cinder Militants"));
             assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "set2.CrimsonWarmonger")
                     .text.contains("Cinder Militants"));
@@ -117,10 +117,10 @@ public class OmenLore006RegressionTest {
         expectedSubtypes.put("set2.MnemonicReclaimer", Arrays.asList("Human", "Reclaimer"));
         expectedSubtypes.put("set2.ShieldSystemsAnalyst", Arrays.asList("Human", "Analyst"));
         expectedSubtypes.put("set2.RiotbornPredator", Arrays.asList("Mutant", "Predator"));
-        expectedSubtypes.put("set2.GravefrontRecruiter", Arrays.asList("Human", "Occultist"));
-        expectedSubtypes.put("base.BlitzRobbers", Arrays.asList("Human", "Raider"));
+        expectedSubtypes.put("set2.GravefrontSummoner", Arrays.asList("Human", "Occultist"));
+        expectedSubtypes.put("base.ShockRaiders", Arrays.asList("Human", "Raider"));
         expectedSubtypes.put("base.NotoriousRaiders", Arrays.asList("Human", "Raider"));
-        expectedSubtypes.put("base.AirBlaster", Arrays.asList("Machine", "Guardian"));
+        expectedSubtypes.put("base.GuardianDrone", Arrays.asList("Machine", "Guardian"));
 
         try (GameTestFixture fixture = new GameTestFixture()) {
             for (Map.Entry<String, List<String>> e : expectedSubtypes.entrySet()) {
@@ -134,7 +134,7 @@ public class OmenLore006RegressionTest {
     @Test
     public void flavorTextPreservedAcrossDeltaPatchAndUpdatedOnTransform() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            Assassin source = new Assassin(fixture.game, fixture.player.getId());
+            ThresholdAssassin source = new ThresholdAssassin(fixture.game, fixture.player.getId());
             Types.CardP initialCard = source.toCardMessage().build();
             assertFalse(initialCard.getFlavorText().isEmpty());
 
@@ -158,7 +158,7 @@ public class OmenLore006RegressionTest {
             assertEquals(initialCard.getFlavorText(), appliedPatch.getPlayer().getPlay(0).getFlavorText());
 
             // Transform into Deathbringer (same UUID, new display name + flavor_text) -> CardUpsertOp updates flavor_text
-            Deathbringer transformed = new Deathbringer(fixture.game, fixture.player.getId());
+            SwornExecutioner transformed = new SwornExecutioner(fixture.game, fixture.player.getId());
             Types.CardP transformedCard = transformed.toCardMessage().setId(initialCard.getId()).build();
             assertNotEquals(initialCard.getFlavorText(), transformedCard.getFlavorText());
             Types.GameStateP afterTransform = afterDeplete.toBuilder()

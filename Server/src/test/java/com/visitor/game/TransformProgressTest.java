@@ -1,6 +1,6 @@
 package com.visitor.game;
 
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 import java.util.UUID;
 import static org.junit.Assert.*;
@@ -63,9 +63,9 @@ public class TransformProgressTest {
         f.card.controller = UUID.randomUUID();
         assertEquals("base.PredictiveDrone", f.card.getTransformProgress().transformedDestination());
         assertThrows(IllegalStateException.class,
-                () -> progress.markTransformed("base.NeuralAscendant"));
+                () -> progress.markTransformed("base.NeuralSavant"));
         assertThrows(IllegalArgumentException.class,
-                () -> new TransformProgress().markTransformed("base.Stormtrooper"));
+                () -> new TransformProgress().markTransformed("base.CinderMilitant"));
     }
 
     @Test public void sourceMappingSelectsOnlyApprovedDestination() {
@@ -78,7 +78,7 @@ public class TransformProgressTest {
                 () -> progress.markTransformedFrom("base.ExperimentalDrone"));
         TransformProgress unknown = new TransformProgress();
         assertThrows(IllegalArgumentException.class,
-                () -> unknown.markTransformedFrom("base.Stormtrooper"));
+                () -> unknown.markTransformedFrom("base.CinderMilitant"));
         assertFalse(unknown.isTransformed());
     }
 
@@ -126,9 +126,9 @@ public class TransformProgressTest {
         assertEquals(1, progress.total());
         assertFalse(progress.isTransformed());
         assertThrows(IllegalArgumentException.class, () ->
-                progress.validatePendingTransform("base.ExperimentalDrone", "base.NeuralAscendant"));
+                progress.validatePendingTransform("base.ExperimentalDrone", "base.NeuralSavant"));
         assertThrows(IllegalArgumentException.class, () ->
-                progress.validatePendingTransform("base.Stormtrooper", "base.PredictiveDrone"));
+                progress.validatePendingTransform("base.CinderMilitant", "base.PredictiveDrone"));
         assertEquals(1, progress.total());
         progress.markTransformedFrom("base.ExperimentalDrone");
         assertThrows(IllegalStateException.class, () ->
@@ -136,6 +136,6 @@ public class TransformProgressTest {
     }
 
     private static final class CardFixture {
-        final Stormtrooper card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        final CinderMilitant card = new CinderMilitant(new com.visitor.game.parts.Game(), UUID.randomUUID());
     }
 }

@@ -82,7 +82,7 @@ public class NewCardsIntegrationTest {
 
     @Test public void purpleActionsExposeTheirPrintedForecastCounts() {
         Card retrieval = new GraveRetrieval(f.game, f.player.getId());
-        Card sacrifice = new GreaterSacrifice(f.game, f.player.getId());
+        Card sacrifice = new RiteofRevelation(f.game, f.player.getId());
         assertEquals(1, retrieval.getKeywordValue(Keyword.Forecast));
         assertEquals(2, sacrifice.getKeywordValue(Keyword.Forecast));
         assertTrue(retrieval.toCardMessage().getNumberedKeywordsList().stream()
@@ -184,7 +184,7 @@ public class NewCardsIntegrationTest {
     @Test public void fixedAcquisitionTomesCreateFreshCardsWithoutPlayingThem() {
         String[][] specs = {
                 {"AdvancedCognitiveTheory", "ExperimentalBreakthrough"},
-                {"EncyclopediaofMutations", "ExperimentalSerum"},
+                {"EncyclopediaofMutations", "MutagenicSerum"},
                 {"ImprovisedDemolitions", "ExplosiveShot"},
                 {"ProtectiveEngineering", "ShieldTechnician"}
         };
@@ -210,7 +210,7 @@ public class NewCardsIntegrationTest {
     }
 
     @Test public void lethalTrampleAgainstPlayerDoesNotSpillToCardController() throws Exception {
-        Card attacker = board(new Stormtrooper(f.game, f.player.getId()), f.player);
+        Card attacker = board(new CinderMilitant(f.game, f.player.getId()), f.player);
         attacker.addKeyword(Keyword.Trample, false);
         attacker.setAttacking(f.opponent.getId());
         f.opponent.damagable.loseHealth(29);
@@ -224,7 +224,7 @@ public class NewCardsIntegrationTest {
     @Test public void allTwentyFiveCardsAreLoadableWithPrintedCostsAndTypes() {
         Object[][] cards = {
                 {"Bloodrunner", 1, 2, 1, Card.CardType.Unit, 1, 1, 0},
-                {"GravefrontRecruiter", 2, 2, 2, Card.CardType.Unit, 1, 2, 0},
+                {"GravefrontSummoner", 2, 2, 2, Card.CardType.Unit, 1, 2, 0},
                 {"BloodfireDemolitionist", 3, 3, 2, Card.CardType.Unit, 2, 1, 0},
                 {"AshenReclaimer", 4, 3, 4, Card.CardType.Unit, 2, 1, 0},
                 {"CrimsonWarmonger", 6, 5, 5, Card.CardType.Unit, 3, 2, 0},
@@ -233,20 +233,20 @@ public class NewCardsIntegrationTest {
                 {"LastStand", 3, 0, 0, Card.CardType.Spell, 2, 1, 0},
                 {"MassExecution", 4, 0, 0, Card.CardType.Spell, 2, 2, 0},
                 {"TheBloodworks", 3, 0, 0, Card.CardType.Asset, 1, 2, 0},
-                {"JuniorResearcher", 1, 1, 1, Card.CardType.Unit, 0, 0, 1},
-                {"KnowledgeHarvester", 2, 1, 3, Card.CardType.Unit, 0, 0, 2},
+                {"FieldObserver", 1, 1, 1, Card.CardType.Unit, 0, 0, 1},
+                {"CognitiveConverter", 2, 1, 3, Card.CardType.Unit, 0, 0, 2},
                 {"ExperimentalDrone", 3, 1, 2, Card.CardType.Unit, 0, 0, 1},
                 {"NeuralAnalyst", 3, 2, 3, Card.CardType.Unit, 0, 0, 2},
                 {"QuantumTechnician", 3, 2, 4, Card.CardType.Unit, 0, 0, 3},
                 {"RealityArchitect", 4, 3, 4, Card.CardType.Unit, 0, 0, 2},
-                {"CognitiveOverseer", 5, 3, 5, Card.CardType.Unit, 0, 0, 4},
+                {"CognitiveDirector", 5, 3, 5, Card.CardType.Unit, 0, 0, 4},
                 {"ParallaxEntity", 7, 6, 6, Card.CardType.Unit, 0, 0, 4},
-                {"AcceleratedLearning", 1, 0, 0, Card.CardType.Spell, 0, 0, 1},
-                {"EnergyConversion", 2, 0, 0, Card.CardType.Spell, 0, 0, 2},
+                {"AcceleratedCalibration", 1, 0, 0, Card.CardType.Spell, 0, 0, 1},
+                {"CognitiveTransduction", 2, 0, 0, Card.CardType.Spell, 0, 0, 2},
                 {"ExperimentalBreakthrough", 3, 0, 0, Card.CardType.Spell, 0, 0, 2},
-                {"KnowledgeOverload", 4, 0, 0, Card.CardType.Spell, 0, 0, 3},
+                {"NeuralOverload", 4, 0, 0, Card.CardType.Spell, 0, 0, 3},
                 {"AbsoluteUnderstanding", 7, 0, 0, Card.CardType.Spell, 0, 0, 4},
-                {"ResearchLaboratory", 2, 0, 0, Card.CardType.Asset, 0, 0, 2},
+                {"PredictiveResearchLab", 2, 0, 0, Card.CardType.Asset, 0, 0, 2},
                 {"QuantumReactor", 5, 0, 0, Card.CardType.Asset, 0, 0, 4}
         };
         int units = 0, spells = 0, assets = 0;
@@ -316,7 +316,7 @@ public class NewCardsIntegrationTest {
         assertTrue(snapshot.getStudiable().getCanStudy());
         assertEquals(drone.toCardMessage().getDamagable().getCombat(), snapshot.getDamagable().getCombat());
 
-        ResearchLaboratory laboratory = f.hand(new ResearchLaboratory(f.game, f.player.getId()), f.player);
+        PredictiveResearchLab laboratory = f.hand(new PredictiveResearchLab(f.game, f.player.getId()), f.player);
         Types.CardP abilityCard = Types.CardP.parseFrom(laboratory.toCardMessage().build().toByteArray());
         assertTrue(abilityCard.hasActivatable());
         assertTrue(abilityCard.hasTriggering());
@@ -327,7 +327,7 @@ public class NewCardsIntegrationTest {
     }
 
     @Test public void numberedAndPlainKeywordsHaveSeparateWireFields() throws Exception {
-        RapidRegenerator regenerator = new RapidRegenerator(f.game, f.player.getId());
+        RegenerativeMutant regenerator = new RegenerativeMutant(f.game, f.player.getId());
         Types.CardP value = Types.CardP.parseFrom(regenerator.toCardMessage().build().toByteArray());
         assertTrue(value.getNumberedKeywordsList().stream()
                 .anyMatch(keyword -> keyword.getName().equals("Regenerate") && keyword.getValue() == 2));
@@ -346,7 +346,7 @@ public class NewCardsIntegrationTest {
     @Test public void laboratoryAndStudyBothReduceRealityArchitectResearch() {
         // Predictive Research Lab grants {1} on first {B} gain and activates "{1}, {Use}: Forecast 1".
         fund(new CounterMap<>(BLUE, 2));
-        ResearchLaboratory laboratory = board(new ResearchLaboratory(f.game, f.player.getId()), f.player);
+        PredictiveResearchLab laboratory = board(new PredictiveResearchLab(f.game, f.player.getId()), f.player);
         RealityArchitect architect = f.hand(new RealityArchitect(f.game, f.player.getId()), f.player);
         Types.TargetingAbility ability = laboratory.toCardMessage().getActivatable().getActivateTargets(0);
         f.game.activateCard(f.player.getId(), laboratory.getId(), UUID.fromString(ability.getId()),
@@ -390,7 +390,7 @@ public class NewCardsIntegrationTest {
 
     @Test public void bloodworksCountsCostSacrificeAndLimitsReplacementToOncePerTurn() {
         TheBloodworks bloodworks = board(new TheBloodworks(f.game, f.player.getId()), f.player);
-        board(new Necropainter(f.game, f.player.getId()), f.player);
+        board(new MortuaryArtist(f.game, f.player.getId()), f.player);
         Bloodrunner runner = board(new Bloodrunner(f.game, f.player.getId()), f.player);
         int opposingHealth = f.opponent.damagable.getHealth();
         int ownHealth = f.player.damagable.getHealth();
@@ -414,8 +414,8 @@ public class NewCardsIntegrationTest {
     }
 
     @Test public void temporaryBlitzIsRememberedWhenRecruiterSeesDeath() {
-        board(new GravefrontRecruiter(f.game, f.player.getId()), f.player);
-        Stormtrooper troop = board(new Stormtrooper(f.game, f.player.getId()), f.player);
+        board(new GravefrontSummoner(f.game, f.player.getId()), f.player);
+        CinderMilitant troop = board(new CinderMilitant(f.game, f.player.getId()), f.player);
         troop.addCombatAbility(Keyword.Blitz, true);
         f.game.destroy(troop.getId());
         f.game.flushFacts();
@@ -425,7 +425,7 @@ public class NewCardsIntegrationTest {
     @Test public void massExecutionCountsOnlySelectedUnitsAndWarmongerLeavesThreeTroopers() {
         fund(new CounterMap<>(RED, 3).add(PURPLE, 2));
         CrimsonWarmonger warmonger = board(new CrimsonWarmonger(f.game, f.player.getId()), f.player);
-        Stormtrooper troop = board(new Stormtrooper(f.game, f.player.getId()), f.player);
+        CinderMilitant troop = board(new CinderMilitant(f.game, f.player.getId()), f.player);
         MassExecution execution = f.hand(new MassExecution(f.game, f.player.getId()), f.player);
         Types.Targeting group = execution.toCardMessage().getPlayable().getPlayTargets(1);
         int health = f.opponent.damagable.getHealth();
@@ -433,7 +433,7 @@ public class NewCardsIntegrationTest {
                 new Arraylist<>(select(group, warmonger.getId(), troop.getId())));
         resolve();
         assertEquals(health - 6, f.opponent.damagable.getHealth()); // Spell, Warmonger, Stormtrooper.
-        assertEquals(2, f.player.playArea.stream().filter(card -> card instanceof Stormtrooper).count());
+        assertEquals(2, f.player.playArea.stream().filter(card -> card instanceof CinderMilitant).count());
         assertEquals(Discard_Pile, warmonger.zone);
         assertEquals(Discard_Pile, troop.zone);
         MassExecution empty = f.hand(new MassExecution(f.game, f.player.getId()), f.player);
@@ -444,7 +444,7 @@ public class NewCardsIntegrationTest {
 
     @Test public void resurrectionCreatesFreshCopyWithBlitzDecayAndPrintedDeathEffect() {
         fund(new CounterMap<>(RED, 1).add(PURPLE, 2));
-        DeploymentTruck truck = board(new DeploymentTruck(f.game, f.player.getId()), f.player);
+        TroopCarrier truck = board(new TroopCarrier(f.game, f.player.getId()), f.player);
         f.game.destroy(truck.getId());
         f.game.flushFacts();
         int troopsBefore = f.player.playArea.size();
@@ -453,8 +453,8 @@ public class NewCardsIntegrationTest {
                 new Arraylist<>(select(resurrection.toCardMessage().getPlayable().getPlayTargets(0), truck.getId())));
         resolve();
         assertFalse(f.player.discardPile.contains(truck));
-        DeploymentTruck copy = null;
-        for (Card card : f.player.playArea) if (card instanceof DeploymentTruck) copy = (DeploymentTruck) card;
+        TroopCarrier copy = null;
+        for (Card card : f.player.playArea) if (card instanceof TroopCarrier) copy = (TroopCarrier) card;
         assertNotNull(copy);
         assertNotEquals(truck.getId(), copy.getId());
         assertTrue(copy.hasCombatAbility(Keyword.Blitz));
@@ -467,8 +467,8 @@ public class NewCardsIntegrationTest {
 
     @Test public void lastStandDestroysUnitsThatAttackedLaterThatTurn() {
         fund(new CounterMap<>(RED, 2).add(PURPLE, 1));
-        Stormtrooper attacker = board(new Stormtrooper(f.game, f.player.getId()), f.player);
-        Stormtrooper bystander = board(new Stormtrooper(f.game, f.player.getId()), f.player);
+        CinderMilitant attacker = board(new CinderMilitant(f.game, f.player.getId()), f.player);
+        CinderMilitant bystander = board(new CinderMilitant(f.game, f.player.getId()), f.player);
         LastStand stand = f.hand(new LastStand(f.game, f.player.getId()), f.player);
         f.game.playCard(f.player.getId(), stand.getId(), new Arraylist<>());
         resolve();
@@ -486,10 +486,10 @@ public class NewCardsIntegrationTest {
     }
 
     @Test public void studyTriggersUseOneKnowledgeEventPerTomeAndResetEachTurn() {
-        board(new KnowledgeHarvester(f.game, f.player.getId()), f.player);
+        board(new CognitiveConverter(f.game, f.player.getId()), f.player);
         NeuralAnalyst analyst = board(new NeuralAnalyst(f.game, f.player.getId()), f.player);
-        board(new CognitiveOverseer(f.game, f.player.getId()), f.player);
-        board(new ResearchLaboratory(f.game, f.player.getId()), f.player);
+        board(new CognitiveDirector(f.game, f.player.getId()), f.player);
+        board(new PredictiveResearchLab(f.game, f.player.getId()), f.player);
         Xenoengineering tome = f.hand(new Xenoengineering(f.game, f.player.getId()), f.player);
         int deckBefore = f.player.deck.size();
         f.game.studyCard(f.player.getId(), tome.getId(), true, new CounterMap<>());
@@ -515,8 +515,8 @@ public class NewCardsIntegrationTest {
 
     @Test public void knowledgeOverloadTargetingAndBlueEnergyCapsFollowKnowledge() {
         fund(new CounterMap<>(BLUE, 3));
-        Stormtrooper enemy = board(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-        KnowledgeOverload overload = f.hand(new KnowledgeOverload(f.game, f.player.getId()), f.player);
+        CinderMilitant enemy = board(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
+        NeuralOverload overload = f.hand(new NeuralOverload(f.game, f.player.getId()), f.player);
         assertTrue(overload.toCardMessage().getPlayable().getPlayTargets(0).getPossibleTargetsList().contains(enemy.getId().toString()));
         assertFalse(overload.toCardMessage().getPlayable().getPlayTargets(0).getPossibleTargetsList().contains(f.opponent.getId().toString()));
         try {
@@ -531,14 +531,14 @@ public class NewCardsIntegrationTest {
         assertEquals(Hand, enemy.zone);
         // At 5 Blue: puts target enemy unit on top of its controller's deck.
         f.player.addKnowledge(new CounterMap<>(BLUE, 2));
-        Stormtrooper enemy2 = board(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-        KnowledgeOverload overload2 = f.hand(new KnowledgeOverload(f.game, f.player.getId()), f.player);
+        CinderMilitant enemy2 = board(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
+        NeuralOverload overload2 = f.hand(new NeuralOverload(f.game, f.player.getId()), f.player);
         f.game.playCard(f.player.getId(), overload2.getId(),
                 new Arraylist<>(select(overload2.toCardMessage().getPlayable().getPlayTargets(0), enemy2.getId())));
         resolveWithForecast();
         assertEquals(Deck, enemy2.zone);
         assertSame(enemy2, f.opponent.deck.get(0));
-        EnergyConversion conversion = f.hand(new EnergyConversion(f.game, f.player.getId()), f.player);
+        CognitiveTransduction conversion = f.hand(new CognitiveTransduction(f.game, f.player.getId()), f.player);
         int energy = f.player.getEnergy();
         f.game.playCard(f.player.getId(), conversion.getId(), new Arraylist<>());
         resolve();
@@ -601,12 +601,12 @@ public class NewCardsIntegrationTest {
 
     @Test public void blueStudyAndEnergyCardsResolveWithTheirPrintedAmounts() {
         fund(new CounterMap<>(BLUE, 3));
-        JuniorResearcher junior = f.hand(new JuniorResearcher(f.game, f.player.getId()), f.player);
+        FieldObserver junior = f.hand(new FieldObserver(f.game, f.player.getId()), f.player);
         f.game.playCard(f.player.getId(), junior.getId(), new Arraylist<>());
         resolve();
         assertTrue(f.player.hasStudy(1)); // Junior Researcher grants knowledge, not an extra study.
         int deckBefore = f.player.deck.size();
-        AcceleratedLearning learning = f.hand(new AcceleratedLearning(f.game, f.player.getId()), f.player);
+        AcceleratedCalibration learning = f.hand(new AcceleratedCalibration(f.game, f.player.getId()), f.player);
         f.game.playCard(f.player.getId(), learning.getId(), new Arraylist<>());
         resolve();
         assertTrue(f.player.hasStudy(1));
@@ -630,7 +630,7 @@ public class NewCardsIntegrationTest {
 
     @Test public void approvedTransformSourcePrintedCharacteristicsAndProtocolRemainConsistent() {
         ExperimentalDrone drone = new ExperimentalDrone(f.game, f.player.getId());
-        Necropainter artist = new Necropainter(f.game, f.player.getId());
+        MortuaryArtist artist = new MortuaryArtist(f.game, f.player.getId());
         assertEquals("Experimental Drone", drone.name);
         assertEquals(3, drone.getPrintedCost());
         assertEquals(1, drone.damagable.getPrintedAttack());

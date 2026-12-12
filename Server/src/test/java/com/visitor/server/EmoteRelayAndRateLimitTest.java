@@ -411,7 +411,7 @@ public class EmoteRelayAndRateLimitTest {
         bo3Server.setClockMillis(bo3Clock::get);
 
         String[] main = AiPlayer.defaultDecklist();
-        String[] sb = new String[]{"3;base.AirBlaster", "3;base.Banish"};
+        String[] sb = new String[]{"3;base.GuardianDrone", "3;base.Interdiction"};
         Bo3SideboardValidator.ValidatedDeckConfig cfg = Bo3SideboardValidator.validateConstructedRegistration(main, sb);
         assertNotNull(cfg);
 

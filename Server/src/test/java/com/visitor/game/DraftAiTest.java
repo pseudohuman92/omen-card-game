@@ -5,12 +5,12 @@ import com.visitor.game.parts.Game;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.Types;
 import com.visitor.server.DraftEndpoint;
-import com.visitor.sets.base.HitTeam;
+import com.visitor.sets.base.BreachCell;
 import com.visitor.sets.base.NeuralAnalyst;
 import com.visitor.sets.set2.CrimsonWarmonger;
 import com.visitor.sets.base.PatientZero;
 import com.visitor.sets.base.ArtofWar;
-import com.visitor.sets.base.Naturality;
+import com.visitor.sets.base.BiologicalEngineering;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -35,15 +35,15 @@ public class DraftAiTest {
         try {
             List<Card> drafted = new ArrayList<>();
             for (int round = 0; round < 5; round++) {
-                List<Card> pack = Arrays.asList(new HitTeam(game, owner),
+                List<Card> pack = Arrays.asList(new BreachCell(game, owner),
                         new NeuralAnalyst(game, owner), new CrimsonWarmonger(game, owner));
                 drafted.add(ai.choose(pack, drafted, round));
-                drafted.add(ai.choose(Arrays.asList(new HitTeam(game, owner),
+                drafted.add(ai.choose(Arrays.asList(new BreachCell(game, owner),
                         new NeuralAnalyst(game, owner)), drafted, round));
                 assertEquals(round + 1, ai.getPacksSeen());
                 assertTrue(ai.getCommittedColors().isEmpty());
             }
-            Card inColor = new HitTeam(game, owner);
+            Card inColor = new BreachCell(game, owner);
             Card outOfColor = new PatientZero(game, owner);
             Card choice = ai.choose(Arrays.asList(inColor, outOfColor), drafted, 5);
             Set<Types.Knowledge> palette = ai.getCommittedColors();
@@ -52,7 +52,7 @@ public class DraftAiTest {
             assertTrue(palette.contains(Types.Knowledge.BLUE));
             assertSame(inColor, choice);
             Card matchingTome = new ArtofWar(game, owner);
-            Card otherTome = new Naturality(game, owner);
+            Card otherTome = new BiologicalEngineering(game, owner);
             assertSame(matchingTome, ai.choose(Arrays.asList(matchingTome, otherTome), drafted, 5));
             assertEquals(6, ai.getPacksSeen());
         } finally {
@@ -98,7 +98,7 @@ public class DraftAiTest {
             assertEquals(30, Arrays.stream(draft.buildDecklist("human", built.toArray(new String[0])))
                     .mapToInt(line -> Integer.parseInt(line.split(";", 2)[0])).sum());
             boolean rejected = false;
-            try { draft.buildDecklist("human", new String[] {"30;base.Stormtrooper"}); }
+            try { draft.buildDecklist("human", new String[] {"30;base.CinderMilitant"}); }
             catch (IllegalArgumentException expected) { rejected = true; }
             assertTrue("A draft deck cannot add unpicked cards", rejected);
             rejected = false;

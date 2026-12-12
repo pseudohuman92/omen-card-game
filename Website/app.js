@@ -52,7 +52,7 @@ const FACTIONS = {
     mechanics: 'Deadly · Drain · Debt · Lien · Forecast · Death Triggers',
     description:
       'Subterranean record vaults, disused mortuaries, and candlelit chapels where necromancy, vampiric bloodlines, and demonic pacts are bound in duplicate ledgers. Life and death are negotiable obligations — and every contract collects its due.',
-    signatures: ['base.Assassin', 'base.InfernalContract', 'base.EternalSpawn']
+    signatures: ['base.ThresholdAssassin', 'base.InfernalContract', 'base.DeathlessSpawn']
   },
   RED: {
     id: 'ash',
@@ -66,7 +66,7 @@ const FACTIONS = {
     mechanics: 'Blitz · Shrapnel · Impulse Play · Direct Damage · Debt',
     description:
       'Barricaded manufacturing quarters, cooperative machine shops, and kitbashed strike cells refusing imposed helplessness. Ash fights with scavenged armour, volatile alchemical-industrial munitions, and urgent collective defiance.',
-    signatures: ['base.BlitzRobbers', 'base.DeploymentTruck', 'base.HitTeam']
+    signatures: ['base.ShockRaiders', 'base.TroopCarrier', 'base.BreachCell']
   },
   YELLOW: {
     id: 'aegis',
@@ -80,7 +80,7 @@ const FACTIONS = {
     mechanics: 'Shield · Mobilize · Command · Suppress · Lockdown · Retaliate',
     description:
       'A private, transnational security, containment, and defense consortium operating contracted municipal shield grids, private checkpoints, and orbital R&D facilities. Aegis sells continuity of ordinary life — in exchange for permanent registration and control.',
-    signatures: ['base.AegisCommander', 'base.OptimalPrimo', 'base.Drone']
+    signatures: ['base.AegisCommander', 'base.DirectorateApexRig', 'base.ReconDrone']
   }
 };
 

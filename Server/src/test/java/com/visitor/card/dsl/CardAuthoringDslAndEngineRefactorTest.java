@@ -10,15 +10,15 @@ import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Predicates;
 import com.visitor.protocol.Types;
-import com.visitor.sets.base.ASoulforASoul;
-import com.visitor.sets.base.AbsoluteDominion;
+import com.visitor.sets.base.ASoulforaSoul;
+import com.visitor.sets.base.TotalContainmentMandate;
 import com.visitor.sets.base.AegisCommander;
-import com.visitor.sets.base.AegisHighCommander;
+import com.visitor.sets.base.AegisSectorDirector;
 import com.visitor.sets.base.DirectorateHeadquarters;
 import com.visitor.sets.base.EvolutionaryIncubator;
-import com.visitor.sets.base.GreaterSacrifice;
+import com.visitor.sets.base.RiteofRevelation;
 import com.visitor.sets.base.ProtectiveField;
-import com.visitor.sets.set2.GravefrontRecruiter;
+import com.visitor.sets.set2.GravefrontSummoner;
 import com.visitor.sets.token.UnitToken;
 import org.junit.After;
 import org.junit.Before;
@@ -88,7 +88,7 @@ public class CardAuthoringDslAndEngineRefactorTest {
         Unit p1Unit = placeUnit(p1, "P1 Ally", 2, 2);
         Unit p2Unit = placeUnit(p2, "P2 Ally", 2, 2);
 
-        ASoulforASoul spell = new ASoulforASoul(game, p1.getId());
+        ASoulforaSoul spell = new ASoulforaSoul(game, p1.getId());
         Targets.TargetSpec allySpec = Targets.allyUnit("ally");
         Targets.TargetSpec enemySpec = Targets.enemyUnit("enemy");
 
@@ -128,7 +128,7 @@ public class CardAuthoringDslAndEngineRefactorTest {
         Unit p1Unit = placeUnit(p1, "P1 Unit", 3, 3);
         Unit p2Unit = placeUnit(p2, "P2 Unit", 3, 3);
 
-        GreaterSacrifice rite = new GreaterSacrifice(game, p1.getId());
+        RiteofRevelation rite = new RiteofRevelation(game, p1.getId());
         rite.zone = Base.Zone.Hand;
         p1.hand.add(rite);
         assertTrue(rite.getPlayable().canPlay(false));
@@ -195,7 +195,7 @@ public class CardAuthoringDslAndEngineRefactorTest {
         Unit guard1 = placeUnit(p1, "Guard1", 1, 1);
         Unit guard2 = placeUnit(p1, "Guard2", 1, 1);
 
-        AegisHighCommander director = new AegisHighCommander(game, p1.getId());
+        AegisSectorDirector director = new AegisSectorDirector(game, p1.getId());
         director.zone = Base.Zone.Play;
         p1.playArea.add(director);
         director.enterPlay();
@@ -236,8 +236,8 @@ public class CardAuthoringDslAndEngineRefactorTest {
     @Test
     public void transformSupportDerivesCanonicalSetQualifiedIds() {
         assertEquals("base.AegisCommander", TransformSupport.cardIdFor(AegisCommander.class));
-        assertEquals("base.AegisHighCommander", TransformSupport.cardIdFor(AegisHighCommander.class));
-        assertEquals("set2.GravefrontRecruiter", TransformSupport.cardIdFor(GravefrontRecruiter.class));
+        assertEquals("base.AegisSectorDirector", TransformSupport.cardIdFor(AegisSectorDirector.class));
+        assertEquals("set2.GravefrontSummoner", TransformSupport.cardIdFor(GravefrontSummoner.class));
     }
 
     @Test
@@ -248,7 +248,7 @@ public class CardAuthoringDslAndEngineRefactorTest {
         source.enterPlay();
 
         TransformSupport.MultiTurnTransformTracker tracker =
-                TransformSupport.trackQualifiedTurns(source, 3, AegisHighCommander.class, null);
+                TransformSupport.trackQualifiedTurns(source, 3, AegisSectorDirector.class, null);
         assertFalse("Nothing unbanked initially", tracker.discardUnbankedCurrentTurn());
         tracker.recordQualifiedTurn(1);
         assertTrue(source.getTransformProgress().reached(1));
@@ -285,7 +285,7 @@ public class CardAuthoringDslAndEngineRefactorTest {
 
     @Test
     public void victoryHooksTriggersAlternateVictoryAtEndOfControllersTurn() {
-        AbsoluteDominion mandate = new AbsoluteDominion(game, p1.getId());
+        TotalContainmentMandate mandate = new TotalContainmentMandate(game, p1.getId());
         mandate.zone = Base.Zone.Play;
         p1.playArea.add(mandate);
         mandate.enterPlay();

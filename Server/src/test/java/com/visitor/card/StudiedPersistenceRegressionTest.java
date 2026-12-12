@@ -4,7 +4,7 @@ import com.visitor.game.parts.Base;
 import com.visitor.game.parts.GameTestFixture;
 import com.visitor.helpers.CounterMap;
 import com.visitor.protocol.Types;
-import com.visitor.sets.base.BlitzRobbers;
+import com.visitor.sets.base.ShockRaiders;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
@@ -19,7 +19,7 @@ public class StudiedPersistenceRegressionTest {
     @Test
     public void studiedFlagPersistsInCardMessageAcrossEndTurn() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Card card = new BlitzRobbers(f.game, f.player.getId());
+            Card card = new ShockRaiders(f.game, f.player.getId());
             f.player.hand.add(card);
             card.zone = Base.Zone.Hand;
 

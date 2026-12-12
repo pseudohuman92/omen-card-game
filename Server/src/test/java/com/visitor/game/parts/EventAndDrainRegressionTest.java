@@ -22,7 +22,7 @@ public class EventAndDrainRegressionTest {
             ChainReaction chain = f.play(new ChainReaction(f.game, f.player.getId()), f.player);
             assertEquals(4, chain.getCost());
             ExplosiveShot source = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             TypedFacts.ActionUnitKilled kill = TestFacts.actionUnitKilled(source, enemy);
             assertEquals(source.getId(), kill.sourceCardId());
             assertEquals(enemy.getId(), kill.targetCardId());
@@ -37,7 +37,7 @@ public class EventAndDrainRegressionTest {
             ChainReaction chain = f.play(new ChainReaction(f.game, f.player.getId()), f.player);
             chain.enterPlay();
             ExplosiveShot source = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             int initialHand = f.player.hand.size();
             int initialHealth = f.opponent.damagable.getHealth();
             f.game.dealDamage(source.getId(), enemy.getId(), enemy.getHealth());
@@ -55,8 +55,8 @@ public class EventAndDrainRegressionTest {
             chain.enterPlay();
             ExplosiveShot allied = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
             ExplosiveShot opposing = f.hand(new ExplosiveShot(f.game, f.opponent.getId()), f.opponent);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant ally = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             enemy.addShield(2, false);
             int health = f.opponent.damagable.getHealth();
             int hand = f.player.hand.size();
@@ -76,7 +76,7 @@ public class EventAndDrainRegressionTest {
             ChainReaction chain = f.play(new ChainReaction(f.game, f.player.getId()), f.player);
             chain.enterPlay();
             ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             enemy.addAttackAndHealth(0, 3, false);
             int hand = f.player.hand.size();
             int health = f.opponent.damagable.getHealth();
@@ -92,7 +92,7 @@ public class EventAndDrainRegressionTest {
 
     @Test public void missingTargetOrPlayerDoesNotMutateHealth() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper target = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant target = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             int health = target.getHealth();
             int playerHealth = f.player.damagable.getHealth();
             f.game.drain(f.player.getId(), java.util.UUID.randomUUID(), 2);
@@ -107,7 +107,7 @@ public class EventAndDrainRegressionTest {
 
     @Test public void departedTargetAndNonpositiveAmountAreNoOps() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper target = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant target = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             int health = target.getHealth();
             int playerHealth = f.player.damagable.getHealth();
             f.game.drain(f.player.getId(), target.getId(), 0);
@@ -122,7 +122,7 @@ public class EventAndDrainRegressionTest {
 
     @Test public void validDrainCreditsOnlyHealthActuallyRemoved() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper target = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant target = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             int before = f.player.damagable.getHealth();
             f.game.drain(f.player.getId(), target.getId(), 3);
             assertEquals(Base.Zone.Discard_Pile, target.zone);
@@ -134,7 +134,7 @@ public class EventAndDrainRegressionTest {
 
     @Test public void repeatedUnitIdentityCannotDamageItselfTwice() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper unit = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant unit = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             int health = unit.getHealth();
             f.game.exchangeSpellDamage(unit.getId(), unit.getId());
             assertEquals(Base.Zone.Play, unit.zone);
@@ -144,8 +144,8 @@ public class EventAndDrainRegressionTest {
 
     @Test public void missingOrDepartedParticipantDoesNotDamageRemainingUnit() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper first = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper second = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant first = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant second = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             f.game.exchangeSpellDamage(first.getId(), java.util.UUID.randomUUID());
             assertEquals(1, first.getHealth());
             second.moveToZone(Base.Zone.Hand);
@@ -157,8 +157,8 @@ public class EventAndDrainRegressionTest {
 
     @Test public void assetIsNotEligibleForUnitDamageExchange() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper unit = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            AbsoluteDominion asset = f.play(new AbsoluteDominion(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant unit = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            TotalContainmentMandate asset = f.play(new TotalContainmentMandate(f.game, f.opponent.getId()), f.opponent);
             f.game.exchangeSpellDamage(unit.getId(), asset.getId());
             assertEquals(Base.Zone.Play, unit.zone);
             assertEquals(1, unit.getHealth());
@@ -169,7 +169,7 @@ public class EventAndDrainRegressionTest {
 
     @Test public void distinctNamesRoundTripWithoutAnEnum() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            CinderMilitant card = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             card.addCounters("suppression", 2);
             card.addCounters("dominion", 5);
             assertTrue(card.hasCounters("suppression", 2));

@@ -152,7 +152,7 @@ public class CosmeticStoreTest {
 
         UUID pid = UUID.randomUUID();
         TournamentRunRecord active = TournamentRunRecord.newConstructedRun(
-                UUID.randomUUID(), pid, Collections.singletonList("3;base.Stormtrooper"), 1000L);
+                UUID.randomUUID(), pid, Collections.singletonList("3;base.CinderMilitant"), 1000L);
         assertEquals(0, policy.rewardForTournamentRunCompletion(active));
 
         TournamentRunRecord trophy = new TournamentRunRecord(
@@ -197,7 +197,7 @@ public class CosmeticStoreTest {
         PlayerProfileRecord loaded = persistence.profiles().findById(playerId).orElseThrow(AssertionError::new);
         assertEquals(550, loaded.cosmeticCurrencyBalance);
         assertTrue(loaded.ownedCosmetics.contains("art_rig_alt_01"));
-        assertTrue(loaded.ownedCardVariants.contains("art:base.OptimalPrimo:alt_01"));
+        assertTrue(loaded.ownedCardVariants.contains("art:base.DirectorateApexRig:alt_01"));
         assertTrue(loaded.ownedCardVariants.contains("sku:sku_art_base_optimalprimo_alt_01"));
         assertEquals(1, loaded.storeTransactions.size());
     }
@@ -388,11 +388,11 @@ public class CosmeticStoreTest {
 
         ServerMessages.EquipCosmeticResponse eqArt = storeService.equip(playerId, "art_rig_alt_01", "");
         assertTrue(eqArt.getSuccess());
-        assertEquals("base.OptimalPrimo", eqArt.getUpdatedCardVariant().getCardId());
+        assertEquals("base.DirectorateApexRig", eqArt.getUpdatedCardVariant().getCardId());
         assertEquals("alt_01", eqArt.getUpdatedCardVariant().getArtVariantId());
 
         // Equipping foil onto the same card preserves its alt_01 artwork!
-        ServerMessages.EquipCosmeticResponse eqFoil = storeService.equip(playerId, "foil_etched_gold", "base.OptimalPrimo");
+        ServerMessages.EquipCosmeticResponse eqFoil = storeService.equip(playerId, "foil_etched_gold", "base.DirectorateApexRig");
         assertTrue(eqFoil.getSuccess());
         assertEquals("alt_01", eqFoil.getUpdatedCardVariant().getArtVariantId());
         assertEquals(Types.FoilStyle.ETCHED_GOLD, eqFoil.getUpdatedCardVariant().getFoilStyle());
@@ -417,34 +417,34 @@ public class CosmeticStoreTest {
         CardVariantRegistry.setEntitlementPolicy(strict);
 
         PlayerProfileRecord emptyProfile = PlayerProfileRecord.newProfile(playerId, "Tester", 1000L);
-        assertFalse(strict.isVariantOwned(playerId, emptyProfile, "base.OptimalPrimo", "alt_01"));
-        assertFalse(strict.isFoilOwned(playerId, emptyProfile, "base.OptimalPrimo", Types.FoilStyle.VOID_FOIL));
-        assertTrue(strict.isFoilOwned(playerId, emptyProfile, "base.OptimalPrimo", Types.FoilStyle.STANDARD));
+        assertFalse(strict.isVariantOwned(playerId, emptyProfile, "base.DirectorateApexRig", "alt_01"));
+        assertFalse(strict.isFoilOwned(playerId, emptyProfile, "base.DirectorateApexRig", Types.FoilStyle.VOID_FOIL));
+        assertTrue(strict.isFoilOwned(playerId, emptyProfile, "base.DirectorateApexRig", Types.FoilStyle.STANDARD));
         assertFalse(CardVariantRegistry.isSelectionOwned(
-                "base.OptimalPrimo", "alt_01", Types.FoilStyle.VOID_FOIL, playerId, emptyProfile.allEntitlementKeys()));
+                "base.DirectorateApexRig", "alt_01", Types.FoilStyle.VOID_FOIL, playerId, emptyProfile.allEntitlementKeys()));
 
         // After purchasing in the store, both alt_01 and VOID_FOIL unlock seamlessly via CardVariantRegistry!
         storeService.awardCurrency(playerId, 1200);
         storeService.purchase(playerId, "art_rig_alt_01", "ent-1", "", "");
         storeService.purchase(playerId, "foil_void_foil", "ent-2", "", "");
         PlayerProfileRecord ownedProfile = persistence.profiles().findById(playerId).orElseThrow(AssertionError::new);
-        assertTrue(strict.isVariantOwned(playerId, ownedProfile, "base.OptimalPrimo", "alt_01"));
-        assertTrue(strict.isFoilOwned(playerId, ownedProfile, "base.OptimalPrimo", Types.FoilStyle.VOID_FOIL));
+        assertTrue(strict.isVariantOwned(playerId, ownedProfile, "base.DirectorateApexRig", "alt_01"));
+        assertTrue(strict.isFoilOwned(playerId, ownedProfile, "base.DirectorateApexRig", Types.FoilStyle.VOID_FOIL));
         assertTrue(CardVariantRegistry.isSelectionOwned(
-                "base.OptimalPrimo", "alt_01", Types.FoilStyle.VOID_FOIL, playerId, ownedProfile.allEntitlementKeys()));
+                "base.DirectorateApexRig", "alt_01", Types.FoilStyle.VOID_FOIL, playerId, ownedProfile.allEntitlementKeys()));
 
         // Store-aware default mode preserves backwards compatibility for built-ins while gating store-exclusive custom variants.
         StoreEntitlementPolicy defaultPolicy = StoreEntitlementPolicy.storeAwareDefault(catalog);
         CardVariantRegistry.setEntitlementPolicy(defaultPolicy);
         CardVariantRegistry.registerCustomArtVariant(new CardVariantRegistry.ArtVariantDefinition(
-                "base.NuclearBlast", "store_exclusive_02", "Store Prototype",
+                "base.AlchemicalCataclysm", "store_exclusive_02", "Store Prototype",
                 "Alchemical Cataclysm__store_exclusive_02.png", "sku_store_exclusive_02", false));
         assertTrue(CardVariantRegistry.isSelectionOwned(
-                "base.NuclearBlast", "alt_01", Types.FoilStyle.ETCHED_GOLD, playerId, Collections.emptySet()));
+                "base.AlchemicalCataclysm", "alt_01", Types.FoilStyle.ETCHED_GOLD, playerId, Collections.emptySet()));
         assertFalse(CardVariantRegistry.isSelectionOwned(
-                "base.NuclearBlast", "store_exclusive_02", Types.FoilStyle.STANDARD, playerId, Collections.emptySet()));
+                "base.AlchemicalCataclysm", "store_exclusive_02", Types.FoilStyle.STANDARD, playerId, Collections.emptySet()));
         assertTrue(CardVariantRegistry.isSelectionOwned(
-                "base.NuclearBlast", "store_exclusive_02", Types.FoilStyle.STANDARD, playerId,
+                "base.AlchemicalCataclysm", "store_exclusive_02", Types.FoilStyle.STANDARD, playerId,
                 Collections.singleton("sku:sku_store_exclusive_02")));
     }
 

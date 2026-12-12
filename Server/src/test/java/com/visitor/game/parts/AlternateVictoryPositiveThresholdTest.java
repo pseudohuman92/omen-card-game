@@ -24,7 +24,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionWinsAtFiveCountersOnlyOnOwnersEnd() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
             game.publishFact(TestFacts.turnEnd(f.opponent.getId()), true);
@@ -38,7 +38,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void assaultVictoryRequiresTwentyFiveCounters() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 14);
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -66,7 +66,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void blueKnowledgeVictoryRequiresFifteenAndOwnersTurn() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TheTheoryofEverything theory = f.play(new TheTheoryofEverything(game, f.player.getId()), f.player);
+            TheUnifiedTheorem theory = f.play(new TheUnifiedTheorem(game, f.player.getId()), f.player);
             theory.enterPlay();
             game.addKnowledge(f.player.getId(), new com.visitor.helpers.CounterMap<>(
                     com.visitor.protocol.Types.Knowledge.BLUE, 14));
@@ -200,7 +200,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void destroyedKnowledgeAssetCannotWinWithSufficientKnowledge() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TheTheoryofEverything theory = f.play(new TheTheoryofEverything(game, f.player.getId()), f.player);
+            TheUnifiedTheorem theory = f.play(new TheUnifiedTheorem(game, f.player.getId()), f.player);
             theory.enterPlay();
             game.addKnowledge(f.player.getId(), new com.visitor.helpers.CounterMap<>(
                     com.visitor.protocol.Types.Knowledge.BLUE, 15));
@@ -214,11 +214,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void totalWarCountsOnlyAlliedAttackersAndRequiresTwentyFive() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 13);
-            Stormtrooper ally = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant ally = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant enemy = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             com.visitor.helpers.Arraylist<com.visitor.card.Card> attackers = new com.visitor.helpers.Arraylist<>();
             attackers.add(ally);
             attackers.add(enemy);
@@ -239,7 +239,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void destroyedDominionCannotWinWithFiveCounters() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
             game.destroy(dominion.getId());
@@ -253,7 +253,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void destroyedTotalWarCannotWinWithTwentyFiveCounters() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
             game.destroy(war.getId());
@@ -266,11 +266,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void acceptedKillerAttackCountsOnceAndRejectedTargetsDoNotCount() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 13);
-            Stormtrooper attacker = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper defender = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant attacker = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant defender = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             defender.addAttackAndHealth(0, 20, false);
             game.killerAttack(attacker.getId(), attacker.getId());
             assertTrue("Same-controller target rejected", war.hasCounters("assault", 13));
@@ -284,11 +284,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void killerRejectsOffPlayAndNonUnitTargetsWithoutAssault() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 13);
-            Stormtrooper attacker = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper offPlay = f.hand(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant attacker = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant offPlay = f.hand(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             TheGreatOffering enemyAsset = f.play(new TheGreatOffering(game, f.opponent.getId()), f.opponent);
             enemyAsset.enterPlay();
             game.killerAttack(attacker.getId(), offPlay.getId());
@@ -325,11 +325,11 @@ public class AlternateVictoryPositiveThresholdTest {
     }
     @Test public void terminalKillerAttackDoesNotAwardAssaultOrDealDamage() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            TotalWar war = f.play(new TotalWar(f.game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(f.game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 13);
-            Stormtrooper attacker = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper defender = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant attacker = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant defender = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             int beforeHealth = defender.getHealth();
             java.lang.reflect.Field ended = Base.class.getDeclaredField("ended");
             ended.setAccessible(true);
@@ -342,8 +342,8 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void simultaneousAlternateClaimsAwardCurrentTurnPlayer() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper first = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant first = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant second = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             first.addObserver(TypedObserver.on(first, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.player.getId())));
             second.addObserver(TypedObserver.on(second, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId())));
             first.enterPlay();
@@ -362,7 +362,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void singleAlternateClaimRetainsItsWinner() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper claimant = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant claimant = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             claimant.addObserver(TypedObserver.on(claimant, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId())));
             claimant.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -374,8 +374,8 @@ public class AlternateVictoryPositiveThresholdTest {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
             java.util.ArrayList<UUID> winners = new java.util.ArrayList<>();
-            Stormtrooper outer = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper inner = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant outer = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant inner = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             outer.addObserver(TypedObserver.on(outer, TypedFacts.TurnEnded.class, e -> true, e -> {
                         game.claimAlternateVictory(f.player.getId());
                         game.publishFact(TestFacts.turnStart(f.opponent.getId()), true);
@@ -395,8 +395,8 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void separateQueuedEventsDoNotCombineOpposingVictoryClaims() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper first = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant first = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant second = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             first.addObserver(TypedObserver.on(first, TypedFacts.TurnStarted.class, e -> true, e -> game.claimAlternateVictory(f.player.getId())));
             second.addObserver(TypedObserver.on(second, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId())));
             first.enterPlay();
@@ -412,8 +412,8 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void duplicateSamePlayerClaimsDoNotCreateFalseSimultaneousVictory() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper first = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
-            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant first = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
+            CinderMilitant second = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             first.addObserver(TypedObserver.on(first, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId())));
             second.addObserver(TypedObserver.on(second, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId())));
             first.enterPlay();
@@ -438,8 +438,8 @@ public class AlternateVictoryPositiveThresholdTest {
             }
         };
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper first = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper later = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant first = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant later = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             first.addObserver(TypedObserver.on(first, TypedFacts.TurnEnded.class, e -> true, e -> game.gameEnd(f.player.getId(), false)));
             later.addObserver(TypedObserver.on(later, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId())));
             first.enterPlay();
@@ -464,8 +464,8 @@ public class AlternateVictoryPositiveThresholdTest {
             }
         };
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper claimant = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper defeat = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant claimant = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant defeat = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             claimant.addObserver(TypedObserver.on(claimant, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.player.getId())));
             defeat.addObserver(TypedObserver.on(defeat, TypedFacts.TurnEnded.class, e -> true, e -> game.gameEnd(f.player.getId(), false)));
             claimant.enterPlay();
@@ -479,10 +479,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void removedSourceInvalidatesPendingAssaultVictoryAtCheckpoint() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper remover = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant remover = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             remover.addObserver(TypedObserver.on(remover, TypedFacts.TurnEnded.class, e -> true, e -> game.destroy(war.getId())));
             remover.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -495,8 +495,8 @@ public class AlternateVictoryPositiveThresholdTest {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
             java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(true);
-            Stormtrooper first = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant first = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant second = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             first.addObserver(TypedObserver.on(first, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.player.getId(), () -> false)));
             second.addObserver(TypedObserver.on(second, TypedFacts.TurnEnded.class, e -> true, e -> {
                         game.claimAlternateVictory(f.opponent.getId(), valid::get);
@@ -511,10 +511,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void nestedRemovalInvalidatesPendingAlternateVictoryClaim() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         game.destroy(war.getId());
                         game.flushFacts();
@@ -529,8 +529,8 @@ public class AlternateVictoryPositiveThresholdTest {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
             java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(true);
-            Stormtrooper claimant = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant claimant = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             claimant.addObserver(TypedObserver.on(claimant, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         valid.set(false);
@@ -547,8 +547,8 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void oneValidClaimSurvivesAnotherInvalidClaimFromSamePlayer() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper first = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
-            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant first = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
+            CinderMilitant second = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             first.addObserver(TypedObserver.on(first, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId(), () -> false)));
             second.addObserver(TypedObserver.on(second, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId(), () -> true)));
             first.enterPlay();
@@ -562,8 +562,8 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void invalidTurnPlayerClaimDoesNotOverrideValidOpponentClaim() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper turnClaimant = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper opponentClaimant = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant turnClaimant = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant opponentClaimant = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             turnClaimant.addObserver(TypedObserver.on(turnClaimant, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.player.getId(), () -> false)));
             opponentClaimant.addObserver(TypedObserver.on(opponentClaimant, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId(), () -> true)));
             turnClaimant.enterPlay();
@@ -577,8 +577,8 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void twoInvalidClaimsCannotProduceVictory() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper b = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant a = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant b = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             a.addObserver(TypedObserver.on(a, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.player.getId(), () -> false)));
             b.addObserver(TypedObserver.on(b, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.opponent.getId(), () -> false)));
             a.enterPlay();
@@ -592,8 +592,8 @@ public class AlternateVictoryPositiveThresholdTest {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
             java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(true);
-            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper b = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant a = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant b = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             a.addObserver(TypedObserver.on(a, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
             b.addObserver(TypedObserver.on(b, TypedFacts.TurnEnded.class, e -> true, e -> {
                         valid.set(false);
@@ -611,8 +611,8 @@ public class AlternateVictoryPositiveThresholdTest {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
             java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(true);
-            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper b = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant a = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant b = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             a.addObserver(TypedObserver.on(a, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
             b.addObserver(TypedObserver.on(b, TypedFacts.TurnEnded.class, e -> true, e -> {
                         game.claimAlternateVictory(f.opponent.getId(), () -> true);
@@ -628,8 +628,8 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void duplicateInvalidClaimsDoNotDisplaceValidOpponent() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
-            Stormtrooper b = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant a = f.play(new CinderMilitant(game, f.player.getId()), f.player);
+            CinderMilitant b = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             a.addObserver(TypedObserver.on(a, TypedFacts.TurnEnded.class, e -> true, e -> {
                         game.claimAlternateVictory(f.player.getId(), () -> false);
                         game.claimAlternateVictory(f.player.getId(), () -> false);
@@ -646,7 +646,7 @@ public class AlternateVictoryPositiveThresholdTest {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
             java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(false);
-            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            CinderMilitant a = f.play(new CinderMilitant(game, f.player.getId()), f.player);
             a.addObserver(TypedObserver.on(a, TypedFacts.TurnStarted.class, e -> true, e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
             a.addObserver(TypedObserver.on(a, TypedFacts.TurnEnded.class, e -> true, e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
             a.enterPlay();
@@ -660,10 +660,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warThresholdRemovedDuringCheckpointPreventsVictory() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> war.removeCounters("assault", 1)));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -679,7 +679,7 @@ public class AlternateVictoryPositiveThresholdTest {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
             offering.addCounters("soul", 14);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> offering.removeCounters("soul", 1)));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -692,10 +692,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionThresholdRemovedDuringCheckpointPreventsVictory() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> dominion.removeCounters("dominion", 1)));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -708,11 +708,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void pendingClaimSurvivesUnrelatedSourceRemoval() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper unrelated = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant unrelated = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.destroy(unrelated.getId())));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -723,13 +723,13 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void sourceRemovedAfterClaimDoesNotTransferToReplacement() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar original = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection original = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             original.enterPlay();
             original.addCounters("assault", 15);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         game.destroy(original.getId());
-                        TotalWar replacement = f.play(new TotalWar(game, f.player.getId()), f.player);
+                        TotalInsurrection replacement = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
                         replacement.enterPlay();
                         replacement.addCounters("assault", 15);
                     }));
@@ -741,10 +741,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warPendingClaimHandExitDoesNotSurvive() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         war.moveToZone(Base.Zone.Hand);
 
@@ -762,7 +762,7 @@ public class AlternateVictoryPositiveThresholdTest {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
             offering.addCounters("soul", 14);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         offering.moveToZone(Base.Zone.Discard_Pile);
 
@@ -777,10 +777,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionPendingClaimHandReentryDoesNotSurvive() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         dominion.moveToZone(Base.Zone.Hand);
                         dominion.moveToZone(Base.Zone.Play);
@@ -797,10 +797,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warPendingClaimDiscard_PileReentryDoesNotSurvive() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         war.moveToZone(Base.Zone.Discard_Pile);
                         war.moveToZone(Base.Zone.Play);
@@ -820,7 +820,7 @@ public class AlternateVictoryPositiveThresholdTest {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
             offering.addCounters("soul", 14);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         offering.moveToZone(Base.Zone.Hand);
                         offering.moveToZone(Base.Zone.Play);
@@ -836,11 +836,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionHandReentryRequiresFreshCheckpoint() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> {
                         dominion.moveToZone(Base.Zone.Hand);
                         dominion.moveToZone(Base.Zone.Play);
@@ -858,11 +858,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warHandReentryRequiresFreshCheckpoint() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> {
                         war.moveToZone(Base.Zone.Hand);
                         war.moveToZone(Base.Zone.Play);
@@ -884,7 +884,7 @@ public class AlternateVictoryPositiveThresholdTest {
             offering.enterPlay();
             offering.addCounters("soul", 14);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> {
                         offering.moveToZone(Base.Zone.Hand);
                         offering.moveToZone(Base.Zone.Play);
@@ -902,11 +902,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warDiscard_PileReentryRequiresFreshCheckpoint() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> {
                         war.moveToZone(Base.Zone.Discard_Pile);
                         war.moveToZone(Base.Zone.Play);
@@ -928,7 +928,7 @@ public class AlternateVictoryPositiveThresholdTest {
             offering.enterPlay();
             offering.addCounters("soul", 14);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> {
                         offering.moveToZone(Base.Zone.Discard_Pile);
                         offering.moveToZone(Base.Zone.Play);
@@ -945,10 +945,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warNestedResponseRemovesCounterBeforeVictorySettlement() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> war.removeCounters("assault", 1)));
             responder.enterPlay();
@@ -964,7 +964,7 @@ public class AlternateVictoryPositiveThresholdTest {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
             offering.addCounters("soul", 14);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> offering.removeCounters("soul", 1)));
             responder.enterPlay();
@@ -977,10 +977,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionNestedResponseRemovesCounterBeforeVictorySettlement() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> dominion.removeCounters("dominion", 1)));
             responder.enterPlay();
@@ -993,10 +993,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warNestedResponseRestoresThresholdBeforeSettlement() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         war.removeCounters("assault", 1);
@@ -1015,7 +1015,7 @@ public class AlternateVictoryPositiveThresholdTest {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
             offering.addCounters("soul", 14);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         offering.removeCounters("soul", 1);
@@ -1030,10 +1030,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionNestedResponseReentryInvalidatesPriorClaim() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         dominion.moveToZone(Base.Zone.Hand);
@@ -1052,10 +1052,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warNestedResponseReentryInvalidatesPriorClaim() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         war.moveToZone(Base.Zone.Hand);
@@ -1077,7 +1077,7 @@ public class AlternateVictoryPositiveThresholdTest {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
             offering.addCounters("soul", 14);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         offering.moveToZone(Base.Zone.Hand);
@@ -1096,11 +1096,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionNestedResponseUnrelatedReentryPreservesClaim() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
-            Stormtrooper unrelated = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant unrelated = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         unrelated.moveToZone(Base.Zone.Hand);
@@ -1117,11 +1117,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warNestedResponseUnrelatedReentryPreservesClaim() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper unrelated = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant unrelated = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         unrelated.moveToZone(Base.Zone.Hand);
@@ -1137,10 +1137,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionNestedResponseDiscardReentryCannotReviveClaim() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         dominion.moveToZone(Base.Zone.Discard_Pile);
@@ -1158,10 +1158,10 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warNestedResponseDiscardReentryCannotReviveClaim() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         war.moveToZone(Base.Zone.Discard_Pile);
@@ -1182,7 +1182,7 @@ public class AlternateVictoryPositiveThresholdTest {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
             offering.addCounters("soul", 14);
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         offering.moveToZone(Base.Zone.Discard_Pile);
@@ -1200,11 +1200,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionNestedResponseDiscardReentryCanWinAtNextCheckpoint() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         dominion.moveToZone(Base.Zone.Discard_Pile);
@@ -1223,11 +1223,11 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warNestedResponseDiscardReentryCanWinAtNextCheckpoint() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
-            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            CinderMilitant responder = f.play(new CinderMilitant(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         war.moveToZone(Base.Zone.Discard_Pile);
@@ -1245,7 +1245,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warPriorityPasscounterDropResolvesCorrectly() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
             f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
@@ -1281,7 +1281,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void dominionPriorityPasscounterRestoreResolvesCorrectly() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(game, f.player.getId()), f.player);
             dominion.enterPlay();
             dominion.addCounters("dominion", 5);
             f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
@@ -1300,7 +1300,7 @@ public class AlternateVictoryPositiveThresholdTest {
     @Test public void warPriorityPasssourceLeaveResolvesCorrectly() throws Exception {
         RecordingGame game = new RecordingGame();
         try (GameTestFixture f = new GameTestFixture(game)) {
-            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(game, f.player.getId()), f.player);
             war.enterPlay();
             war.addCounters("assault", 15);
             f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
@@ -1341,7 +1341,7 @@ public class AlternateVictoryPositiveThresholdTest {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
             offering.addCounters("soul", 14);
-            Stormtrooper controllerChanger = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            CinderMilitant controllerChanger = f.play(new CinderMilitant(game, f.player.getId()), f.player);
             controllerChanger.addObserver(
                     TypedObserver.on(controllerChanger, TypedFacts.TurnEnded.class, event -> true, event -> offering.controller = f.opponent.getId()));
             controllerChanger.enterPlay();

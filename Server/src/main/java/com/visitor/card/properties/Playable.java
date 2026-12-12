@@ -7,7 +7,6 @@ import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.Predicates;
-import com.visitor.helpers.UUIDHelper;
 import com.visitor.protocol.Types;
 
 import java.util.Arrays;
@@ -80,14 +79,22 @@ public class Playable {
         return this;
     }
 
+    private boolean fast;
+
     public Playable setSlow() {
+        fast = false;
         playTimingCondition = () -> game.canPlaySlow(card.controller);
         return this;
     }
 
     public Playable setFast() {
+        fast = true;
         playTimingCondition = () -> game.canPlayFast(card.controller);
         return this;
+    }
+
+    public boolean isFast() {
+        return fast;
     }
 
     private Playable setResolveZone(Game.Zone zone) {

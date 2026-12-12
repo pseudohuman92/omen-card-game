@@ -71,11 +71,11 @@ public class EndpointSecurityAndAuthTest {
 
     private static String[] legal45CardDeck() {
         return new String[]{
-                "3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-                "3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-                "3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-                "3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-                "3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire"
+                "3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+                "3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+                "3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+                "3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+                "3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine"
         };
     }
 
@@ -535,7 +535,7 @@ public class EndpointSecurityAndAuthTest {
         authenticateProfile(ep, ws, "", "MirrorTester");
 
         // Invalid 3-card decklist for AI_VS_AI rejected with 1008.
-        joinConstructed(ep, ws, GameType.AI_VS_AI, new String[]{"3;base.BlitzRobbers"});
+        joinConstructed(ep, ws, GameType.AI_VS_AI, new String[]{"3;base.ShockRaiders"});
         assertEquals(1008, ws.closeCode());
 
         // Oversized (>120 entries) decklist rejected with 1008.
@@ -543,7 +543,7 @@ public class EndpointSecurityAndAuthTest {
         MockWsSession ws2 = new MockWsSession();
         authenticateProfile(ep2, ws2, "", "OversizeTester");
         String[] huge = new String[EndpointSecuritySupport.MAX_DECKLIST_ENTRIES + 1];
-        for (int i = 0; i < huge.length; i++) huge[i] = "1;base.BlitzRobbers";
+        for (int i = 0; i < huge.length; i++) huge[i] = "1;base.ShockRaiders";
         joinConstructed(ep2, ws2, GameType.AI_BO1_CONSTRUCTED, huge);
         assertEquals(1008, ws2.closeCode());
     }

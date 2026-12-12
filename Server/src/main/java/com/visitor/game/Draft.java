@@ -4,7 +4,6 @@ import com.visitor.card.Card;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.HelperFunctions;
-import com.visitor.helpers.UUIDHelper;
 import com.visitor.protocol.ServerGameMessages;
 import com.visitor.protocol.Types;
 import com.visitor.server.DraftEndpoint;
@@ -216,12 +215,6 @@ public class Draft {
 
         LOG.finer(() -> "Generated draft pack draftId=" + id + " playerId=" + playerId + " indexes=" + indexes + " cards=" + cards);
         return cards;
-    }
-
-    private void addLastCards() {
-        UUID arbitraryPlayer = possiblePicks.keySet().iterator().next();
-        players.get(getOpponentId(arbitraryPlayer)).deck.addAll(possiblePicks.get(arbitraryPlayer));
-        players.get(arbitraryPlayer).deck.addAll(possiblePicks.get(getOpponentId(arbitraryPlayer)));
     }
 
     private void swapPossiblePicks() {

@@ -47,19 +47,19 @@ public class DeterministicMatchReplayTest {
     public final TemporaryFolder tempFolder = new TemporaryFolder();
 
     private static final String[] RED_MIX_DECK = {
-            "8;base.Stormtrooper",
-            "6;base.BlitzRobbers",
+            "8;base.CinderMilitant",
+            "6;base.ShockRaiders",
             "6;base.ExplosiveShot"
     };
 
     private static final String[] FORECAST_DECK = {
             "10;base.UniversalCompendium",
-            "10;base.Stormtrooper"
+            "10;base.CinderMilitant"
     };
 
     private static final String[] SHUFFLE_TUTOR_DECK = {
             "6;base.StrategicReinforcements",
-            "14;base.Stormtrooper"
+            "14;base.CinderMilitant"
     };
 
     @Test
@@ -254,8 +254,8 @@ public class DeterministicMatchReplayTest {
         Game game = new Game(seed);
         try {
             game.enableRecording(logFile);
-            Player p1 = new Player(game, "Alpha", new String[]{"20;base.Stormtrooper"});
-            Player p2 = new Player(game, "Omega", new String[]{"20;base.Stormtrooper"});
+            Player p1 = new Player(game, "Alpha", new String[]{"20;base.CinderMilitant"});
+            Player p2 = new Player(game, "Omega", new String[]{"20;base.CinderMilitant"});
             game.addPlayers(p1, p2);
 
             UUID first = game.activePlayer;
@@ -335,8 +335,8 @@ public class DeterministicMatchReplayTest {
         Game game = new Game(seed);
         try {
             game.enableRecording(logFile);
-            Player p1 = new Player(game, "Alpha", new String[]{"20;base.BlitzRobbers"});
-            Player p2 = new Player(game, "Omega", new String[]{"20;base.Stormtrooper"});
+            Player p1 = new Player(game, "Alpha", new String[]{"20;base.ShockRaiders"});
+            Player p2 = new Player(game, "Omega", new String[]{"20;base.CinderMilitant"});
             game.addPlayers(p1, p2);
 
             UUID first = game.activePlayer;
@@ -570,8 +570,8 @@ public class DeterministicMatchReplayTest {
         Game gameApply = new Game(seed);
         try {
             gameApply.enableRecording(logFile);
-            Player p1 = new Player(gameApply, "Alpha", new String[]{"20;base.Stormtrooper"});
-            Player p2 = new Player(gameApply, "Omega", new String[]{"20;base.Stormtrooper"});
+            Player p1 = new Player(gameApply, "Alpha", new String[]{"20;base.CinderMilitant"});
+            Player p2 = new Player(gameApply, "Omega", new String[]{"20;base.CinderMilitant"});
             gameApply.addPlayers(p1, p2);
             openOptionalDamageReplacement.accept(gameApply);
 
@@ -598,8 +598,8 @@ public class DeterministicMatchReplayTest {
         Game gameDecline = new Game(seed);
         try {
             gameDecline.enableRecording(logDecline);
-            Player p1 = new Player(gameDecline, "Alpha", new String[]{"20;base.Stormtrooper"});
-            Player p2 = new Player(gameDecline, "Omega", new String[]{"20;base.Stormtrooper"});
+            Player p1 = new Player(gameDecline, "Alpha", new String[]{"20;base.CinderMilitant"});
+            Player p2 = new Player(gameDecline, "Omega", new String[]{"20;base.CinderMilitant"});
             gameDecline.addPlayers(p1, p2);
             openOptionalDamageReplacement.accept(gameDecline);
 

@@ -15,7 +15,7 @@ public class AssetPayoffRegressionTest {
 
     @Test public void printedStatsAndCosts() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            EvolutionaryOverseer overseer = f.play(new EvolutionaryOverseer(f.game, f.player.getId()), f.player);
+            AscendantCultivator overseer = f.play(new AscendantCultivator(f.game, f.player.getId()), f.player);
             TheFinalEvolution evolution = f.play(new TheFinalEvolution(f.game, f.player.getId()), f.player);
             assertEquals(3, overseer.getCost());
             assertEquals(2, overseer.getAttack());
@@ -37,8 +37,8 @@ public class AssetPayoffRegressionTest {
             assertFalse(offering.hasCounters("soul", 1));
             funeral.enterPlay();
             offering.enterPlay();
-            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant ally = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             f.game.publishFact(TestFacts.sacrifice(enemy), true);
             assertFalse(funeral.hasCounters("ritual", 1));
             assertFalse(offering.hasCounters("soul", 1));
@@ -89,7 +89,7 @@ public class AssetPayoffRegressionTest {
 
     @Test public void acceptedPlayPaymentIsRecorded() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            Stormtrooper card = new Stormtrooper(f.game, f.player.getId());
+            CinderMilitant card = new CinderMilitant(f.game, f.player.getId());
             com.visitor.game.events.TypedFacts.CardPlayed free = TestFacts.playCard(card, 0);
             com.visitor.game.events.TypedFacts.CardPlayed paid = TestFacts.playCard(card, 3);
             assertEquals(0, free.essencePaid());
@@ -112,9 +112,9 @@ public class AssetPayoffRegressionTest {
 
     @Test public void printedCostsAndControllerIsolation() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(f.game, f.player.getId()), f.player);
-            TheTheoryofEverything theory = f.play(new TheTheoryofEverything(f.game, f.player.getId()), f.player);
-            TotalWar war = f.play(new TotalWar(f.game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(f.game, f.player.getId()), f.player);
+            TheUnifiedTheorem theory = f.play(new TheUnifiedTheorem(f.game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(f.game, f.player.getId()), f.player);
             assertEquals(5, dominion.getCost());
             assertEquals(5, theory.getCost());
             assertEquals(4, war.getCost());
@@ -128,13 +128,13 @@ public class AssetPayoffRegressionTest {
 
     @Test public void dominionCountsReadyAlliesAndDoesNotCountOpponent() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            AbsoluteDominion dominion = f.play(new AbsoluteDominion(f.game, f.player.getId()), f.player);
+            TotalContainmentMandate dominion = f.play(new TotalContainmentMandate(f.game, f.player.getId()), f.player);
             dominion.enterPlay();
-            for (int i = 0; i < 4; i++) f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            for (int i = 0; i < 4; i++) f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertFalse(dominion.hasCounters("dominion", 1));
-            f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
             f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertTrue(dominion.hasCounters("dominion", 1));
             f.game.publishFact(TestFacts.turnEnd(f.opponent.getId()), true);
@@ -144,11 +144,11 @@ public class AssetPayoffRegressionTest {
 
     @Test public void assaultCountsAlliedAttackersOnlyAndClearsOnLeavingPlay() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            TotalWar war = f.play(new TotalWar(f.game, f.player.getId()), f.player);
+            TotalInsurrection war = f.play(new TotalInsurrection(f.game, f.player.getId()), f.player);
             war.enterPlay();
-            Stormtrooper a = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper b = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            CinderMilitant a = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant b = f.play(new CinderMilitant(f.game, f.player.getId()), f.player);
+            CinderMilitant enemy = f.play(new CinderMilitant(f.game, f.opponent.getId()), f.opponent);
             Arraylist<Card> attackers = new Arraylist<>();
             attackers.add(a);
             attackers.add(b);

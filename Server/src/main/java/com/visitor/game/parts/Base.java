@@ -7,7 +7,6 @@ import com.visitor.game.PendingDecision;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.PendingTransformQueue;
 import com.visitor.helpers.Arraylist;
-import com.visitor.helpers.Hashmap;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.Types.Phase;
 import com.visitor.server.GameEndpointInterface;

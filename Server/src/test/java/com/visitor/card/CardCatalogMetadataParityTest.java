@@ -103,10 +103,36 @@ public class CardCatalogMetadataParityTest {
                 continue;
             }
 
-            // 1. Display name
+            // 1. Display name & canonical 1:1 class-name alignment
             String expectedName = obj.get("name").getAsString();
             if (!expectedName.equals(card.name)) {
                 mismatches.add(id + ": name expected='" + expectedName + "' actual='" + card.name + "'");
+            }
+            String expectedSimpleClass = expectedName.replaceAll("[^A-Za-z0-9]", "");
+            String actualSimpleClass = card.getClass().getSimpleName();
+            if (!expectedSimpleClass.equals(actualSimpleClass)) {
+                mismatches.add(id + ": class name expected='" + expectedSimpleClass
+                        + "' actual='" + actualSimpleClass + "'");
+            }
+
+            // 1b. Exact rules text parity
+            String expectedText = obj.has("text") && !obj.get("text").isJsonNull()
+                    ? obj.get("text").getAsString() : "";
+            String actualText = card.text != null ? card.text : "";
+            if (!expectedText.equals(actualText)) {
+                mismatches.add(id + ": text expected='" + expectedText + "' actual='" + actualText + "'");
+            }
+
+            // 1c. Fast supertype parity
+            boolean expectedFast = false;
+            if (obj.has("supertypes") && obj.get("supertypes").isJsonArray()) {
+                for (JsonElement st : obj.getAsJsonArray("supertypes")) {
+                    if ("Fast".equals(st.getAsString())) expectedFast = true;
+                }
+            }
+            boolean actualFast = card.isPlayable() && card.getPlayable().isFast();
+            if (expectedFast != actualFast) {
+                mismatches.add(id + ": Fast supertype expected=" + expectedFast + " actual=" + actualFast);
             }
 
             // 2. Types
@@ -211,5 +237,34 @@ public class CardCatalogMetadataParityTest {
 
         assertTrue("Metadata parity mismatches (" + mismatches.size() + "):\n" + String.join("\n", mismatches),
                 mismatches.isEmpty());
+    }
+
+    @Test
+    public void allLegacyCardIdAliasesResolveAndInstantiateCleanly() {
+        Map<String, String> aliases = HelperFunctions.getLegacyCardAliases();
+        assertTrue("Expected at least 85 legacy card aliases", aliases.size() >= 85);
+        for (Map.Entry<String, String> entry : aliases.entrySet()) {
+            String legacyId = entry.getKey();
+            String expectedCanonical = entry.getValue();
+            assertEquals("Legacy alias must resolve to canonical ID: " + legacyId,
+                    expectedCanonical, HelperFunctions.resolveCardName(legacyId));
+            Card card = HelperFunctions.createCard(game, p1.getId(), legacyId);
+            assertNotNull("Legacy alias must instantiate card: " + legacyId, card);
+            String expectedSimple = expectedCanonical.substring(expectedCanonical.indexOf('.') + 1);
+            assertEquals("Instantiated class must match canonical ID for " + legacyId,
+                    expectedSimple, card.getClass().getSimpleName());
+        }
+    }
+
+    @Test
+    public void legacyHelperContainersAreRetired() {
+        for (String retired : new String[]{"com.visitor.helpers.Hashmap", "com.visitor.helpers.UUIDHelper"}) {
+            try {
+                Class.forName(retired);
+                fail("Legacy helper class should be retired: " + retired);
+            } catch (ClassNotFoundException expected) {
+                // Retired as expected.
+            }
+        }
     }
 }

@@ -195,7 +195,7 @@ public class TutorialFlowTest {
             }
             // Generated-only transform destination must be rejected by Deck.createOrdered.
             try {
-                Deck.createOrdered(probe, owner, java.util.Collections.singletonList("base.RecoveredAberration"));
+                Deck.createOrdered(probe, owner, java.util.Collections.singletonList("base.ReconstitutedSpecimen"));
                 fail("Expected IllegalArgumentException for generated-only card in ordered deck");
             } catch (IllegalArgumentException expected) {
                 assertTrue(expected.getMessage().contains("Generated-only"));
@@ -251,10 +251,10 @@ public class TutorialFlowTest {
         assertEquals(2, game.getPlayerView(session.getPlayerId()).getEnergy());
 
         // Step 1-2: Play Stormtrooper -> spends 1 Essence, Knowledge stays {R}{R}
-        Card storm = findHandCard(game, session.getPlayerId(), "base.Stormtrooper");
+        Card storm = findHandCard(game, session.getPlayerId(), "base.CinderMilitant");
         sendAndWait(server, session, playCard(storm));
         sendAndWait(server, session, pass());
-        assertNotNull(findPlayCard(game, session.getPlayerId(), "base.Stormtrooper"));
+        assertNotNull(findPlayCard(game, session.getPlayerId(), "base.CinderMilitant"));
         assertEquals(2, game.getKnowledgeCount(session.getPlayerId(), Types.Knowledge.RED));
         assertEquals(1, game.getPlayerView(session.getPlayerId()).getEnergy());
 
@@ -280,13 +280,13 @@ public class TutorialFlowTest {
         Game game = server.games.get(session.getGameId());
 
         // Deploy & resolve Incendiary Doctrine (Asset)
-        Card prefire = findHandCard(game, session.getPlayerId(), "base.Prefire");
+        Card prefire = findHandCard(game, session.getPlayerId(), "base.IncendiaryDoctrine");
         sendAndWait(server, session, playCard(prefire));
         sendAndWait(server, session, pass());
-        assertNotNull(findPlayCard(game, session.getPlayerId(), "base.Prefire"));
+        assertNotNull(findPlayCard(game, session.getPlayerId(), "base.IncendiaryDoctrine"));
 
         // Cast Slow Action Firing Line, then respond with Fast Action Explosive Shot on top
-        Card firingLine = findHandCard(game, session.getPlayerId(), "base.FireAtWill");
+        Card firingLine = findHandCard(game, session.getPlayerId(), "base.BarricadeVolley");
         sendAndWait(server, session, playCard(firingLine));
         assertEquals(1, game.getStackSize());
 
@@ -342,7 +342,7 @@ public class TutorialFlowTest {
         assertEquals(Phase.MAIN_AFTER, game.getPhase());
         assertNotNull("Sentry should survive combat via Shield", findPlayCard(game, session.getPlayerId(), "base.Sentry"));
         assertNull("Opponent Stormtrooper should die in combat",
-                TutorialStep.findByCanonicalId(game.getPlayerView(session.getOpponentId()).playArea, "base.Stormtrooper"));
+                TutorialStep.findByCanonicalId(game.getPlayerView(session.getOpponentId()).playArea, "base.CinderMilitant"));
 
         sendAndWait(server, session, ack());
         assertTrue("Chapter 4 should complete", session.isChapterComplete());
@@ -357,12 +357,12 @@ public class TutorialFlowTest {
         Game game = server.games.get(session.getGameId());
 
         Card specimen = findPlayCard(game, session.getPlayerId(), "base.DiscardedSpecimen");
-        Card serum = findHandCard(game, session.getPlayerId(), "base.ExperimentalSerum");
+        Card serum = findHandCard(game, session.getPlayerId(), "base.MutagenicSerum");
         sendAndWait(server, session, playCardWithSingleTarget(serum, specimen.getId()));
         sendAndWait(server, session, pass()); // resolve Mutagenic Serum (Attack reaches 5)
         sendAndWait(server, session, pass()); // reach Transform checkpoint -> Reconstituted Specimen
 
-        Card transformed = findPlayCard(game, session.getPlayerId(), "base.RecoveredAberration");
+        Card transformed = findPlayCard(game, session.getPlayerId(), "base.ReconstitutedSpecimen");
         assertNotNull("Discarded Specimen should transform live into Reconstituted Specimen", transformed);
 
         sendAndWait(server, session, ack()); // inspect transformed

@@ -3,8 +3,8 @@ package com.visitor.game;
 import com.visitor.card.Card;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
-import com.visitor.sets.base.FlameStrike;
-import com.visitor.sets.base.Stormtrooper;
+import com.visitor.sets.base.IncendiaryStrike;
+import com.visitor.sets.base.CinderMilitant;
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -16,7 +16,7 @@ import static org.junit.Assert.*;
 public class DeckTest {
     private final Game game = new Game();
     private final UUID owner = UUID.randomUUID();
-    private Card card() { return new Stormtrooper(game, owner); }
+    private Card card() { return new CinderMilitant(game, owner); }
 
     @Test public void forecastCandidatesAreBoundedOrderedAndReadOnly() {
         Deck deck = new Deck(owner);
@@ -56,13 +56,13 @@ public class DeckTest {
 
     @Test public void allTransformDestinationsAreGeneratedOnly() {
         String[] destinations = {
-                "NeuralAscendant", "RecoveredAberration", "ThePerfectOrganism",
-                "PactAscendant", "VeteranHitTeam", "AegisMarshal",
+                "NeuralSavant", "ReconstitutedSpecimen", "ThePerfectOrganism",
+                "ExaltedPactkeeper", "VeteranBreachCell", "AegisMarshal",
                 "PredictiveDrone", "QuantumEngineer", "RealityShaper",
-                "PatientOmega", "ApexPredator", "ImmortalMutant",
-                "Deathbringer", "SoulPainter", "KeeperoftheDead",
+                "PatientOmega", "ApexPredator", "UndyingMutant",
+                "SwornExecutioner", "SoulSculptor", "KeeperoftheDead",
                 "NotoriousRaiders", "WarStrategist", "InfamousMercenary",
-                "BarrierEngineer", "Citadel", "AegisHighCommander",
+                "BarrierEngineer", "MobileBulwark", "AegisSectorDirector",
                 "OracleofSingularity", "TheProgenitor", "TheUnhallowed",
                 "DoomsdayArsenal", "TheIronCitadel"
         };
@@ -74,7 +74,7 @@ public class DeckTest {
                     () -> new Deck(game, owner, new String[]{"1;base." + id}));
             assertFalse(id, Draft.cardClasses.contains(id));
         }
-        assertFalse(Deck.isGeneratedOnly("Stormtrooper"));
+        assertFalse(Deck.isGeneratedOnly("CinderMilitant"));
         assertFalse(Deck.isGeneratedOnly("base.ExperimentalDrone"));
     }
 
@@ -86,7 +86,7 @@ public class DeckTest {
                         () -> new Deck(game, owner, new String[]{"1;" + prefix + id}));
             }
         }
-        Deck ordinary = new Deck(game, owner, new String[]{"2;base.Stormtrooper"});
+        Deck ordinary = new Deck(game, owner, new String[]{"2;base.CinderMilitant"});
         assertEquals(2, ordinary.size());
     }
 
@@ -150,9 +150,9 @@ public class DeckTest {
 
     @Test public void exportUsesRealClassIdentifiersWithoutReorderingDeck() {
         Deck deck = new Deck(owner);
-        Card a=card(), b=new FlameStrike(game,owner), c=card();
+        Card a=card(), b=new IncendiaryStrike(game,owner), c=card();
         deck.putToBottom(a,b,c);
-        assertEquals(Arrays.asList("1;base.FlameStrike","2;base.Stormtrooper"), deck.toDeckList());
+        assertEquals(Arrays.asList("2;base.CinderMilitant","1;base.IncendiaryStrike"), deck.toDeckList());
         assertEquals(Arrays.asList(a,b,c),deck);
         Deck restored = new Deck(game, owner, deck.toDeckList().toArray(new String[0]));
         assertEquals(3,restored.size());
@@ -171,14 +171,14 @@ public class DeckTest {
     }
 
     @Test public void importedDecklistRejectsMalformedOrNonpositiveEntries() {
-        for (String entry : new String[]{"0;base.Stormtrooper", "-2;base.Stormtrooper",
-                "1", "1;", ";base.Stormtrooper", "1;base.Stormtrooper;extra"}) {
+        for (String entry : new String[]{"0;base.CinderMilitant", "-2;base.CinderMilitant",
+                "1", "1;", ";base.CinderMilitant", "1;base.CinderMilitant;extra"}) {
             assertThrows(entry, IllegalArgumentException.class,
                     () -> new Deck(game, owner, new String[]{entry}));
         }
         assertThrows(IllegalArgumentException.class,
                 () -> new Deck(game, owner, new String[]{null}));
-        assertEquals(2, new Deck(game, owner, new String[]{"2;base.Stormtrooper"}).size());
+        assertEquals(2, new Deck(game, owner, new String[]{"2;base.CinderMilitant"}).size());
     }
 
     @Test public void importedDecklistRejectsUnknownCardsInsteadOfSilentlyDroppingThem() {
@@ -197,12 +197,12 @@ public class DeckTest {
         });
         assertEquals(6, deck.size());
         assertEquals(Arrays.asList(
-                "1;base.BlitzRobbers",
-                "1;base.BorrowedVictory",
-                "1;base.DarkPhonebook",
-                "1;base.FireAtWill",
-                "1;base.FlameStrike",
-                "1;base.Prick"), deck.toDeckList());
+                "1;base.AnatomyoftheDead",
+                "1;base.BarricadeVolley",
+                "1;base.BurntheBarricades",
+                "1;base.CheapShot",
+                "1;base.IncendiaryStrike",
+                "1;base.ShockRaiders"), deck.toDeckList());
     }
 
     @Test public void importedDecklistRejectsGeneratedOnlyCardsViaCaseInsensitiveAliases() {
@@ -233,11 +233,11 @@ public class DeckTest {
 
     private static String[] legal45CardRedDeck() {
         return new String[]{
-                "3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-                "3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-                "3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-                "3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-                "3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire"
+                "3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+                "3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+                "3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+                "3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+                "3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine"
         };
     }
 
@@ -246,11 +246,11 @@ public class DeckTest {
         Deck.validateConstructedDecklist(fortyFive);
 
         String[] sixty = Arrays.copyOf(fortyFive, 20);
-        sixty[15] = "3;base.AmmoFactory";
-        sixty[16] = "3;base.NuclearBlast";
+        sixty[15] = "3;base.SalvageOrdnanceShop";
+        sixty[16] = "3;base.AlchemicalCataclysm";
         sixty[17] = "3;base.WarEconomy";
         sixty[18] = "3;base.ChainReaction";
-        sixty[19] = "3;base.TotalWar";
+        sixty[19] = "3;base.TotalInsurrection";
         Deck.validateConstructedDecklist(sixty);
     }
 
@@ -265,17 +265,17 @@ public class DeckTest {
 
     @Test public void constructedValidatorRejectsExcessCopiesIncludingSplitAndAliasedEntries() {
         String[] fourInOneLine = legal45CardRedDeck();
-        fourInOneLine[4] = "4;base.Stormtrooper";
+        fourInOneLine[4] = "4;base.CinderMilitant";
         assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(fourInOneLine));
 
         String[] splitEntries = Arrays.copyOf(legal45CardRedDeck(), 16);
-        splitEntries[4] = "2;base.Stormtrooper";
-        splitEntries[15] = "2;base.Stormtrooper";
+        splitEntries[4] = "2;base.CinderMilitant";
+        splitEntries[15] = "2;base.CinderMilitant";
         assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(splitEntries));
 
-        // base.ShockRaiders is the display-name alias for base.BlitzRobbers.
+        // base.ShockRaiders is the display-name alias for base.ShockRaiders.
         String[] aliasedOverflow = Arrays.copyOf(legal45CardRedDeck(), 16);
-        aliasedOverflow[1] = "2;base.BlitzRobbers";
+        aliasedOverflow[1] = "2;base.ShockRaiders";
         aliasedOverflow[15] = "2;base.ShockRaiders";
         assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(aliasedOverflow));
     }
@@ -361,7 +361,7 @@ public class DeckTest {
         assertTrue(Deck.isGeneratedOnly("token.Bat"));
         assertTrue(Deck.isGeneratedOnly("NotoriousRaiders"));
         assertTrue(TransformCatalog.isTransformDestinationClass("set2.NotoriousRaiders"));
-        assertFalse(Deck.isGeneratedOnly("base.Stormtrooper"));
+        assertFalse(Deck.isGeneratedOnly("base.CinderMilitant"));
         assertFalse(Deck.isGeneratedOnly("set2.VanguardScout"));
         assertFalse(Deck.isGeneratedOnly("   "));
         assertFalse(Deck.isGeneratedOnly(null));
