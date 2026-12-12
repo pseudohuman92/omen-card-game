@@ -1,10 +1,10 @@
 # Goal: OMEN-INFRA-002 — Online Major Toolchain Migration: Jetty 12 EE10 (Jakarta), Java 21 LTS, Protobuf Plugin & JUnit 5
 
 - **Goal ID:** `OMEN-INFRA-002`
-- **Status:** `Approved / Queued (Wave 14C — Online Toolchain Pass)` (requested & approved by user 2026-12-11; tracks all deferred online upgrades from `Guides/docs/TOOLCHAIN_MODERNIZATION.md` §3)
+- **Status:** `Approved / Queued (Wave 15D — Online Toolchain Migration)` (approved by user 2026-12-11)
 - **Priority:** `P3`
 - **Branch:** `work/omen-infra-002`
-- **Dependencies:** `OMEN-INFRA-001` (done), `OMEN-ENGINE-005`
+- **Dependencies:** `OMEN-INFRA-001` (done), `OMEN-ENGINE-005` (done)
 - **Recommended Quota Track:** `Orchestrator (Pro)`
 - **Prerequisites / Gates:** Requires online Maven Central access (to download Jetty 12 / Jakarta / Protobuf plugin / JUnit 5 artifacts and re-warm `~/.m2/repository` for subsequent `-B -o` builds), confirmation that the production EC2 host runs OpenJDK 21 (`java -version`), and explicit user approval before modifying `Scripts/deploy-ec2.sh` if Jetty 12 CLI flags differ.
 - **Declared Write Prefixes:**

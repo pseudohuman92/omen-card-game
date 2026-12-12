@@ -1,10 +1,10 @@
 # Goal: OMEN-BATTLE-PASS-001 — Seasonal Cosmetic Battle Pass System
 
 - **Goal ID:** `OMEN-BATTLE-PASS-001`
-- **Status:** `Approved / Queued (Wave 13C)` (requested & approved by user 2026-12-12)
+- **Status:** `Approved / Queued (Wave 13C — Seasonal Battle Pass & Cosmetic Wildcards)` (approved by user 2026-12-12)
 - **Priority:** `P2`
 - **Branch:** `work/omen-battle-pass-001`
-- **Dependencies:** `OMEN-STORE-001` (done), `OMEN-TEXTLESS-VARIANTS-001` (done), `OMEN-PROGRESSION-001`, `OMEN-BOOSTER-OPENING-001`
+- **Dependencies:** `OMEN-STORE-001` (done), `OMEN-TEXTLESS-VARIANTS-001` (done), `OMEN-BOOSTER-OPENING-001`, `OMEN-PROGRESSION-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)`
 - **Declared Write Prefixes:**
   - `Guides/docs/PROGRESSION_AND_SEASONS_DESIGN.md`

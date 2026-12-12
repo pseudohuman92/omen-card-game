@@ -1,10 +1,10 @@
 # Goal: OMEN-BOOSTER-OPENING-001 — Cosmetic Booster Pack Opening Screen & Reveal Animation
 
 - **Goal ID:** `OMEN-BOOSTER-OPENING-001`
-- **Status:** `Approved / Queued (Wave 13B)` (requested & approved by user 2026-12-12)
+- **Status:** `Approved / Queued (Wave 13A — Cosmetic Boosters & Bulk Apply)` (approved by user 2026-12-12)
 - **Priority:** `P2`
 - **Branch:** `work/omen-booster-opening-001`
-- **Dependencies:** `OMEN-STORE-001` (done), `OMEN-CARD-VARIANTS-001` (done), `OMEN-TEXTLESS-VARIANTS-001` (done), `OMEN-UI-ASSETS-001` (done), `OMEN-PROGRESSION-001`
+- **Dependencies:** `OMEN-STORE-001` (done), `OMEN-CARD-VARIANTS-001` (done), `OMEN-TEXTLESS-VARIANTS-001` (done), `OMEN-UI-ASSETS-001` (done), `OMEN-HISTORY-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` (parent `generate_image` optional for bespoke sealed booster pack wrapper PNG)
 - **Declared Write Prefixes:**
   - `Guides/docs/COSMETICS_STORE_DESIGN.md`

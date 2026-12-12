@@ -1,7 +1,7 @@
 # Goal: OMEN-BALANCE-003 — Post-Set-2 272-Card Metagame, Draft & Bo3 Balance Simulation Audit
 
 - **Goal ID:** `OMEN-BALANCE-003`
-- **Status:** `Approved / Queued (Wave 12C — Parallel with LORE-007)` (simulation audit approved by user 2026-12-11; any proposed gameplay card nerfs/buffs to `Guides/omen_cards.json` still escalate with simulation evidence before mutation)
+- **Status:** `Approved / Queued (Wave 12B — Parallel with CLIENT-POLISH-002 & ALT-ART-STYLES-001)` (approved by user 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-balance-003`
 - **Dependencies:** `OMEN-MODES-001`

@@ -1,10 +1,10 @@
 # Goal: OMEN-HISTORY-001 — Cloud Decks, Player Profile Stats, Match History & Replay Viewer
 
 - **Goal ID:** `OMEN-HISTORY-001`
-- **Status:** `Approved / Queued (Wave 12B)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 12E — P1 Cloud Decks, Profile Stats & Replays)` (approved by user 2026-12-11)
 - **Priority:** `P1`
 - **Branch:** `work/omen-history-001`
-- **Dependencies:** `OMEN-DB-001` (done), `OMEN-BO3-001` (done), `OMEN-COHERENCE-001`, `OMEN-MODES-001`
+- **Dependencies:** `OMEN-DB-001` (done), `OMEN-BO3-001` (done), `OMEN-DECK-UX-001` (done), `OMEN-AUTH-UI-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Server/src/main/proto/`

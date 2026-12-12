@@ -1,10 +1,10 @@
 # Goal: OMEN-A11Y-001 — Accessibility, Full Keyboard/Gamepad Navigation & Adaptive Audio
 
 - **Goal ID:** `OMEN-A11Y-001`
-- **Status:** `Approved / Queued (Wave 14A)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 15A — Accessibility, Keyboard/Gamepad & Adaptive Audio)` (approved by user 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-a11y-001`
-- **Dependencies:** `OMEN-COHERENCE-001` (done), `OMEN-UI-ASSETS-001`, `OMEN-DECK-UX-001`, `OMEN-BOARD-UX-001`
+- **Dependencies:** `OMEN-UI-ASSETS-001` (done), `OMEN-DECK-UX-001` (done), `OMEN-BOARD-UX-001` (done), `OMEN-CLIENT-POLISH-002`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Client/project.godot`

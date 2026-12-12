@@ -1,10 +1,10 @@
 # Goal: OMEN-PUZZLES-001 — Interactive Tactical Puzzles & Lethal Challenges
 
 - **Goal ID:** `OMEN-PUZZLES-001`
-- **Status:** `Approved / Queued (Wave 13C)` (content/rules gate approved by user 2026-12-11: 12–15 curated Set 1 + Set 2 puzzles across Beginner/Intermediate/Master tiers)
+- **Status:** `Approved / Queued (Wave 13E — 12–15 Tactical Puzzles & Hints)` (approved by user 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-puzzles-001`
-- **Dependencies:** `OMEN-TUTORIAL-002` (done), `OMEN-SET-001` (done), `OMEN-UI-ASSETS-001`
+- **Dependencies:** `OMEN-TUTORIAL-002` (done), `OMEN-SET-001` (done), `OMEN-UI-ASSETS-001` (done), `OMEN-SOCIAL-002`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Guides/docs/PUZZLES_DESIGN.md`

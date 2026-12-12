@@ -1,10 +1,10 @@
 # Goal: OMEN-SOCIAL-002 — Friends List, Online Presence & Direct Challenge
 
 - **Goal ID:** `OMEN-SOCIAL-002`
-- **Status:** `Approved / Queued (Wave 13C)` (requested & approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 13D — Friends List, Presence & Direct Challenge)` (approved by user 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-social-002`
-- **Dependencies:** `OMEN-SOCIAL-001` (done), `OMEN-OPS-001`, `OMEN-UI-ASSETS-001`
+- **Dependencies:** `OMEN-SOCIAL-001` (done), `OMEN-OPS-001` (done), `OMEN-UI-ASSETS-001` (done), `OMEN-BATTLE-PASS-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)`
 - **Declared Write Prefixes:**
   - `Guides/docs/SOCIAL_FRIENDS_DESIGN.md`

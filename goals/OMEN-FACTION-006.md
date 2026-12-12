@@ -1,7 +1,7 @@
 # Goal: OMEN-FACTION-006 — Sixth Faction Design: Fantasy/Supernatural Races, Lore, Example Art & Mechanical Identity
 
 - **Goal ID:** `OMEN-FACTION-006`
-- **Status:** `Approved / Queued (Wave 12D — Design-First with Mandatory Lore & Rules Approval Gate)` (requested by user 2026-12-12)
+- **Status:** `Approved / Queued (Wave 14B — Design Gate: 6th Faction Proposal & Art)` (approved by user 2026-12-12)
 - **Priority:** `P2`
 - **Branch:** `work/omen-faction-006`
 - **Dependencies:** `OMEN-LORE-007`, `OMEN-BALANCE-003`

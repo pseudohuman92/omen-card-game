@@ -1,10 +1,10 @@
 # Goal: OMEN-CLIENT-PACKAGING-001 — Export Preset Fixes, Web/Mobile Ergonomics & 27.3 MB Asset Slimming
 
 - **Goal ID:** `OMEN-CLIENT-PACKAGING-001`
-- **Status:** `Approved / Queued (Wave 14C — Final Release Gate)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 15C — Final Release Packaging & Visual Gate)` (approved by user 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-client-packaging-001`
-- **Dependencies:** `OMEN-ART-005`, `OMEN-VISUAL-QA-001`, `OMEN-DECK-UX-001`, `OMEN-BOARD-UX-001`, `OMEN-A11Y-001`, `OMEN-I18N-001`
+- **Dependencies:** `OMEN-ART-005` (done), `OMEN-VISUAL-QA-001` (done), `OMEN-A11Y-001`, `OMEN-I18N-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Client/export_presets.cfg`

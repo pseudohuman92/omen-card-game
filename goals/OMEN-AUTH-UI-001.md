@@ -1,10 +1,10 @@
 # Goal: OMEN-AUTH-UI-001 — Dedicated Login Screen (Common Login Methods & Play as Guest)
 
 - **Goal ID:** `OMEN-AUTH-UI-001`
-- **Status:** `Approved / Queued (Wave 13A)` (requested & approved by user 2026-12-12)
+- **Status:** `Approved / Queued (Wave 12D — Promoted P1 Account Entry)` (approved by user 2026-12-12)
 - **Priority:** `P1`
 - **Branch:** `work/omen-auth-ui-001`
-- **Dependencies:** `OMEN-OPS-001` (done), `OMEN-UI-ASSETS-001` (done), `OMEN-HISTORY-001`
+- **Dependencies:** `OMEN-OPS-001` (done), `OMEN-UI-ASSETS-001` (done), `OMEN-NET-TERMINOLOGY-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)`
 - **Declared Write Prefixes:**
   - `Guides/docs/AUTH_LOGIN_DESIGN.md`
