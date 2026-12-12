@@ -3,38 +3,54 @@ extends Button
 const DeckSideboardFile = preload("res://src/DeckBuilder/DeckSideboardFile.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 
-# Main-menu routing. Constructed games read saved deck lists before opening the
-# board; draft and tutorial modes go directly to their own scenes.
+# Main-menu routing. Constructed games open the Dedicated In-Game Deck
+# Selection Screen before launching the board; draft and tutorial modes go
+# directly to their own scenes.
+
+func _on_deck_selected(deck_summary: Dictionary) -> void:
+	if not is_inside_tree():
+		return
+	var lines: Array = deck_summary.get("lines", [])
+	var sb_lines: Array = deck_summary.get("sideboard_lines", [])
+	if lines.is_empty():
+		CS.show_error("Selected deck is empty.")
+		return
+	_apply_selected_deck_lines(lines, sb_lines)
 
 func _on_file_dialog_file_selected(path):
-	# AI modes may request a second deck before the board scene is opened.
-	# The menu connects this dialog once; the clicked button already set queue_type.
+	# Compatibility helper for tests or direct path selection.
 	if not is_inside_tree():
 		return
 	var result = DeckSideboardFile.read_deck_file(path)
 	if result.has("error"):
 		CS.show_error(result.error)
 		return
+	_apply_selected_deck_lines(result.lines, result.get("sideboard_lines", []))
+
+func _apply_selected_deck_lines(lines: Array, sb_lines: Array) -> void:
 	if GS.awaiting_ai_decklist:
-		GS.ai_decklist = result.lines
-		Bo3StateStore.set_ai_sideboard(result.get("sideboard_lines", []))
+		GS.ai_decklist = lines
+		Bo3StateStore.set_ai_sideboard(sb_lines)
 		GS.awaiting_ai_decklist = false
 	else:
-		GS.game_decklist = result.lines
-		Bo3StateStore.set_game_sideboard(result.get("sideboard_lines", []))
-		Bo3StateStore.set_registered_decks(result.lines, result.get("sideboard_lines", []))
+		GS.game_decklist = lines
+		Bo3StateStore.set_game_sideboard(sb_lines)
+		Bo3StateStore.set_registered_decks(lines, sb_lines)
 		var needs_ai_deck: bool = GS.queue_type == GS.Types.GameType.AI_BO1_CONSTRUCTED \
 			or GS.queue_type == GS.Types.GameType.AI_BO3_CONSTRUCTED \
 			or GS.queue_type == GS.Types.GameType.AI_VS_AI
 		if needs_ai_deck:
 			GS.awaiting_ai_decklist = true
-			var dialog = find_parent("MainMenu").find_child("FileDialog")
-			dialog.title = "Choose second AI deck" if GS.queue_type == GS.Types.GameType.AI_VS_AI else "Choose AI deck"
-			dialog.show()
+			var menu := find_parent("MainMenu")
+			if is_instance_valid(menu) and menu.has_method("open_deck_selector"):
+				var ai_title := "CHOOSE SECOND AI DECK" if GS.queue_type == GS.Types.GameType.AI_VS_AI else "CHOOSE AI OPPONENT DECK"
+				menu.open_deck_selector({
+					"title": ai_title,
+					"subtitle": "Select a legal 45+ card deck for the AI opponent",
+					"require_legal": true,
+					"show_edit_action": true,
+				})
 			return
-	# FileDialog emits this signal during viewport input dispatch. Defer the
-	# scene replacement until that dispatch has finished, so the viewport
-	# remains inside the tree for its remaining unhandled-input phase.
 	get_tree().call_deferred("change_scene_to_file", "res://src/GameBoard/GameBoard.tscn")
 
 func _on_pressed():
@@ -82,32 +98,16 @@ func _on_pressed():
 			_show_deck_dialog()
 
 func _show_deck_dialog():
-	var dialog = find_parent("MainMenu").find_child("FileDialog")
+	var menu := find_parent("MainMenu")
+	if not is_instance_valid(menu) or not menu.has_method("open_deck_selector"):
+		return
 	var is_solo_ai: bool = GS.queue_type == GS.Types.GameType.AI_BO1_CONSTRUCTED or GS.queue_type == GS.Types.GameType.AI_BO3_CONSTRUCTED
-	dialog.title = "Choose player deck" if is_solo_ai else "Choose first AI deck" if GS.queue_type == GS.Types.GameType.AI_VS_AI else "Choose deck"
-	if OS.has_feature("web"):
-		# Browser file dialogs cannot browse the user's native filesystem. The
-		# exported sample decks remain available through Godot's resource dialog.
-		dialog.access = FileDialog.ACCESS_RESOURCES
-		dialog.current_dir = "res://decks"
-	else:
-		var has_saved_deck := false
-		for filename in DirAccess.get_files_at("user://"):
-			if filename.get_extension().to_lower() == "deck":
-				has_saved_deck = true
-				break
-		if has_saved_deck:
-			dialog.access = FileDialog.ACCESS_USERDATA
-			dialog.current_dir = "user://"
-		else:
-			# Desktop parity: expose bundled starter decks in Client/decks/ immediately.
-			dialog.access = FileDialog.ACCESS_RESOURCES
-			dialog.current_dir = "res://decks"
-	dialog.clear_filters()
-	dialog.add_filter("*.deck", "OMEN decks")
-	var viewport_size := get_viewport_rect().size
-	var safe := preload("res://src/Cards/TouchInput.gd").get_safe_insets(get_viewport())
-	var max_w := int(maxf(320.0, viewport_size.x - float(safe["left"]) - float(safe["right"]) - 64.0))
-	var max_h := int(maxf(320.0, viewport_size.y - float(safe["top"]) - float(safe["bottom"]) - 64.0))
-	dialog.size = Vector2i(mini(dialog.size.x, max_w), mini(dialog.size.y, max_h))
-	dialog.show()
+	var is_bo3: bool = GS.queue_type == GS.Types.GameType.BO3_CONSTRUCTED or GS.queue_type == GS.Types.GameType.AI_BO3_CONSTRUCTED
+	var title := "CHOOSE PLAYER DECK" if is_solo_ai else ("CHOOSE FIRST AI DECK" if GS.queue_type == GS.Types.GameType.AI_VS_AI else "CHOOSE DECK")
+	var subtitle := "Constructed Best-of-3 · 45+ Main · Up to 15 Sideboard" if is_bo3 else "Constructed Best-of-1 · 45+ Card Deck"
+	menu.open_deck_selector({
+		"title": title,
+		"subtitle": subtitle,
+		"require_legal": true,
+		"show_edit_action": true,
+	})

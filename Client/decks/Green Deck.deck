@@ -1,17 +1,22 @@
-Green Deck
-3;base.PrinciplesofAdaptation
+Strain Growth
+3;base.AppliedRegeneration
+3;base.EncyclopediaofMutations
 3;base.CarrionFeeder
 3;base.PatientZero
 3;base.AcceleratedMutation
-3;base.DiscardedSpecimen
-3;base.EvolutionaryIncubator
 3;base.MutagenicSerum
 3;base.PitbornBruiser
 3;base.PredatoryInstinct
-3;base.Bonebreaker
+3;base.DiscardedSpecimen
 3;base.AscendantCultivator
-3;base.FleshHarvester
+3;base.Bonebreaker
 3;base.RegenerativeMutant
 3;base.SavagePounce
 3;base.AlphaPredator
 3;base.FleshboundColossus
+# Sideboard
+3;base.GeneticReconstruction
+3;base.SymbioticColony
+3;base.StructuralReclamation
+3;base.FleshHarvester
+3;base.NaturalSelection

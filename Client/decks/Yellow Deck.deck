@@ -1,17 +1,22 @@
-Yellow Deck
-3;base.DoctrineofOrder
+Aegis Bastion
+3;base.CivilDefenseProtocol
+3;base.ProtectiveEngineering
+3;base.BarrierDischarge
 3;base.ProtectiveField
 3;base.Sentry
-3;base.BarrierDischarge
+3;base.ContainmentLockdown
 3;base.ForcedWithdrawal
 3;base.ReconDrone
-3;base.EmergencyResupply
-3;base.ExclusionOrder
 3;base.SecurityOfficer
 3;base.GuardianDrone
-3;base.Interdiction
-3;base.CombatRetrofit
+3;base.LogisticsCoordinator
 3;base.ShieldDome
 3;base.ShieldTechnician
 3;base.Dropship
+3;base.AegisCommander
+# Sideboard
+3;base.SanctuaryQuarantine
+3;base.EmergencyResupply
+3;base.Interdiction
+3;base.StrategicReinforcements
 3;base.OrbitalStrike

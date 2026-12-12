@@ -1,17 +1,22 @@
-Purple Deck
-3;base.TheBookofBlood
-3;base.ASoulforaSoul
-3;base.ThresholdAssassin
+Covenant Harvest
+3;base.ScriptureoftheDeparted
+3;base.TheForbiddenTestament
 3;base.DeathWarrant
 3;base.SiphonLife
-3;base.BloodPrice
-3;base.DeathlessSpawn
+3;base.ASoulforaSoul
+3;base.ThresholdAssassin
 3;base.BloodCommunion
+3;base.DeathlessSpawn
+3;base.GraveRetrieval
 3;base.MortuaryArtist
-3;base.ForeclosureMark
-3;base.ReanimationChamber
 3;base.SoulBroker
 3;base.Vampireling
 3;base.PactKeeper
 3;base.ZombieAmalgam
+3;base.CreditorofSouls
+# Sideboard
+3;base.InfernalContract
+3;base.ForeclosureWrit
+3;base.ForbiddenResurrection
 3;base.FinalForeclosure
+3;base.MortuaryReanimator

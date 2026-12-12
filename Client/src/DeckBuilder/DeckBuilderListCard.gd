@@ -18,6 +18,9 @@ func setup_constructed_row(card_obj, count: int, zone_name: String, on_remove: C
 	_style_callback = on_style
 	setup(card_obj, count)
 	_ensure_style_and_swap_buttons()
+	var DeckRowPreviewHelper = preload("res://src/GlobalScripts/DeckRowPreviewHelper.gd")
+	if get_node_or_null("DeckRowPreviewWatcher") == null:
+		DeckRowPreviewHelper.attach(self, card_obj, false, false)
 
 func _ensure_style_and_swap_buttons() -> void:
 	var hbox := find_child("HBoxContainer", true, false) as HBoxContainer

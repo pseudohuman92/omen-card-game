@@ -20,6 +20,8 @@ const FACTION_ACCENTS := {
 }
 
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
+const DeckAnalyticsPanel = preload("res://src/DeckBuilder/DeckAnalyticsPanel.gd")
+const DeckRowPreviewHelper = preload("res://src/GlobalScripts/DeckRowPreviewHelper.gd")
 const BASE_MARGIN_H := 48.0
 const BASE_MARGIN_V := 38.0
 
@@ -44,6 +46,7 @@ var _picked_card_ids: Array[String] = []
 var _candidate_touch := {}
 var _touch_ring: CanvasLayer
 var _pick_timer_label: Label
+var _deck_analytics_panel: PanelContainer
 var _pick_deadline_unix_ms: int = 0
 var _pick_timeout_seconds: int = 0
 var _reconnecting_draft: bool = false
@@ -69,6 +72,7 @@ func _ready() -> void:
 	GS.game_decklist = []
 	GS.is_waiting = true
 	_ensure_pick_timer_label()
+	_ensure_analytics_panel()
 	if _reconnecting_draft:
 		status_label.text = "Reconnecting to active draft..."
 	elif preload("res://src/Runs/RunStateStore.gd").is_draft_for_tournament_run():
@@ -87,6 +91,17 @@ func _ready() -> void:
 		_connect_draft()
 	else:
 		_connect_profile()
+
+func _ensure_analytics_panel() -> void:
+	if is_instance_valid(_deck_analytics_panel) or not is_instance_valid(deck_scroll):
+		return
+	var deck_layout := deck_scroll.get_parent() as VBoxContainer
+	if not is_instance_valid(deck_layout):
+		return
+	_deck_analytics_panel = DeckAnalyticsPanel.new()
+	_deck_analytics_panel.compact_mode = false
+	deck_layout.add_child(_deck_analytics_panel)
+	deck_layout.move_child(_deck_analytics_panel, deck_scroll.get_index())
 
 func _ensure_pick_timer_label() -> void:
 	if is_instance_valid(_pick_timer_label):
@@ -366,6 +381,8 @@ func _render_decklist(lines: Array) -> void:
 		child.queue_free()
 	var count := _count_picks(lines)
 	picked_count.text = "%d / %d cards" % [count, TOTAL_PICKS]
+	if is_instance_valid(_deck_analytics_panel):
+		_deck_analytics_panel.update_from_lines(lines)
 	if lines.is_empty():
 		_add_deck_line("Your picks will appear here.", true)
 		return
@@ -394,6 +411,7 @@ func _add_pick_row(card_key: String, display_name: String, quantity: int) -> voi
 	var color_code := _draft_color_key(card_key.get_slice(".", 1))
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.y = 36
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tm := preload("res://src/Themes/ThemeManager.gd")
 	var accent: Color = FACTION_ACCENTS.get(color_code, Color("#636E77"))
 	var style: StyleBoxTexture = tm.make_textured_pill(Color.WHITE.lerp(accent, 0.22), 8.0, 4.0)
@@ -424,6 +442,7 @@ func _add_pick_row(card_key: String, display_name: String, quantity: int) -> voi
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", 16)
 	row.add_child(label)
+	DeckRowPreviewHelper.attach(panel, card_key, true, true)
 
 func _add_deck_line(value: String, muted := false) -> void:
 	var label := Label.new()
