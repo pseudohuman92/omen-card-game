@@ -31,12 +31,15 @@ static func refresh_references(zone: Node, cards: Array, reverse_order: bool) ->
 
 ## Reconcile one zone, returning newly created views or null for an unchanged zone.
 static func reconcile(zone, node_name, cards, square, setup, cache):
-	var values = signature(cards, setup)
-	if cache.get(node_name) == values and zone.get_child_count() == cards.size():
+	var ordered_cards: Array = cards
+	if node_name == "PlayerHand" and setup and is_instance_valid(zone) and zone.has_method("apply_custom_order"):
+		ordered_cards = zone.apply_custom_order(cards)
+	var values = signature(ordered_cards, setup)
+	if cache.get(node_name) == values and zone.get_child_count() == ordered_cards.size():
 		if setup:
-			refresh_references(zone, cards, node_name == "Stack")
+			refresh_references(zone, ordered_cards, node_name == "Stack")
 		return null
-	var created = zone.sync_cards(cards, square, setup)
+	var created = zone.sync_cards(ordered_cards, square, setup)
 	cache[node_name] = values
 	return created
 

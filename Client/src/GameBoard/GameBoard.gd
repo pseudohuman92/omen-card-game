@@ -24,7 +24,7 @@ var _player_hud: Control
 var _stack_container: Control
 var _action_buttons: HBoxContainer
 var _selection_text: Label
-var _selection_message_panel: PanelContainer
+var _selection_message_panel: Panel
 var _phase_indicator: PanelContainer
 var _phase_step_chips: Array[PanelContainer] = []
 var _phase_step_labels: Array[Label] = []
@@ -212,26 +212,27 @@ func _apply_reference_board_composition():
 	_selection_text = _find_board_node("SelectionText") as Label
 	if _selection_text:
 		_selection_text.custom_minimum_size = Vector2.ZERO
-		_selection_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_selection_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		_selection_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_selection_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_selection_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_selection_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_selection_message_panel = PanelContainer.new()
+		_selection_message_panel = Panel.new()
 		_selection_message_panel.name = "SelectionMessageArea"
-		_selection_message_panel.custom_minimum_size.y = 64
+		_selection_message_panel.custom_minimum_size = Vector2.ZERO
 		_selection_message_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var message_style := StyleBoxFlat.new()
 		message_style.bg_color = Color("#111416ee")
 		message_style.border_color = Color("#68d8e6")
 		message_style.set_border_width_all(1)
 		message_style.set_corner_radius_all(4)
-		message_style.content_margin_left = 8
-		message_style.content_margin_right = 8
-		message_style.content_margin_top = 6
-		message_style.content_margin_bottom = 6
 		_selection_message_panel.add_theme_stylebox_override("panel", message_style)
 		_selection_text.get_parent().remove_child(_selection_text)
 		_selection_message_panel.add_child(_selection_text)
+		_selection_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_selection_text.offset_left = 10.0
+		_selection_text.offset_right = -10.0
+		_selection_text.offset_top = 6.0
+		_selection_text.offset_bottom = -6.0
 		_selection_message_panel.hide()
 	old_layout.queue_free()
 
@@ -580,50 +581,62 @@ func _create_phase_indicator():
 	]
 	_phase_indicator = PanelContainer.new()
 	_phase_indicator.name = "GamePhaseIndicator"
-	_phase_indicator.custom_minimum_size = Vector2(0, 46)
+	_phase_indicator.custom_minimum_size = Vector2(180, 48)
 	_phase_indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_phase_indicator.z_index = 0
-	var shell = StyleBoxFlat.new()
+	var shell := StyleBoxFlat.new()
 	shell.bg_color = Color("#111416")
 	shell.border_color = Color("#72685B")
 	shell.set_border_width_all(1)
-	shell.corner_radius_top_left = 5
-	shell.corner_radius_top_right = 5
-	shell.corner_radius_bottom_left = 5
-	shell.corner_radius_bottom_right = 5
+	shell.set_corner_radius_all(5)
 	shell.shadow_color = Color(0, 0, 0, 0.65)
 	shell.shadow_size = 8
 	shell.shadow_offset = Vector2(0, 3)
 	_phase_indicator.add_theme_stylebox_override("panel", shell)
 	_phase_backdrop.add_child(_phase_indicator)
-	var margins = MarginContainer.new()
-	margins.add_theme_constant_override("margin_left", 6)
+	var margins := MarginContainer.new()
+	margins.add_theme_constant_override("margin_left", 5)
 	margins.add_theme_constant_override("margin_top", 4)
-	margins.add_theme_constant_override("margin_right", 6)
+	margins.add_theme_constant_override("margin_right", 5)
 	margins.add_theme_constant_override("margin_bottom", 4)
 	_phase_indicator.add_child(margins)
-	var row = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	margins.add_child(row)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 3)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margins.add_child(col)
+	var chip := PanelContainer.new()
+	chip.name = "CurrentPhaseCell"
+	chip.custom_minimum_size = Vector2(0, 30)
+	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chip.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label := Label.new()
+	label.name = "CurrentPhaseLabel"
+	label.text = "MAIN 1"
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+	label.add_theme_font_size_override("font_size", 17)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_child(label)
+	col.add_child(chip)
+	_phase_step_chips.append(chip)
+	_phase_step_labels.append(label)
+	var pips := HBoxContainer.new()
+	pips.name = "PhaseStepPips"
+	pips.alignment = BoxContainer.ALIGNMENT_CENTER
+	pips.add_theme_constant_override("separation", 4)
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for index in range(_phase_steps.size()):
-		var step = _phase_steps[index]
-		var chip = PanelContainer.new()
-		chip.custom_minimum_size = Vector2(0, 34)
-		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.tooltip_text = step["name"]
-		var label = Label.new()
-		label.text = step["label"]
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
-		label.add_theme_font_size_override("font_size", 16)
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.add_child(label)
-		row.add_child(chip)
-		_phase_step_chips.append(chip)
-		_phase_step_labels.append(label)
+		var pip := ColorRect.new()
+		pip.name = "StepPip%d" % index
+		pip.custom_minimum_size = Vector2(18, 3)
+		pip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pip.color = Color("#2C3338")
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pips.add_child(pip)
+	col.add_child(pips)
 
 func _create_turn_direction_indicator() -> void:
 	_turn_direction_frame = PanelContainer.new()
@@ -1389,6 +1402,7 @@ func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	# has no previous visible positions and intentionally does not animate.
 	var origins = _capture_card_origins() if not _zone_bytes.is_empty() else {}
 	var stack_top_rect := _capture_stack_top_rect()
+	var prev_deck_size: int = int(_display_values.get("PlayerDeckSize", -1))
 	GS.gameState = new_state
 	_update_phase_indicator(new_state)
 	_update_turn_direction_indicator(new_state)
@@ -1401,7 +1415,7 @@ func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	_sync_player(new_state.get_player(), "Player")
 	_sync_player(new_state.get_opponent(), "Opponent")
 	_sync_zone("Stack", new_state.get_stack())
-	_animate_zone_changes(origins, previous_state, new_state, stack_top_rect)
+	_animate_zone_changes(origins, previous_state, new_state, stack_top_rect, prev_deck_size)
 	_animate_damage(new_state, previous_state, skip_collisions)
 	_record_action_log(previous_state, new_state)
 	_presented_state = new_state
@@ -1502,14 +1516,14 @@ func _total_knowledge(player) -> int:
 		total += int(group.get_count())
 	return total
 
-func _animate_zone_changes(origins, previous_state = null, new_state = null, stack_top_rect: Rect2 = Rect2()):
+func _animate_zone_changes(origins, previous_state = null, new_state = null, stack_top_rect: Rect2 = Rect2(), prev_deck_size: int = -1):
 	var destinations = preload("res://src/GameBoard/BoardMotionPlan.gd").destinations(CARD_ZONES, _find_board_node)
 	var context := {"stack_top_rect": stack_top_rect}
 	if previous_state != null and new_state != null:
 		var prev_p = previous_state.get_player()
 		var next_p = new_state.get_player()
 		if prev_p != null and next_p != null:
-			context["player_drew"] = next_p.get_deckSize() < prev_p.get_deckSize()
+			context["player_drew"] = next_p.get_deckSize() < prev_p.get_deckSize() or (prev_deck_size >= 0 and next_p.get_deckSize() < prev_deck_size)
 			context["player_studied"] = next_p.get_maxEnergy() > prev_p.get_maxEnergy() or _total_knowledge(next_p) > _total_knowledge(prev_p)
 			var deck_node := _find_board_node("PlayerDeck") as Control
 			if is_instance_valid(deck_node):

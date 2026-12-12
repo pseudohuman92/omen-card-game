@@ -120,38 +120,7 @@ func setup_draft_row(key: String, display_name: String, card_obj, selected_qty: 
 	_apply_row_chrome(_faction_accent_for_card(card_obj))
 	name_label.text = display_name
 	name_label.tooltip_text = display_name
-	_ensure_draft_steppers()
 	update_draft_state(selected_qty, pool_qty)
-
-func _ensure_draft_steppers() -> void:
-	if is_instance_valid(minus_button) and is_instance_valid(plus_button):
-		return
-	var hbox := find_child("HBoxContainer", true, false) as HBoxContainer
-	if not is_instance_valid(hbox):
-		return
-	hbox.add_theme_constant_override("separation", 4)
-	minus_button = Button.new()
-	minus_button.name = "MinusButton"
-	minus_button.text = "−"
-	minus_button.custom_minimum_size = Vector2(44, 44)
-	minus_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	minus_button.theme_type_variation = &"GhostButton"
-	minus_button.pressed.connect(func():
-		if _draft_callback.is_valid():
-			_draft_callback.call(draft_key, -1)
-	)
-	hbox.add_child(minus_button)
-	plus_button = Button.new()
-	plus_button.name = "PlusButton"
-	plus_button.text = "+"
-	plus_button.custom_minimum_size = Vector2(44, 44)
-	plus_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	plus_button.theme_type_variation = &"GhostButton"
-	plus_button.pressed.connect(func():
-		if _draft_callback.is_valid():
-			_draft_callback.call(draft_key, 1)
-	)
-	hbox.add_child(plus_button)
 
 func update_draft_state(selected_qty: int, pool_qty: int) -> void:
 	if is_instance_valid(count_label):
@@ -159,10 +128,6 @@ func update_draft_state(selected_qty: int, pool_qty: int) -> void:
 		count_label.add_theme_color_override("font_color", Color("#C8A24B") if selected_qty > 0 else Color("#6B747A"))
 	if is_instance_valid(name_label):
 		name_label.modulate = Color.WHITE if selected_qty > 0 else Color(0.62, 0.65, 0.68, 0.85)
-	if is_instance_valid(minus_button):
-		minus_button.disabled = selected_qty <= 0
-	if is_instance_valid(plus_button):
-		plus_button.disabled = selected_qty >= pool_qty
 
 func _process(delta):
 	if _touch_index != -1 and not _touch_long_pressed and not _touch_canceled:

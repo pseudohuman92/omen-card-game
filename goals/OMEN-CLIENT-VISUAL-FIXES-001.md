@@ -1,7 +1,7 @@
 # Goal: OMEN-CLIENT-VISUAL-FIXES-001 — Comprehensive Client Gameplay Visual & Presentation Fixes
 
 - **Goal ID:** `OMEN-CLIENT-VISUAL-FIXES-001`
-- **Status:** `Approved / Queued (Wave 10B — Next after COHERENCE-001)` (requested & approved by user 2026-12-11)
+- **Status:** `COMPLETED` (all 20 items implemented and locally verified)
 - **Priority:** `P1`
 - **Branch:** `work/omen-client-visual-fixes-001`
 - **Dependencies:** `OMEN-COHERENCE-001`
@@ -53,8 +53,17 @@ Resolve all 21 live-playtest Client visual, layout, DeckBuilder/Draft, Web text 
 
 ## Acceptance Criteria
 
-- [ ] Studied icon persists across turn changes; hand reordering works smoothly without breaking play/study/targeting; hover preview never shows underlying card Essence costs; `SquareCard` renders accurately on first frame in play with subject-aware focal art cropping; depleted rotated cards never overlap adjacent cards.
-- [ ] Tokens render their actual card art; `CardArtDownloader.gd` detects stale cached art by content hash/manifest and re-downloads updated art cleanly.
-- [ ] Arena-style visual Forecast modal (with real card views + Top/Bottom ordering), single-cell animated left-side Phase display, shrink-to-fit left Message label, prominent `Debt` indicator, Combat/Killer-only damage movement animation, and per-hit individual player damage popups all work cleanly and respect Reduced Motion.
-- [ ] DeckBuilder deck cards have no `+`/`-` buttons; filter buttons sit in a single row at the top of the collection area and dim when pressed; Collection shows fewer, larger cards per page; Draft collection shows only remaining cards not in the deck; Web client font/HiDPI/MSDF rendering settings are fixed; existing faction card `Borders/` render cleanly on cards by faction.
-- [ ] All 20 fixes are covered by automated Godot headless tests (plus Server JUnit tests where applicable) and verified via `xvfb-run -a` screenshots inspected locally via `view_file`; full local verification passes (`mvn -B -o test`, Client headless suites, `Scripts/client_asset_audit.py`, `Scripts/artwork_audit.py --strict`, Python tests).
+- [x] Studied icon persists across turn changes; hand reordering works smoothly without breaking play/study/targeting; hover preview never shows underlying card Essence costs; `SquareCard` renders accurately on first frame in play with subject-aware focal art cropping; depleted rotated cards never overlap adjacent cards.
+- [x] Tokens render their actual card art; `CardArtDownloader.gd` detects stale cached art by content hash/manifest and re-downloads updated art cleanly.
+- [x] Arena-style visual Forecast modal (with real card views + Top/Bottom ordering), single-cell animated left-side Phase display, shrink-to-fit left Message label, prominent `Debt` indicator, Combat/Killer-only damage movement animation, and per-hit individual player damage popups all work cleanly and respect Reduced Motion.
+- [x] DeckBuilder deck cards have no `+`/`-` buttons; filter buttons sit in a single row at the top of the collection area and dim when pressed; Collection shows fewer, larger cards per page; Draft collection shows only remaining cards not in the deck; Web client font/HiDPI/MSDF rendering settings are fixed; existing faction card `Borders/` render cleanly on cards by faction.
+- [x] All 20 fixes are covered by automated Godot headless tests (plus Server JUnit tests where applicable) and verified via `xvfb-run -a` screenshots inspected locally via `view_file`; full local verification passes (`mvn -B -o test`, Client headless suites, `Scripts/client_asset_audit.py`, `Scripts/artwork_audit.py --strict`, Python tests).
+
+## Local Verification
+- `python3 .agents/scripts/goal_ctl.py verify OMEN-CLIENT-VISUAL-FIXES-001 --cwd /tmp/omen-wt/omen-client-visual-fixes-001`:
+  - `python(test_*.py)`: 97/97 PASS (0 failures, 0 errors)
+  - `server` (`mvn -B -o test`, incl. `StudiedPersistenceRegressionTest`): 1612/1612 PASS (0 failures, 0 errors)
+  - `client` (all 11 Godot headless suites incl. `suite_visual_fixes.gd`): 11/11 PASS (1,133 checks, 0 failures)
+- `python3 Scripts/run_backend_integration.py --root . --report /tmp/int_rerun.json --port 0 --scenario full`: 146/146 PASS (0 failures)
+- `python3 Scripts/artwork_audit.py --strict` & `python3 Scripts/client_asset_audit.py`: PASS
+- `xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-driver opengl3 --path Client res://tests/visual_fixes_visual_check.tscn`: captured and visually verified `board_visual_fixes.png`, `forecast_modal.png`, and `deckbuilder_visual_fixes.png`.

@@ -184,10 +184,11 @@ func _get_drag_data(_at_position):
 	if _touch_index != -1 or TouchInput.is_touch_emulation_guard_active():
 		return null
 	# Return the original card as drag data but hide its view without collapsing
-	# the hand container's layout slot.
+	# the hand container's layout slot. Local hand cards can always be dragged to reorder.
+	var can_reorder: bool = _in_player_hand and card != null and not GS.is_waiting and not SS.is_selecting()
 	if !card or GS.is_waiting or \
 	SS.is_selecting() or \
-	not (card.get_canPlay() or card.get_canStudy()):
+	(not can_reorder and not (card.get_canPlay() or card.get_canStudy())):
 		return null
 	hover = false
 	if _hover_lift != null:
@@ -199,6 +200,24 @@ func _get_drag_data(_at_position):
 	set_drag_preview(_build_drag_preview())
 	_hide_drag_source()
 	return self
+
+func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
+	if not _in_player_hand:
+		return false
+	var hand := find_parent("PlayerHand") as Control
+	if not is_instance_valid(hand) or not hand.has_method("_can_drop_data"):
+		return false
+	var hand_pos: Vector2 = hand.get_global_transform_with_canvas().affine_inverse() * (get_global_transform_with_canvas() * at_position)
+	return hand._can_drop_data(hand_pos, data)
+
+func _drop_data(at_position: Vector2, data: Variant) -> void:
+	if not _in_player_hand:
+		return
+	var hand := find_parent("PlayerHand") as Control
+	if not is_instance_valid(hand) or not hand.has_method("_drop_data"):
+		return
+	var hand_pos: Vector2 = hand.get_global_transform_with_canvas().affine_inverse() * (get_global_transform_with_canvas() * at_position)
+	hand._drop_data(hand_pos, data)
 
 func _build_drag_preview() -> Control:
 	var copy = GS.CardScene.instantiate()

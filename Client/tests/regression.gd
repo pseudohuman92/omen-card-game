@@ -499,6 +499,7 @@ func check_card_ui_controls():
 	expect(GS.bigger_popup == null, "Background click dismisses modal")
 	await get_tree().process_frame
 	await load("res://tests/suite_card_ui_controls.gd").run(self)
+	await load("res://tests/suite_visual_fixes.gd").run(self)
 
 func check_draft_builder():
 	await load("res://tests/suite_draft_builder.gd").run(self)

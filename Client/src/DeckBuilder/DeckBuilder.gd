@@ -761,11 +761,14 @@ func _on_draft_catalogue_loaded(cards: Array) -> void:
 	_render_draft_deck()
 
 func _sync_draft_collection() -> void:
-	var unique_cards := []
+	var remaining_cards := []
 	for key in _sorted_pool_keys():
-		if _cards_by_key.has(key):
-			unique_cards.append(_cards_by_key[key])
-	GS.collection = unique_cards
+		if not _cards_by_key.has(key):
+			continue
+		var remaining := int(_pool.get(key, 0)) - int(_selected.get(key, 0))
+		if remaining > 0:
+			remaining_cards.append(_cards_by_key[key])
+	GS.collection = remaining_cards
 	GS.collection.sort_custom(CS.compare_color_cost_name_cardP)
 	var coll := find_child("Collection", true, false)
 	if is_instance_valid(coll):
@@ -804,7 +807,9 @@ func _render_draft_deck() -> void:
 	for key in _sorted_pool_keys():
 		var row = GS.DecklistCardScene.instantiate()
 		deck_list.add_child(row)
-		row.setup_draft_row(key, _display_name(key), _cards_by_key.get(key, null), int(_selected[key]), int(_pool[key]), _change_quantity)
+		var qty := int(_selected[key])
+		row.setup_draft_row(key, _display_name(key), _cards_by_key.get(key, null), qty, int(_pool[key]), _change_quantity)
+		row.visible = qty > 0
 		_deck_rows[key] = row
 	_sync_draft_gs_decklist()
 	update_deck_count()
@@ -819,9 +824,10 @@ func _change_quantity(key: String, delta: int) -> void:
 	_selected[key] = next_qty
 	if _deck_rows.has(key) and is_instance_valid(_deck_rows[key]):
 		_deck_rows[key].update_draft_state(next_qty, int(_pool[key]))
+		_deck_rows[key].visible = next_qty > 0
 	_sync_draft_gs_decklist()
 	update_deck_count()
-	_refresh_collection_draft_badges()
+	_sync_draft_collection()
 
 func _sync_draft_gs_decklist() -> void:
 	var built := []

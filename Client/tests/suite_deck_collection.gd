@@ -7,16 +7,16 @@ static func run(ctx):
 	var two = ctx.sample_card(GS.Types, "2")
 	var ten = ctx.sample_card(GS.Types, "10")
 
-	# Exactly-full pages must not expose a trailing empty page.
+	# Exactly-full pages must not expose a trailing empty page (4x2 = 8 cards/page).
 	var collection = load("res://src/DeckBuilder/Collection.gd").new()
 	GS.collection = []
-	for i in range(32):
+	for i in range(8):
 		GS.collection.append(two)
 	collection.populate()
-	ctx.expect(collection.max_page == 0 and collection.get_child_count() == 32, "32 cards fit exactly one page")
+	ctx.expect(collection.max_page == 0 and collection.get_child_count() == 8, "8 cards fit exactly one 4x2 page")
 	GS.collection.append(ten)
 	collection.populate()
-	ctx.expect(collection.max_page == 1, "33 cards expose a second page")
+	ctx.expect(collection.max_page == 1, "9 cards expose a second page")
 	collection.page = 1
 	collection.populate()
 	ctx.expect(collection.get_child_count() == collection.card_count, "Last deck-builder page keeps normal grid slots")

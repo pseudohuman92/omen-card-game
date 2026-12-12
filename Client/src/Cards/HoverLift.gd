@@ -35,7 +35,7 @@ func update(delta: float, active: bool):
 		target.set_as_top_level(true)
 		target.global_position = screen_position
 		target.pivot_offset = Vector2(target.size.x * 0.5, target.size.y)
-		target.z_index = 20
+		target.z_index = 50
 		_raised = true
 	if not _raised:
 		return

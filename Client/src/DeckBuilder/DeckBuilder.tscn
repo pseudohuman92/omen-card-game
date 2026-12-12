@@ -62,6 +62,260 @@ size_flags_vertical = 3
 size_flags_stretch_ratio = 6.5
 theme_override_constants/separation = 8
 
+[node name="FilterBarPanel" type="PanelContainer" parent="MainContainer/HBoxContainer/CollectionColumn"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("22_kit_inset")
+
+[node name="FilterBar" type="HBoxContainer" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="ColorFilter" type="HBoxContainer" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="C" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Colorless"
+toggle_mode = true
+texture_normal = ExtResource("9_7wmh3")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/C"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="B" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Parallax (Blue)"
+toggle_mode = true
+texture_normal = ExtResource("9_6qh7i")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/B"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="G" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Strain (Green)"
+toggle_mode = true
+texture_normal = ExtResource("10_htogd")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/G"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="P" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Covenant (Purple)"
+toggle_mode = true
+texture_normal = ExtResource("11_0mvn8")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/P"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="R" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Ash (Red)"
+toggle_mode = true
+texture_normal = ExtResource("12_wedx0")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/R"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="Y" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Aegis (Yellow)"
+toggle_mode = true
+texture_normal = ExtResource("13_hdejf")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/Y"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="FilterDivider" type="VSeparator" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar"]
+layout_mode = 2
+
+[node name="TypeFilter" type="HBoxContainer" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Unit" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Unit"
+toggle_mode = true
+texture_normal = ExtResource("9_b257f")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Unit"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="Action" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Action"
+toggle_mode = true
+texture_normal = ExtResource("10_2i5ob")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Action"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="Fast" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Fast"
+toggle_mode = true
+texture_normal = ExtResource("11_x4nnp")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Fast"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="Asset" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Asset"
+toggle_mode = true
+texture_normal = ExtResource("19_wggbg")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Asset"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
+[node name="Tome" type="TextureButton" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Filter: Tome"
+toggle_mode = true
+texture_normal = ExtResource("12_kyu4u")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("10_bpo0c")
+
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Tome"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
+
 [node name="CollectionContainer" type="HBoxContainer" parent="MainContainer/HBoxContainer/CollectionColumn"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -89,9 +343,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 14
-columns = 8
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 16
+columns = 4
 script = ExtResource("3_7emcy")
 
 [node name="EmptyState" type="Label" parent="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/CollectionArea"]
@@ -219,239 +473,6 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 alignment = 1
 
-[node name="ColorFilter" type="HBoxContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 46)
-layout_mode = 2
-
-[node name="C" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-texture_normal = ExtResource("9_7wmh3")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/C"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="B" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-texture_normal = ExtResource("9_6qh7i")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/B"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="G" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-texture_normal = ExtResource("10_htogd")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/G"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="P" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-texture_normal = ExtResource("11_0mvn8")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/P"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="R" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-texture_normal = ExtResource("12_wedx0")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/R"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="Y" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-texture_normal = ExtResource("13_hdejf")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/Y"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="TypeFilter" type="HBoxContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 46)
-layout_mode = 2
-
-[node name="Unit" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-tooltip_text = "Filter: Unit"
-toggle_mode = true
-texture_normal = ExtResource("9_b257f")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Unit"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="Action" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-tooltip_text = "Filter: Action"
-toggle_mode = true
-texture_normal = ExtResource("10_2i5ob")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Action"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="Fast" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-tooltip_text = "Filter: Fast"
-toggle_mode = true
-texture_normal = ExtResource("11_x4nnp")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Fast"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="Asset" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-tooltip_text = "Filter: Asset"
-toggle_mode = true
-texture_normal = ExtResource("19_wggbg")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Asset"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
-[node name="Tome" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
-layout_mode = 2
-size_flags_horizontal = 3
-tooltip_text = "Filter: Tome"
-toggle_mode = true
-texture_normal = ExtResource("12_kyu4u")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("10_bpo0c")
-
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Tome"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("20_kit_focus")
-
 [node name="SubmitDeck" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
 visible = false
 custom_minimum_size = Vector2(0, 48)
@@ -503,17 +524,17 @@ access = 1
 [connection signal="pressed" from="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/>" to="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/>" method="_on_pressed"]
 [connection signal="text_changed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/DeckName" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/DeckName" method="_on_text_changed"]
 [connection signal="text_changed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Search" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Search" method="_on_text_changed"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/C" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/C" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/B" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/B" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/G" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/G" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/P" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/P" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/R" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/R" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/Y" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/Y" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Unit" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Unit" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Action" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Action" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Fast" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Fast" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Asset" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Asset" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Tome" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Tome" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/C" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/C" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/B" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/B" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/G" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/G" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/P" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/P" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/R" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/R" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/Y" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/ColorFilter/Y" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Unit" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Unit" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Action" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Action" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Fast" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Fast" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Asset" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Asset" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Tome" to="MainContainer/HBoxContainer/CollectionColumn/FilterBarPanel/FilterBar/TypeFilter/Tome" method="_on_toggled"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/SubmitDeck" to="." method="_on_submit_draft_pressed"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Save" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Save" method="_on_pressed"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Load" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Load" method="_on_pressed"]
