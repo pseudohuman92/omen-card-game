@@ -70,9 +70,10 @@ This directory holds OMEN's authoritative card database, gameplay rulebook, engi
 - [`LORE_CARD_RENAME_AND_FLAVOR_PROPOSAL.md`](docs/LORE_CARD_RENAME_AND_FLAVOR_PROPOSAL.md) — 24 card renames, subtype normalization, and 272-card flavor-text specification (`OMEN-LORE-006`).
 - [`OLD_ART_REGEN_MANIFEST.md`](docs/OLD_ART_REGEN_MANIFEST.md) — 9-batch / 139-card legacy artwork regeneration manifest completed in `OMEN-ART-003`.
 
-### AI & Quality Assurance
+### AI, Toolchain & Quality Assurance
 - [`AI_STRATEGY_BENCHMARK.md`](docs/AI_STRATEGY_BENCHMARK.md) — Server-authoritative match & draft AI design principles and paired-seed benchmark (`OMEN-AI-002`).
 - [`SERVER_TEST_SUITE_AUDIT.md`](docs/SERVER_TEST_SUITE_AUDIT.md) — Server JUnit regression suite audit and domain-consolidation blueprint (`OMEN-QA-004`).
+- [`TOOLCHAIN_MODERNIZATION.md`](docs/TOOLCHAIN_MODERNIZATION.md) — Audited JDK/Maven/Jetty/Protobuf/AWS-SDK baseline, offline `Server/pom.xml` modernizations, and future Jetty 12 / Java 21 migration checklist (`OMEN-INFRA-001`).
 
 ## Historical Archive
 

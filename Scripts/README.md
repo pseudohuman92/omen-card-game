@@ -51,6 +51,7 @@ All suites are discovered automatically by `unittest discover -s Scripts`:
 | [`test_native_art_tools.py`](test_native_art_tools.py) | Unit tests for `artwork_audit.py` and `visual_compare.py` |
 | [`test_log_sanitizers.py`](test_log_sanitizers.py) | Verifies stack-trace and log sanitization in integration/verification runners |
 | [`test_parallel_agent_infra.py`](test_parallel_agent_infra.py) | Verifies compact `AGENTS.md`, sharded `GOALS.md`/`goals/*.md`, `goal_ctl.py` worktree/verification orchestration, and safety hooks |
+| [`test_toolchain.py`](test_toolchain.py) | Verifies `Server/pom.xml` `--release 11` compiler config, UTF-8/reproducible-build properties, pinned plugins, zero duplicate dependencies, Jetty/EC2 contract parity, and compiled bytecode major version (`OMEN-INFRA-001`) |
 | [`test_validate_release_exports.py`](test_validate_release_exports.py) | Unit tests for `validate_release_exports.py` preset and SemVer validation |
 
 ### Manual Deployment Helpers (Explicit Approval Required)

@@ -3,7 +3,6 @@ package com.visitor.game;
 import com.visitor.card.Card;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
-import com.visitor.helpers.Hashmap;
 import com.visitor.helpers.HelperFunctions;
 import com.visitor.helpers.UUIDHelper;
 import com.visitor.protocol.ServerGameMessages;
@@ -19,6 +18,7 @@ import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import static java.util.UUID.randomUUID;
 import static java.util.logging.Level.SEVERE;
@@ -31,7 +31,7 @@ import static java.util.logging.Level.SEVERE;
 public class Draft {
     private static final Logger LOG = Logger.getLogger(Draft.class.getName());
     public static final List<String> cardClasses = HelperFunctions.getClassesInPackage("com.visitor.sets." + HelperFunctions.COLLECTION_SET).stream()
-            .filter(name -> !Deck.isGeneratedOnly(name)).toList();
+            .filter(name -> !Deck.isGeneratedOnly(name)).collect(Collectors.toUnmodifiableList());
 
     /** Builds the qualified {@code set.ClassName} draft pool for the given set codes. */
     public static List<String> poolForSets(java.util.Collection<String> sets) {

@@ -13,6 +13,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class StagedMatchTransactionTest {
+    @SuppressWarnings("deprecation")
     @Test public void isolatedStateAndOwnerPublication() {
         try (MatchExecutor executor = new MatchExecutor("staged-isolation")) {
             UUID card = UUID.randomUUID();
@@ -29,6 +30,7 @@ public class StagedMatchTransactionTest {
             assertEquals(Integer.valueOf(7), live.get(card));
         }
     }
+    @SuppressWarnings("deprecation")
     @Test public void laterChildFailureDoesNotPublishEarlierStage() {
         try (MatchExecutor executor = new MatchExecutor("staged-abort")) {
             UUID a=UUID.randomUUID(),b=UUID.randomUUID();
@@ -74,6 +76,7 @@ public class StagedMatchTransactionTest {
         assertEquals(Integer.valueOf(2),snapshot.values().get(id));
         assertThrows(UnsupportedOperationException.class,()->snapshot.values().put(id,10));
     }
+    @SuppressWarnings("deprecation")
     @Test public void repeatedCommitIsRejected() {
         try (MatchExecutor executor=new MatchExecutor("staged-once")) {
             executor.action(() -> {

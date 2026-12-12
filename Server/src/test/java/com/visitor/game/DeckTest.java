@@ -309,12 +309,12 @@ public class DeckTest {
             deckFiles = stream
                     .filter(p -> p.getFileName().toString().endsWith(".deck"))
                     .sorted()
-                    .toList();
+                    .collect(java.util.stream.Collectors.toList());
         }
         java.util.List<String> expectedNames = Arrays.asList(
                 "Blue Deck.deck", "Green Deck.deck", "Purple Deck.deck", "Red Deck.deck", "Yellow Deck.deck");
         assertEquals("Client/decks must contain exactly the 5 mono-faction starter decks",
-                expectedNames, deckFiles.stream().map(p -> p.getFileName().toString()).toList());
+                expectedNames, deckFiles.stream().map(p -> p.getFileName().toString()).collect(java.util.stream.Collectors.toList()));
 
         java.nio.file.Path cardsJson = java.nio.file.Paths.get("..", "Guides", "omen_cards.json").toAbsolutePath().normalize();
         String jsonText = java.nio.file.Files.readString(cardsJson);
@@ -332,7 +332,7 @@ public class DeckTest {
             java.util.List<String> lines = java.nio.file.Files.readAllLines(deckFile).stream()
                     .map(String::trim)
                     .filter(l -> !l.isEmpty())
-                    .toList();
+                    .collect(java.util.stream.Collectors.toList());
             assertTrue(filename + " must have a deck name header and card entries", lines.size() > 1);
             String[] entries = lines.subList(1, lines.size()).toArray(new String[0]);
 

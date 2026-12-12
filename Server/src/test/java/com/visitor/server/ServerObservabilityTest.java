@@ -71,7 +71,7 @@ public class ServerObservabilityTest {
         ServerLogging.StructuredFormatter formatter = new ServerLogging.StructuredFormatter();
         LogRecord record = new LogRecord(Level.WARNING, "Match stalled matchId=abc");
         record.setLoggerName("com.visitor.server.GameServer");
-        record.setMillis(1_700_000_000_123L);
+        record.setInstant(java.time.Instant.ofEpochMilli(1_700_000_000_123L));
         record.setThrown(new IllegalStateException("boom"));
 
         String formatted = formatter.format(record);
