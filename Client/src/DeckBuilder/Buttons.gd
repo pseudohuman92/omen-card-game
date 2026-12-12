@@ -37,7 +37,24 @@ func save():
 		CS.show_error(str(res.get("error", "Could not save deck.")))
 
 func load_():
-	find_parent("DeckBuilder").find_child("LoadDeckDialog").show()
+	var dialog := find_parent("DeckBuilder").find_child("LoadDeckDialog") as FileDialog
+	if not is_instance_valid(dialog):
+		return
+	var has_saved := false
+	if not OS.has_feature("web"):
+		for filename in DirAccess.get_files_at("user://"):
+			if filename.get_extension().to_lower() == "deck":
+				has_saved = true
+				break
+	if has_saved:
+		dialog.access = FileDialog.ACCESS_USERDATA
+		dialog.current_dir = "user://"
+	else:
+		dialog.access = FileDialog.ACCESS_RESOURCES
+		dialog.current_dir = "res://decks"
+	dialog.clear_filters()
+	dialog.add_filter("*.deck", "OMEN decks")
+	dialog.show()
 
 func _resolve_entries_from_collection(entries: Array) -> Dictionary:
 	var CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")

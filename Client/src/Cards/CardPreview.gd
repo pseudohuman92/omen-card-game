@@ -30,6 +30,7 @@ const DESCRIPTIONS = {
 	"Command": "Counts ready allied units (excluding this unit if it is a unit) toward its Command thresholds.",
 	"Mobilize": "When this permanent enters play, ready up to N other depleted allied units, or remove one suppression counter from a suppressed unit instead.",
 	"Retaliate": "Triggers after this unit completes blocking combat and survives.",
+	"Shrapnel": "Whenever this unit is blocked, it immediately deals damage equal to its Shrapnel value to the defending player.",
 	"Transform": "Transforms in place into its designated form when its Transform condition is met.",
 	"Insight": "Reduces this card's Essence cost by 1 for each Blue knowledge above its printed Blue requirement, up to its Insight value.",
 	"Forecast": "Privately look at up to N cards from the top of your deck; put any number on the bottom and the rest on top in any order.",
@@ -39,6 +40,8 @@ const DESCRIPTIONS = {
 const RELATED = preload("res://src/Cards/RelatedCardPreview.gd")
 const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 var _related_controls: Array[Control] = []
+var _surface: Control
+var _backdrop: ColorRect
 var _preview_card: Control
 var _tooltip_panel: Control
 var _tooltip_scroll: ScrollContainer
@@ -51,6 +54,23 @@ var _close_button: Button
 var _background_pressed := false
 var _touch_index := -1
 var _touch_background_pressed := false
+
+func _exit_tree() -> void:
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	if is_instance_valid(_surface):
+		O.apply_current_theme(_surface)
+	var pal := O.get_active_palette()
+	var active_theme := O.get_active_theme()
+	if is_instance_valid(_backdrop):
+		var veil: Color = pal.get("veil_color", Color(0.02, 0.025, 0.03, 0.82))
+		_backdrop.color = Color(veil.r, veil.g, veil.b, maxf(0.80, veil.a))
+	if is_instance_valid(_tooltip_panel) and active_theme.has_stylebox("panel", "TooltipPanel"):
+		_tooltip_panel.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "TooltipPanel"))
+	if is_instance_valid(_lore_panel) and active_theme.has_stylebox("panel", "InsetPanel"):
+		_lore_panel.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "InsetPanel"))
 
 func setup(card_data, collection_card := false, square := false):
 	# Build the card and side column (Lore + keyword reminders) inside a root-level overlay.
@@ -71,14 +91,16 @@ func setup(card_data, collection_card := false, square := false):
 	surface.name = "CardPreviewSurface"
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	surface.mouse_filter = Control.MOUSE_FILTER_STOP
-	surface.theme = MAIN_THEME
+	surface.theme = O.get_active_theme()
 	add_child(surface)
+	_surface = surface
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var backdrop := ColorRect.new()
 	backdrop.name = "PreviewBackdrop"
 	backdrop.color = Color(0.02, 0.025, 0.03, 0.82)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	surface.add_child(backdrop)
+	_backdrop = backdrop
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var abilities: Array[String] = []
@@ -187,6 +209,9 @@ func setup(card_data, collection_card := false, square := false):
 	_close_button.add_theme_font_override("font", HEADING_FONT)
 	_close_button.add_theme_font_size_override("font_size", 20)
 	surface.add_child(_close_button)
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
 	_animate_open(backdrop, preview_scale)
 
 func _animate_open(backdrop: ColorRect, target_scale: float) -> void:

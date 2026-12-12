@@ -821,6 +821,7 @@ func _refresh_series_pill() -> void:
 func _on_sideboard_updated(sb_dict: Dictionary) -> void:
 	if SocialStateStore.is_spectating():
 		return
+	var was_open := is_instance_valid(_sideboard_overlay) and _sideboard_overlay.visible
 	_clock_running = false
 	_update_game_clocks()
 	var result_panel := _find_board_node("AiVsAiResult") as Control
@@ -830,8 +831,10 @@ func _on_sideboard_updated(sb_dict: Dictionary) -> void:
 	_refresh_series_pill()
 	if is_instance_valid(_sideboard_overlay):
 		_sideboard_overlay.apply_sideboard_state(sb_dict)
+		if not was_open:
+			SFX.play(&"bo3_sideboard")
 
-func _on_series_next_game_started(_series_dict: Dictionary, next_state, _ai_id: String) -> void:
+func _on_series_next_game_started(series_dict: Dictionary, next_state, _ai_id: String) -> void:
 	if is_instance_valid(_sideboard_overlay):
 		_sideboard_overlay.hide()
 	var result_panel := _find_board_node("AiVsAiResult") as Control
@@ -856,10 +859,25 @@ func _on_series_next_game_started(_series_dict: Dictionary, next_state, _ai_id: 
 		_action_log_drawer.clear_entries()
 	if is_instance_valid(_emote_overlay) and _emote_overlay.has_method("clear_active_popups"):
 		_emote_overlay.clear_active_popups()
+	var gnum := maxi(2, int(series_dict.get("current_game_number", 2)))
+	var pw := int(series_dict.get("player_wins", 0))
+	var ow := int(series_dict.get("opponent_wins", 0))
+	_append_action_log_system_event("system", "Bo3 Series — Game %d started (You %d – %d Opp)." % [gnum, pw, ow])
 	_update_action_log_button_label()
 	_refresh_series_pill()
 	_refresh_spectator_hud()
 	update_game_state(next_state)
+
+func _append_action_log_system_event(category: String, text: String) -> void:
+	if text.is_empty():
+		return
+	var entry: Dictionary = _action_log.record_event(category, text)
+	var list: Array[Dictionary] = [entry]
+	if is_instance_valid(_action_log_drawer):
+		_action_log_drawer.append_entries(list)
+		if not _action_log_drawer.visible:
+			_action_log_unread += 1
+			_update_action_log_button_label()
 
 func _on_sideboard_submitted(main_lines: Array, sb_lines: Array, ready: bool) -> void:
 	if SocialStateStore.is_spectating() or GS.is_spectating_ai_match:
@@ -1096,7 +1114,11 @@ func _on_emote_received(sender_id: String, emote_id: String, _sent_at_ms: int) -
 		return
 	var shown: bool = bool(_emote_overlay.handle_emote_event(sender_id, GS.playerId, emote_id))
 	if shown:
-		SFX.play(&"ui_hover")
+		SFX.play(&"emote_ping")
+		var em_catalog = preload("res://src/GameBoard/EmoteCatalog.gd")
+		var label: String = str(em_catalog.get_emote(emote_id).get("label", emote_id))
+		var actor := "You" if sender_id == GS.playerId else "Opponent"
+		_append_action_log_system_event("system", "%s emoted: %s." % [actor, label])
 
 func _update_emote_button_cooldown_label() -> void:
 	if not is_instance_valid(_emote_button) or not is_instance_valid(_emote_overlay):
@@ -1207,6 +1229,14 @@ func show_game_result(won):
 	var is_spec: bool = bool(GS.is_spectating_ai_match) or SocialStateStore.is_spectating()
 	_find_board_node("AiVsAiResultText").text = preload("res://src/GameBoard/BoardResultText.gd").format_result(state, won, is_spec)
 	_find_board_node("AiVsAiResult").set_visible(true)
+	_append_action_log_system_event("system", "Match ended: %s" % ("Victory!" if won else "Defeat."))
+	var run_update: Dictionary = preload("res://src/Runs/RunStateStore.gd").get_last_run_update()
+	if not run_update.is_empty():
+		_append_action_log_system_event("system", "Tournament Run updated: %dW–%dL (%s)." % [
+			int(run_update.get("wins", 0)),
+			int(run_update.get("losses", 0)),
+			str(run_update.get("status", "ACTIVE")),
+		])
 	_update_rank_delta_overlay()
 
 func _is_ranked_pvp_match() -> bool:
@@ -1233,6 +1263,8 @@ func _update_rank_delta_overlay() -> void:
 	if formatted.is_empty():
 		_hide_rank_delta_panel()
 		return
+	if bool(rank_update.get("promoted", false)):
+		SFX.play(&"rank_promotion")
 	var result_layer = _find_board_node("AiVsAiResultLayer")
 	if not is_instance_valid(result_layer):
 		return

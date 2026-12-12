@@ -18,14 +18,16 @@ static func run(ctx):
 		ctx.expect(badge_tex is Texture2D and badge_tex.get_width() == 512 and badge_tex.get_height() == 512,
 			"Status badge icon %s imports as a 512x512 Texture2D" % badge_path.get_file())
 	var preview_script = preload("res://src/Cards/CardPreview.gd")
-	ctx.expect(CS.KEYWORD_ICON_ORDER.size() == 23
+	ctx.expect(CS.KEYWORD_ICON_ORDER.size() == 24
+		and CS.KEYWORD_ICON_ORDER.has("Shrapnel")
 		and not CS.KEYWORD_ICON_ORDER.has("Research")
 		and not CS.KEYWORD_ICON_ORDER.has("Graft"),
-		"Keyword icon order covers the 23 approved keywords and excludes retired Research and Graft")
+		"Keyword icon order covers the 24 approved keywords including Shrapnel and excludes retired Research and Graft")
 	for keyword_name in CS.KEYWORD_ICON_ORDER:
 		var kw_tex = load(CS.KEYWORD_ICON_DIR + keyword_name.to_snake_case() + ".png")
-		ctx.expect(kw_tex is Texture2D and kw_tex.get_width() == 512 and kw_tex.get_height() == 512,
-			"Keyword icon %s imports as a 512x512 square Texture2D" % keyword_name)
+		var expected_dim := 128 if keyword_name == "Shrapnel" else 512
+		ctx.expect(kw_tex is Texture2D and kw_tex.get_width() == expected_dim and kw_tex.get_height() == expected_dim,
+			"Keyword icon %s imports as a %dx%d square Texture2D" % [keyword_name, expected_dim, expected_dim])
 		ctx.expect(preview_script.DESCRIPTIONS.has(keyword_name) and not str(preview_script.DESCRIPTIONS[keyword_name]).is_empty(),
 			"CardPreview carries reminder description for %s" % keyword_name)
 	ctx.expect(load("res://assets/card-images/base/Threshold Assassin.png") is Texture2D, "Approved Threshold Assassin art imports as a texture")
@@ -354,4 +356,5 @@ static func run(ctx):
 	await load("res://tests/suite_tournament_runs.gd").run(ctx)
 	await load("res://tests/suite_social_lobby.gd").run(ctx)
 	await load("res://tests/suite_store.gd").run(ctx)
+	await load("res://tests/suite_coherence.gd").run(ctx)
 

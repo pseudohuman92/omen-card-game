@@ -353,4 +353,18 @@ public class DeckTest {
         }
     }
 
+    @Test public void isGeneratedOnlyIsSetAgnosticAcrossBaseSet2AndFutureSets() {
+        assertTrue(Deck.isGeneratedOnly("base.ApexPredator"));
+        assertTrue(Deck.isGeneratedOnly("set2.ApexPredator"));
+        assertTrue(Deck.isGeneratedOnly("future.PredictionTerminal"));
+        assertTrue(Deck.isGeneratedOnly("set2.UnitToken"));
+        assertTrue(Deck.isGeneratedOnly("token.Bat"));
+        assertTrue(Deck.isGeneratedOnly("NotoriousRaiders"));
+        assertTrue(TransformCatalog.isTransformDestinationClass("set2.NotoriousRaiders"));
+        assertFalse(Deck.isGeneratedOnly("base.Stormtrooper"));
+        assertFalse(Deck.isGeneratedOnly("set2.VanguardScout"));
+        assertFalse(Deck.isGeneratedOnly("   "));
+        assertFalse(Deck.isGeneratedOnly(null));
+    }
+
 }

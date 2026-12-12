@@ -51,6 +51,28 @@ func _ready() -> void:
 	_build_opponent_muted_badge()
 	_sync_mute_visuals()
 	_refresh_cooldown_ui()
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
+
+func _exit_tree() -> void:
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
+	var pal := O.get_active_palette()
+	if is_instance_valid(_tray_panel):
+		var st := _tray_panel.get_theme_stylebox("panel") as StyleBoxFlat
+		if st != null:
+			var dup := st.duplicate() as StyleBoxFlat
+			var bg: Color = pal.get("surface_bg", Color(0.055, 0.068, 0.080))
+			dup.bg_color = Color(bg.r, bg.g, bg.b, 0.95)
+			dup.border_color = pal.get("accent", Color("#9D8247"))
+			_tray_panel.add_theme_stylebox_override("panel", dup)
+	var title := find_child("TrayTitle", true, false) as Label
+	if is_instance_valid(title):
+		title.add_theme_color_override("font_color", pal.get("accent", Color("#E2BE6A")))
 
 func _process(_delta: float) -> void:
 	if not _send_timestamps.is_empty():

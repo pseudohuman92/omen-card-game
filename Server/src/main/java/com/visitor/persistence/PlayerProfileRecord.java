@@ -165,13 +165,21 @@ public final class PlayerProfileRecord {
     }
 
     public static PlayerProfileRecord newProfile(UUID playerId, String displayName, long nowEpochMs) {
+        return newProfile(playerId, displayName, nowEpochMs, 0);
+    }
+
+    public static PlayerProfileRecord newProfile(UUID playerId, String displayName, long nowEpochMs, int startingShards) {
         return new PlayerProfileRecord(playerId, displayName, nowEpochMs, nowEpochMs,
                 0, 0, 0, Collections.emptySet(), false,
                 PlayerRankRecord.initial(), PlayerRankRecord.initial(),
                 Collections.emptySet(), Collections.emptyMap(),
-                0, Collections.emptySet(),
+                Math.max(0, startingShards), Collections.emptySet(),
                 DEFAULT_THEME_ID, DEFAULT_CARD_BACK_ID, DEFAULT_EMOTE_ID,
                 Collections.emptyList());
+    }
+
+    public static PlayerProfileRecord newGuestProfile(UUID playerId, String displayName, long nowEpochMs, int startingShards) {
+        return newProfile(playerId, displayName, nowEpochMs, startingShards);
     }
 
     public Optional<StoreTransactionRecord> findTransactionByIdempotencyKey(String idempotencyKey) {

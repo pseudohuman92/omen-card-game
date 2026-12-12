@@ -102,22 +102,59 @@ func record_snapshot(previous_state, new_state) -> Array[Dictionary]:
 			elif before_types != after_types and not after_types.is_empty():
 				added.append(_push("transform", "%s transformed (%s)." % [after_name, after_types]))
 
-	# 5. Life, Shield & unit combat damage deltas.
+	# 4b. Declared attackers, blockers, and Shrapnel triggers (public battlefield IDs only).
+	var prev_attackers := _id_set(previous_state.get_attackers())
+	var next_attackers: Array = new_state.get_attackers()
+	for atk_id in next_attackers:
+		var aid := str(atk_id)
+		if not prev_attackers.has(aid) and next_play_map.has(aid):
+			var atk_card = next_play_map[aid]
+			added.append(_push("combat", "%s attacked with %s." % [_card_actor(atk_card, player, opponent), _public_card_name(atk_card)]))
+
+	var prev_blockers := _id_set(previous_state.get_blockers())
+	var next_blockers: Array = new_state.get_blockers()
+	var shrapnel_logged := {}
+	for blk_id in next_blockers:
+		var bid := str(blk_id)
+		if not prev_blockers.has(bid) and next_play_map.has(bid):
+			var blk_card = next_play_map[bid]
+			added.append(_push("combat", "%s blocked with %s." % [_card_actor(blk_card, player, opponent), _public_card_name(blk_card)]))
+			var blk_combat = blk_card.get_combat()
+			var blocked_atk_id := str(blk_combat.get_blockedAttacker()) if blk_combat != null else ""
+			if not blocked_atk_id.is_empty() and next_play_map.has(blocked_atk_id) and not shrapnel_logged.has(blocked_atk_id):
+				var blocked_atk = next_play_map[blocked_atk_id]
+				var shrapnel_val := _numbered_keyword_value(blocked_atk, "Shrapnel")
+				if shrapnel_val > 0:
+					shrapnel_logged[blocked_atk_id] = true
+					added.append(_push("combat", "%s triggered Shrapnel %d." % [_public_card_name(blocked_atk), shrapnel_val]))
+
+	# 5. Life, Shield, Debt (Lien), Suppression (Lockdown) & unit combat damage deltas.
 	_record_player_vital_deltas(prev_player, player, "You", "Your", added)
 	var opp_name := _opponent_label(opponent)
 	_record_player_vital_deltas(prev_opponent, opponent, opp_name, opp_name + "'s", added)
+	if prev_player.has_method("get_debt") and player.has_method("get_debt"):
+		var p_debt_delta := int(player.call("get_debt")) - int(prev_player.call("get_debt"))
+		if p_debt_delta > 0:
+			added.append(_push("combat", "You incurred %d Debt (%d total)." % [p_debt_delta, int(player.call("get_debt"))]))
+	if prev_opponent.has_method("get_debt") and opponent.has_method("get_debt"):
+		var o_debt_delta := int(opponent.call("get_debt")) - int(prev_opponent.call("get_debt"))
+		if o_debt_delta > 0:
+			added.append(_push("combat", "%s incurred %d Debt (%d total)." % [opp_name, o_debt_delta, int(opponent.call("get_debt"))]))
 	for card_id in next_play_map:
 		if not prev_play_map.has(card_id):
 			continue
 		var before_card = prev_play_map[card_id]
 		var after_card = next_play_map[card_id]
+		var cname := _public_card_name(after_card)
+		var sup_delta := _counter_value(after_card, "Suppression") - _counter_value(before_card, "Suppression")
+		if sup_delta > 0:
+			added.append(_push("combat", "%s gained %d Suppression (Lockdown)." % [cname, sup_delta]))
 		var before_combat = before_card.get_combat()
 		var after_combat = after_card.get_combat()
 		if before_combat == null or after_combat == null:
 			continue
 		var hp_loss: int = maxi(0, int(before_combat.get_health()) - int(after_combat.get_health()))
 		var sh_loss: int = maxi(0, int(before_combat.get_shield()) - int(after_combat.get_shield()))
-		var cname := _public_card_name(after_card)
 		if hp_loss > 0 and sh_loss > 0:
 			added.append(_push("combat", "%s took %d damage (%d Shield absorbed)." % [cname, hp_loss, sh_loss]))
 		elif hp_loss > 0:
@@ -163,6 +200,35 @@ func record_snapshot(previous_state, new_state) -> Array[Dictionary]:
 			added.append(_push("discard", "%s was purged from discard." % cname))
 
 	return added
+
+## Records a public system, Bo3 series, emote, or match-end log entry.
+func record_event(category: String, text: String) -> Dictionary:
+	return _push(category, text)
+
+static func _id_set(ids: Array) -> Dictionary:
+	var out := {}
+	for raw in ids:
+		var s := str(raw)
+		if not s.is_empty():
+			out[s] = true
+	return out
+
+static func _numbered_keyword_value(card, kw_name: String) -> int:
+	if card == null:
+		return 0
+	for nk in card.get_numberedKeywords():
+		if str(nk.get_name()) == kw_name:
+			return int(nk.get_value())
+	return 0
+
+static func _counter_value(card, counter_name: String) -> int:
+	if card == null or not card.has_method("get_counters"):
+		return 0
+	var total := 0
+	for ctr in card.call("get_counters"):
+		if ctr != null and str(ctr.get_name()).to_lower() == counter_name.to_lower():
+			total += int(ctr.get_count())
+	return total
 
 func _push(category: String, text: String) -> Dictionary:
 	var entry := {"category": category, "text": text, "turn": turn_number}

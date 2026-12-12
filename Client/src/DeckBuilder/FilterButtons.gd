@@ -35,11 +35,11 @@ func Y_filter(card):
 func unit_filter(card):
 	return not card.get_types().has("Unit")
 
-func ritual_filter(card):
-	return not(card.get_types().has("Spell") and card.get_subtypes().has("Ritual"))
+func action_filter(card):
+	return not card.get_types().has("Action")
 
-func cantrip_filter(card):
-	return not(card.get_types().has("Spell") and card.get_subtypes().has("Cantrip"))
+func fast_filter(card):
+	return not (card.get_types().has("Fast") or card.get_subtypes().has("Fast"))
 
 func tome_filter(card):
 	return not card.get_types().has("Tome")
@@ -67,10 +67,10 @@ func _on_toggled(toggled_on):
 				coll.filters.append(Y_filter)
 			"Unit":
 				coll.filters.append(unit_filter)
-			"Ritual":
-				coll.filters.append(ritual_filter)
-			"Cantrip":
-				coll.filters.append(cantrip_filter)
+			"Action":
+				coll.filters.append(action_filter)
+			"Fast":
+				coll.filters.append(fast_filter)
 			"Asset":
 				coll.filters.append(asset_filter)
 			"Tome":
@@ -92,13 +92,14 @@ func _on_toggled(toggled_on):
 				coll.filters.erase(Y_filter)
 			"Unit":
 				coll.filters.erase(unit_filter)
-			"Ritual":
-				coll.filters.erase(ritual_filter)
-			"Cantrip":
-				coll.filters.erase(cantrip_filter)
+			"Action":
+				coll.filters.erase(action_filter)
+			"Fast":
+				coll.filters.erase(fast_filter)
 			"Asset":
 				coll.filters.erase(asset_filter)
 			"Tome":
 				coll.filters.erase(tome_filter)
 		find_child("Panel").set_visible(false)
+	coll.page = 0
 	coll.populate()

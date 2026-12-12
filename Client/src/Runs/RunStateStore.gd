@@ -52,6 +52,11 @@ static func run_proto_to_dict(run_proto) -> Dictionary:
 	var match_ids: Array[String] = []
 	for mid in run_proto.get_matchIds():
 		match_ids.append(str(mid))
+	var sideboard: Array[String] = []
+	if run_proto.has_method("get_sideboard"):
+		for line in run_proto.get_sideboard():
+			sideboard.append(str(line))
+	var best_of_three := bool(run_proto.get_bestOfThree()) if run_proto.has_method("get_bestOfThree") else false
 	return {
 		"run_id": run_id,
 		"player_id": str(run_proto.get_playerId()),
@@ -62,6 +67,8 @@ static func run_proto_to_dict(run_proto) -> Dictionary:
 		"wins": int(run_proto.get_wins()),
 		"losses": int(run_proto.get_losses()),
 		"active_deck": active_deck,
+		"sideboard": sideboard,
+		"best_of_three": best_of_three,
 		"draft_pool": draft_pool,
 		"match_ids": match_ids,
 		"deck_locked": bool(run_proto.get_deckLocked()),
@@ -204,8 +211,12 @@ static func consume_pending_run_deck_update() -> Dictionary:
 	GS.set_meta(META_PENDING_RUN_DECK_UPDATE, {})
 	return raw if raw is Dictionary else {}
 
-static func set_pending_start_draft_run(draft_id: String, decklist: Array) -> void:
-	GS.set_meta(META_PENDING_START_DRAFT_RUN, {"draft_id": draft_id, "decklist": decklist.duplicate()})
+static func set_pending_start_draft_run(draft_id: String, decklist: Array, best_of_three: bool = false) -> void:
+	GS.set_meta(META_PENDING_START_DRAFT_RUN, {
+		"draft_id": draft_id,
+		"decklist": decklist.duplicate(),
+		"best_of_three": best_of_three,
+	})
 
 static func consume_pending_start_draft_run() -> Dictionary:
 	if not GS.has_meta(META_PENDING_START_DRAFT_RUN):

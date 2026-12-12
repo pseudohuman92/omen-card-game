@@ -137,6 +137,19 @@ public final class Bo3SideboardValidator {
                 sumCounts(derivedSideboard));
     }
 
+    /** Derives the canonical Draft Bo3 sideboard entries ({@code draftPool - activeDeck}). */
+    public static List<String> deriveDraftSideboard(Collection<String> rawDraftPool,
+                                                    Collection<String> activeDeck) {
+        if (rawDraftPool == null || rawDraftPool.isEmpty()) {
+            return Collections.emptyList();
+        }
+        Map<String, Integer> poolCounts = parseCanonicalCounts(rawDraftPool, "draft pool");
+        Map<String, Integer> mainCounts = (activeDeck == null || activeDeck.isEmpty())
+                ? Collections.emptyMap()
+                : parseCanonicalCounts(activeDeck, "draft main deck");
+        return formatCanonicalEntries(subtractMultiset(poolCounts, mainCounts));
+    }
+
     /**
      * Validates a between-game sideboard submission ({@code BO3-3A} for Constructed, {@code BO3-4A} for Draft)
      * strictly against the immutable {@code registeredPool} multiset.

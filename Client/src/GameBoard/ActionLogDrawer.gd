@@ -103,6 +103,29 @@ func _init() -> void:
 	_empty_label.add_theme_color_override("font_color", Color("#87939C"))
 	_entries_box.add_child(_empty_label)
 
+func _ready() -> void:
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
+
+func _exit_tree() -> void:
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
+	var pal := O.get_active_palette()
+	var sb := get_theme_stylebox("panel") as StyleBoxFlat
+	if sb != null:
+		var dup := sb.duplicate() as StyleBoxFlat
+		var bg: Color = pal.get("surface_bg", Color(0.055, 0.068, 0.078))
+		dup.bg_color = Color(bg.r, bg.g, bg.b, 0.94)
+		dup.border_color = pal.get("border", Color("#72685B"))
+		add_theme_stylebox_override("panel", dup)
+	var title := find_child("Title", true, false) as Label
+	if is_instance_valid(title):
+		title.add_theme_color_override("font_color", pal.get("accent", Color("#C8A24B")))
+
 func clear_entries() -> void:
 	_entry_count = 0
 	for child in _entries_box.get_children():

@@ -313,8 +313,11 @@ public final class MatchReplayVerifier {
                     }
                 } else if (message.hasOptionalReplacementChoiceResponse()) {
                     if (inFlightAction != null) {
-                        inFlightAction.get(STEP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-                        inFlightAction = null;
+                        waitForPromptOrDone(endpoint, inFlightAction);
+                        if (inFlightAction.isDone()) {
+                            inFlightAction.get(STEP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                            inFlightAction = null;
+                        }
                     }
                     game.executeControl(() -> {
                         if (game.isEnded()) return;
@@ -340,6 +343,13 @@ public final class MatchReplayVerifier {
                             game.updatePlayers();
                         }
                     }).get(STEP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                    boolean nextIsFollowupDecision = (i + 1 < commands.size())
+                            && (isBlockingDecisionResponse(commands.get(i + 1).message)
+                            || commands.get(i + 1).message.hasOptionalReplacementChoiceResponse());
+                    if (!nextIsFollowupDecision && inFlightAction != null) {
+                        inFlightAction.get(STEP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                        inFlightAction = null;
+                    }
                 } else if (message.hasConcede()) {
                     if (inFlightAction != null) {
                         inFlightAction.get(STEP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -567,7 +577,8 @@ public final class MatchReplayVerifier {
         public void send(ServerGameMessage.Builder builder, UUID target) {
             ServerGameMessage message = builder.build();
             if (message.hasSelectFrom() || message.hasOrderCards() || message.hasSelectXValue()
-                    || message.hasAssignDamage() || message.hasSelectKnowledge()) {
+                    || message.hasAssignDamage() || message.hasSelectKnowledge()
+                    || message.hasOptionalReplacementChoice()) {
                 prompts.add(message);
             }
             if (message.hasGameEnd() && message.getGameEnd().getWin()) {

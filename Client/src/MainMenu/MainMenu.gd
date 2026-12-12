@@ -54,6 +54,9 @@ func _ready() -> void:
 	refresh_active_runs_badge()
 	refresh_store_balance_badge()
 	O.apply_current_theme(self)
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
 	if not O.settings_changed.is_connected(_sync_sfx_slider):
 		O.settings_changed.connect(_sync_sfx_slider)
 	_sync_sfx_slider()
@@ -174,7 +177,12 @@ func _build_shard_balance_badge() -> void:
 	sb.content_margin_bottom = 6
 	shard_balance_badge.add_theme_stylebox_override("panel", sb)
 	shard_balance_badge.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		TouchInput.record_pointer_event(ev)
+		if TouchInput.is_emulated_mouse(ev):
+			return
+		var clicked: bool = bool(TouchInput.is_desktop_left_press(ev)) \
+			or (ev is InputEventScreenTouch and not ev.pressed and not bool(TouchInput.is_touch_canceled(ev)))
+		if clicked:
 			SFX.play(&"ui_confirm")
 			get_tree().change_scene_to_file("res://src/Store/Store.tscn")
 	)
@@ -234,32 +242,50 @@ func _on_animation_speed_selected(index: int) -> void:
 
 func _apply_safe_area() -> void:
 	var safe := TouchInput.get_safe_insets(get_viewport())
+	var viewport_size := get_viewport_rect().size
+	var compact := viewport_size.y <= 820.0
 	if is_instance_valid(omen_logo):
-		omen_logo.offset_top = 48.0 + float(safe["top"])
-		omen_logo.offset_bottom = 204.0 + float(safe["top"])
+		if compact:
+			omen_logo.offset_top = 12.0 + float(safe["top"])
+			omen_logo.offset_bottom = 98.0 + float(safe["top"])
+		else:
+			omen_logo.offset_top = 48.0 + float(safe["top"])
+			omen_logo.offset_bottom = 204.0 + float(safe["top"])
 	if is_instance_valid(options_button):
-		options_button.offset_top = 24.0 + float(safe["top"])
-		options_button.offset_bottom = 72.0 + float(safe["top"])
+		options_button.offset_top = (16.0 if compact else 24.0) + float(safe["top"])
+		options_button.offset_bottom = (64.0 if compact else 72.0) + float(safe["top"])
 		options_button.offset_right = -(24.0 + float(safe["right"]))
 		options_button.offset_left = -(162.0 + float(safe["right"]))
 	if is_instance_valid(shard_balance_badge):
-		shard_balance_badge.offset_top = 24.0 + float(safe["top"])
-		shard_balance_badge.offset_bottom = 72.0 + float(safe["top"])
+		shard_balance_badge.offset_top = (16.0 if compact else 24.0) + float(safe["top"])
+		shard_balance_badge.offset_bottom = (64.0 if compact else 72.0) + float(safe["top"])
 		shard_balance_badge.offset_right = -(174.0 + float(safe["right"]))
-		shard_balance_badge.offset_left = -(384.0 + float(safe["right"]))
+		shard_balance_badge.offset_left = -(392.0 + float(safe["right"]))
 	if is_instance_valid(rank_badge_panel):
 		rank_badge_panel.offset_left = 24.0 + float(safe["left"])
-		rank_badge_panel.offset_top = 24.0 + float(safe["top"])
+		rank_badge_panel.offset_top = (16.0 if compact else 24.0) + float(safe["top"])
 		rank_badge_panel.offset_right = 340.0 + float(safe["left"])
-		rank_badge_panel.offset_bottom = 160.0 + float(safe["top"])
+		rank_badge_panel.offset_bottom = (152.0 if compact else 160.0) + float(safe["top"])
 	if is_instance_valid(art_container):
 		art_container.add_theme_constant_override("margin_left", int(roundf(32.0 + float(safe["left"]))))
 		art_container.add_theme_constant_override("margin_right", int(roundf(32.0 + float(safe["right"]))))
 		art_container.add_theme_constant_override("margin_bottom", int(roundf(16.0 + float(safe["bottom"]))))
 
+func _on_theme_changed(_theme_id: String = "") -> void:
+	if is_instance_valid(shard_balance_badge):
+		var pal := O.get_active_palette()
+		var st := shard_balance_badge.get_theme_stylebox("panel") as StyleBoxFlat
+		if st != null:
+			var dup := st.duplicate() as StyleBoxFlat
+			dup.bg_color = pal.get("surface_elevated", Color("#16191D"))
+			dup.border_color = pal.get("accent", Color("#C8A24B"))
+			shard_balance_badge.add_theme_stylebox_override("panel", dup)
+
 func _exit_tree() -> void:
 	if O.settings_changed.is_connected(_sync_sfx_slider):
 		O.settings_changed.disconnect(_sync_sfx_slider)
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
 	if ArtDownload.progress_changed.is_connected(_on_art_progress):
 		ArtDownload.progress_changed.disconnect(_on_art_progress)
 	if ArtDownload.finished.is_connected(_on_art_finished):

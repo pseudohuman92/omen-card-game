@@ -1009,17 +1009,7 @@ public class GameServer {
         if (previous != null && previous != connection) {
             previous.closeReplaced();
         }
-        PlayerProfileRecord profile = null;
-        try {
-            profile = persistenceProvider.profiles().findById(record.sessionId).orElse(null);
-            if (profile == null) {
-                long now = clockMillis.getAsLong();
-                profile = persistenceProvider.profiles().upsert(
-                        PlayerProfileRecord.newProfile(record.sessionId, record.displayName, now));
-            }
-        } catch (RuntimeException ex) {
-            LOG.log(Level.WARNING, "Failed to ensure player profile sessionId=" + record.sessionId, ex);
-        }
+        PlayerProfileRecord profile = ensureGuestProfile(record.sessionId, record.displayName);
         UUID ownedGameId = null;
         UUID ownedPlayerId = null;
         for (java.util.Map.Entry<UUID, GameMetadata> entry : gameMetadata.entrySet()) {
@@ -1178,6 +1168,29 @@ public class GameServer {
         }
     }
 
+    /**
+     * Loads the persistent profile for {@code sessionId}, or initializes a new guest profile with
+     * {@link com.visitor.store.CosmeticStoreService#resolveGuestStartingShards()} (999,999 by default).
+     */
+    public synchronized PlayerProfileRecord ensureGuestProfile(UUID sessionId, String displayName) {
+        if (sessionId == null) {
+            return null;
+        }
+        try {
+            PlayerProfileRecord existing = persistenceProvider.profiles().findById(sessionId).orElse(null);
+            if (existing != null) {
+                return existing;
+            }
+            long now = clockMillis.getAsLong();
+            int startingShards = com.visitor.store.CosmeticStoreService.resolveGuestStartingShards();
+            return persistenceProvider.profiles().upsert(
+                    PlayerProfileRecord.newGuestProfile(sessionId, displayName == null ? "" : displayName, now, startingShards));
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to ensure player profile sessionId=" + sessionId, ex);
+            return null;
+        }
+    }
+
     public synchronized void setCardVariantPreference(UUID sessionId,
                                                       String username,
                                                       String rawCardId,
@@ -1187,9 +1200,10 @@ public class GameServer {
             return;
         }
         long now = clockMillis.getAsLong();
-        PlayerProfileRecord profile = persistenceProvider.profiles().findById(sessionId)
-                .orElseGet(() -> persistenceProvider.profiles().upsert(
-                        PlayerProfileRecord.newProfile(sessionId, username == null ? "" : username, now)));
+        PlayerProfileRecord profile = ensureGuestProfile(sessionId, username);
+        if (profile == null) {
+            profile = PlayerProfileRecord.newProfile(sessionId, username == null ? "" : username, now);
+        }
         String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(rawCardId);
         boolean rejected = false;
         String errorMessage = "";
@@ -1242,6 +1256,7 @@ public class GameServer {
         if (sessionId == null) {
             return null;
         }
+        ensureGuestProfile(sessionId, username);
         ServerMessages.StoreCatalogResponse response = cosmeticStoreService.buildCatalogResponse(sessionId);
         sendProfileMessageSafely(sessionId, username,
                 ServerMessage.newBuilder().setStoreCatalogResponse(response),
@@ -1256,6 +1271,7 @@ public class GameServer {
         if (sessionId == null || req == null) {
             return null;
         }
+        ensureGuestProfile(sessionId, username);
         ServerMessages.PurchaseResult result = cosmeticStoreService.purchase(
                 sessionId,
                 req.getItemId(),
@@ -1275,6 +1291,7 @@ public class GameServer {
         if (sessionId == null || req == null) {
             return null;
         }
+        ensureGuestProfile(sessionId, username);
         ServerMessages.EquipCosmeticResponse response = cosmeticStoreService.equip(
                 sessionId,
                 req.getItemId(),
@@ -3855,11 +3872,17 @@ public class GameServer {
             boolean isDraft = first.format == TournamentRunRecord.Format.DRAFT;
             Types.GameType bo3Type = isDraft ? Types.GameType.P2_BO3_DRAFT_GAME : Types.GameType.BO3_CONSTRUCTED;
             Bo3SideboardValidator.ValidatedDeckConfig cfg1 = isDraft
-                    ? Bo3SideboardValidator.validateDraftRegistration(run1.draftPool, run1.activeDeck, Collections.emptyList())
+                    ? Bo3SideboardValidator.validateDraftRegistration(
+                            run1.draftPool,
+                            run1.activeDeck,
+                            Bo3SideboardValidator.deriveDraftSideboard(run1.draftPool, run1.activeDeck))
                     : Bo3SideboardValidator.validateConstructedRegistration(
                             run1.activeDeck.toArray(new String[0]), run1.sideboard.toArray(new String[0]));
             Bo3SideboardValidator.ValidatedDeckConfig cfg2 = isDraft
-                    ? Bo3SideboardValidator.validateDraftRegistration(run2.draftPool, run2.activeDeck, Collections.emptyList())
+                    ? Bo3SideboardValidator.validateDraftRegistration(
+                            run2.draftPool,
+                            run2.activeDeck,
+                            Bo3SideboardValidator.deriveDraftSideboard(run2.draftPool, run2.activeDeck))
                     : Bo3SideboardValidator.validateConstructedRegistration(
                             run2.activeDeck.toArray(new String[0]), run2.sideboard.toArray(new String[0]));
             startBo3Series(

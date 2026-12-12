@@ -121,7 +121,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_safe_area)
 
 	if StoreState.get_items().is_empty():
-		StoreState.build_offline_preview_catalog(StoreState.get_balance())
+		var fallback_balance := StoreState.get_balance() if GS.has_meta(StoreState.META_STORE_BALANCE) else StoreState.DEFAULT_GUEST_STARTING_SHARDS
+		StoreState.build_offline_preview_catalog(fallback_balance)
 
 	if auto_connect:
 		_connect_profile_socket()
@@ -129,6 +130,7 @@ func _ready() -> void:
 		_set_connection_status("OFFLINE PREVIEW CATALOG")
 
 	refresh_ui()
+	_apply_live_theme_accents()
 
 func _exit_tree() -> void:
 	if O.theme_changed.is_connected(_on_theme_or_settings_changed):
@@ -142,7 +144,25 @@ func _exit_tree() -> void:
 
 func _on_theme_or_settings_changed(_arg = null) -> void:
 	O.apply_current_theme(self)
+	_apply_live_theme_accents()
 	_rebuild_preview_stage(_find_item(_selected_item_id))
+
+func _apply_live_theme_accents() -> void:
+	var pal := O.get_active_palette()
+	var bal_badge := find_child("ShardBalanceBadge", true, false) as PanelContainer
+	if is_instance_valid(bal_badge):
+		var st := bal_badge.get_theme_stylebox("panel") as StyleBoxFlat
+		if st != null:
+			var dup := st.duplicate() as StyleBoxFlat
+			dup.bg_color = pal.get("surface_elevated", Color("#181B20"))
+			dup.border_color = pal.get("accent", Color("#C8A24B"))
+			bal_badge.add_theme_stylebox_override("panel", dup)
+	var title_lbl := find_child("StoreTitleLabel", true, false) as Label
+	if is_instance_valid(title_lbl):
+		title_lbl.add_theme_color_override("font_color", pal.get("text_primary", Color("#F0E6CE")))
+	var sub_lbl := find_child("StoreSubtitleLabel", true, false) as Label
+	if is_instance_valid(sub_lbl):
+		sub_lbl.add_theme_color_override("font_color", pal.get("accent", Color("#C8A24B")))
 
 func _connect_profile_socket() -> void:
 	_set_connection_status("CONNECTING TO STORE...")

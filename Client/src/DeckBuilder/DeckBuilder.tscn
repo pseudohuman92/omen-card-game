@@ -13,7 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://bpjfokk0lc701" path="res://assets/card-components/Icons/Factions/Colorless.png" id="9_7wmh3"]
 [ext_resource type="Texture2D" uid="uid://b0uced55vuxng" path="res://assets/card-components/Icons/Types/Unit.png" id="9_b257f"]
 [ext_resource type="Script" uid="uid://d35ed2qlyepko" path="res://src/DeckBuilder/Search.gd" id="9_bivu5"]
-[ext_resource type="Texture2D" uid="uid://bq50nyvh4jgu6" path="res://assets/card-components/Icons/Types/Ritual.png" id="10_2i5ob"]
+[ext_resource type="Texture2D" path="res://assets/card-components/Icons/Types/Action.png" id="10_2i5ob"]
 [ext_resource type="Script" uid="uid://bawtr51uxlspl" path="res://src/DeckBuilder/FilterButtons.gd" id="10_bpo0c"]
 [ext_resource type="Texture2D" uid="uid://lbx14w350wg7" path="res://assets/card-components/Icons/Factions/Green.png" id="10_htogd"]
 [ext_resource type="Texture2D" uid="uid://0okhd46g74cw" path="res://assets/card-components/Icons/Factions/Purple.png" id="11_0mvn8"]
@@ -350,6 +350,7 @@ layout_mode = 2
 [node name="Unit" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Filter: Unit"
 toggle_mode = true
 texture_normal = ExtResource("9_b257f")
 ignore_texture_size = true
@@ -367,16 +368,17 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="Ritual" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
+[node name="Action" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Filter: Action"
 toggle_mode = true
 texture_normal = ExtResource("10_2i5ob")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Ritual"]
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Action"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -387,16 +389,17 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="Cantrip" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
+[node name="Fast" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Filter: Fast"
 toggle_mode = true
 texture_normal = ExtResource("11_x4nnp")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Cantrip"]
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Fast"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -410,6 +413,7 @@ theme_override_styles/panel = ExtResource("20_kit_focus")
 [node name="Asset" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Filter: Asset"
 toggle_mode = true
 texture_normal = ExtResource("19_wggbg")
 ignore_texture_size = true
@@ -430,6 +434,7 @@ theme_override_styles/panel = ExtResource("20_kit_focus")
 [node name="Tome" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Filter: Tome"
 toggle_mode = true
 texture_normal = ExtResource("12_kyu4u")
 ignore_texture_size = true
@@ -505,8 +510,8 @@ access = 1
 [connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/R" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/R" method="_on_toggled"]
 [connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/Y" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/Y" method="_on_toggled"]
 [connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Unit" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Unit" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Ritual" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Ritual" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Cantrip" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Cantrip" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Action" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Action" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Fast" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Fast" method="_on_toggled"]
 [connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Asset" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Asset" method="_on_toggled"]
 [connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Tome" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Tome" method="_on_toggled"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/SubmitDeck" to="." method="_on_submit_draft_pressed"]

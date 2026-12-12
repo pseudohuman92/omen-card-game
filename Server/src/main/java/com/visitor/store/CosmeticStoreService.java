@@ -35,6 +35,37 @@ import java.util.function.LongSupplier;
  */
 public final class CosmeticStoreService {
     public static final int MAX_IDEMPOTENCY_KEY_LENGTH = 128;
+    public static final int DEFAULT_GUEST_STARTING_SHARDS = 999_999;
+    public static final String ENV_GUEST_STARTING_SHARDS = "OMEN_GUEST_STARTING_SHARDS";
+    public static final String PROP_GUEST_STARTING_SHARDS = "omen.guestStartingShards";
+
+    /**
+     * Resolves starting Omen Shards granted to newly created guest profiles.
+     * Precedence: {@code -Domen.guestStartingShards=...} > {@code OMEN_GUEST_STARTING_SHARDS} env > {@code 999_999},
+     * clamped to {@code [0, Integer.MAX_VALUE]}.
+     */
+    public static int resolveGuestStartingShards() {
+        return parseGuestStartingShards(
+                System.getProperty(PROP_GUEST_STARTING_SHARDS),
+                System.getenv(ENV_GUEST_STARTING_SHARDS));
+    }
+
+    static int parseGuestStartingShards(String propertyValue, String envValue) {
+        String raw = (propertyValue != null && !propertyValue.isBlank()) ? propertyValue.trim()
+                : (envValue != null && !envValue.isBlank() ? envValue.trim() : null);
+        if (raw == null) {
+            return DEFAULT_GUEST_STARTING_SHARDS;
+        }
+        try {
+            long parsed = Long.parseLong(raw);
+            if (parsed < 0L) {
+                return 0;
+            }
+            return parsed > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) parsed;
+        } catch (NumberFormatException ignored) {
+            return DEFAULT_GUEST_STARTING_SHARDS;
+        }
+    }
 
     private final CosmeticCatalog catalog;
     private final ProfileRepository profileRepository;

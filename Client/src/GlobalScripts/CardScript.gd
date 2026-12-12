@@ -48,7 +48,7 @@ const KEYWORD_ICON_ORDER = [
 	"Deadly", "Defender", "FirstStrike", "Trample", "Evasive",
 	"Vigilance", "Lifelink", "Reach", "Drain", "Unblockable",
 	"Blitz", "Decay", "Regenerate", "Killer", "Adapt", "Harvest",
-	"Command", "Mobilize", "Retaliate", "Transform",
+	"Command", "Mobilize", "Retaliate", "Shrapnel", "Transform",
 	"Insight", "Forecast", "Debt",
 ]
 const EDGE_ICON_SIZE = 28.0
@@ -826,9 +826,13 @@ func show_error(message):
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.call_deferred("popup_centered")
 
+const ESSENCE_COST_FONT = preload("res://assets/fonts/BarlowCondensed-Bold.ttf")
+
 func set_cost_texture(background: TextureRect, cost):
 	# Prefer the supplied numbered artwork, including in editor checkouts where
 	# Godot has not yet generated the imported Texture2D resource.
+	if not is_instance_valid(background):
+		return
 	var old_label = background.find_child("Cost")
 	if old_label:
 		old_label.hide()
@@ -837,10 +841,13 @@ func set_cost_texture(background: TextureRect, cost):
 	# selecting the numbered texture (e.g. "02" must use 2.png).
 	var value := str(int(raw_value)) if raw_value.is_valid_int() else raw_value
 	var fallback := background.get_node_or_null("CostFallback") as Label
+	var badge := background.get_node_or_null("EssenceCostBadge") as Panel
 	if value.is_empty():
 		background.texture = null
 		if fallback:
 			fallback.hide()
+		if badge:
+			badge.hide()
 		background.hide()
 		return
 	var paths = [
@@ -859,18 +866,87 @@ func set_cost_texture(background: TextureRect, cost):
 			break
 	background.texture = texture
 	background.show()
-	if texture != null:
-		if fallback:
-			fallback.hide()
+	if fallback:
+		fallback.hide()
+	_apply_essence_cost_badge(background, value)
+	if texture == null:
+		push_warning("Missing card cost texture for Essence " + value)
+
+func _apply_essence_cost_badge(background: TextureRect, value: String) -> void:
+	var badge := background.get_node_or_null("EssenceCostBadge") as Panel
+	if badge == null:
+		badge = Panel.new()
+		badge.name = "EssenceCostBadge"
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.anchor_left = 0.08
+		badge.anchor_top = 0.08
+		badge.anchor_right = 0.92
+		badge.anchor_bottom = 0.92
+		badge.offset_left = 0.0
+		badge.offset_top = 0.0
+		badge.offset_right = 0.0
+		badge.offset_bottom = 0.0
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.055, 0.062, 0.072, 0.96)
+		style.border_color = Color("#E8C86E")
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(999)
+		style.shadow_color = Color(0.0, 0.0, 0.0, 0.72)
+		style.shadow_size = 3
+		style.shadow_offset = Vector2(0, 1)
+		badge.add_theme_stylebox_override("panel", style)
+		var lbl := Label.new()
+		lbl.name = "EssenceValueLabel"
+		lbl.set_meta("essence_cost_badge_label", true)
+		lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		lbl.offset_top = -1.0
+		lbl.offset_bottom = 1.0
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lbl.clip_text = false
+		lbl.add_theme_font_override("font", ESSENCE_COST_FONT)
+		lbl.add_theme_color_override("font_color", Color("#FFFDF7"))
+		lbl.add_theme_color_override("font_outline_color", Color(0.01, 0.012, 0.016, 1.0))
+		lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.92))
+		lbl.add_theme_constant_override("shadow_offset_x", 0)
+		lbl.add_theme_constant_override("shadow_offset_y", 2)
+		badge.add_child(lbl)
+		background.add_child(badge)
+		if not background.resized.is_connected(update_essence_badge_typography.bind(background)):
+			background.resized.connect(update_essence_badge_typography.bind(background))
+	var value_label := badge.get_node_or_null("EssenceValueLabel") as Label
+	if is_instance_valid(value_label):
+		value_label.text = value
+	badge.show()
+	update_essence_badge_typography(background)
+
+func update_essence_badge_typography(background: TextureRect) -> void:
+	if not is_instance_valid(background):
 		return
-	# A missing image must not erase the authoritative printed cost.
-	if fallback == null:
-		fallback = Label.new()
-		fallback.name = "CostFallback"
-		background.add_child(fallback)
-	fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	fallback.text = value
-	fallback.show()
-	push_warning("Missing card cost texture for Essence " + value)
+	var badge := background.get_node_or_null("EssenceCostBadge") as Panel
+	if not is_instance_valid(badge):
+		return
+	var value_label := badge.get_node_or_null("EssenceValueLabel") as Label
+	if not is_instance_valid(value_label):
+		return
+	var cur_size := background.size
+	if cur_size.x < background.custom_minimum_size.x or cur_size.y < background.custom_minimum_size.y:
+		cur_size = Vector2(
+			maxf(cur_size.x, background.custom_minimum_size.x),
+			maxf(cur_size.y, background.custom_minimum_size.y))
+	var dim := minf(cur_size.x, cur_size.y)
+	if dim <= 1.0:
+		dim = 36.0
+	var diameter := roundf(dim * 0.86)
+	badge.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	badge.size = Vector2(diameter, diameter)
+	badge.position = (cur_size - badge.size) * 0.5
+	var multi_char := value_label.text.length() >= 2
+	var ratio := 0.56 if multi_char else 0.72
+	var font_size := maxi(13 if multi_char else 16, roundi(dim * ratio))
+	value_label.add_theme_font_size_override("font_size", font_size)
+	value_label.add_theme_constant_override("outline_size", clampi(roundi(float(font_size) * 0.16), 2, 5))
+	var style := badge.get_theme_stylebox("panel") as StyleBoxFlat
+	if style != null:
+		style.set_border_width_all(clampi(roundi(dim * 0.055), 1, 3))

@@ -17,6 +17,21 @@ const META_STORE_EQUIPPED_EMOTE := "store_equipped_emote_id"
 const META_STORE_RECEIPTS := "store_recent_receipts"
 
 const CURRENCY_DEFAULT_NAME := "Omen Shards"
+const DEFAULT_GUEST_STARTING_SHARDS := 999999
+
+static func format_shards(amount: int) -> String:
+	var s := str(absi(amount))
+	var out := ""
+	var count := 0
+	for i in range(s.length() - 1, -1, -1):
+		if count > 0 and count % 3 == 0:
+			out = "," + out
+		out = s[i] + out
+		count += 1
+	return ("-" + out) if amount < 0 else out
+
+static func format_shards_label(amount: int, currency_name: String = CURRENCY_DEFAULT_NAME) -> String:
+	return "%s %s" % [format_shards(amount), currency_name.to_upper()]
 
 const CAT_CARD_VARIANT := "card_variant"
 const CAT_FOIL_STYLE := "foil_style"
@@ -564,7 +579,7 @@ static func _refresh_equipped_flags_in_items(equipped_item_id: String, cat_key: 
 			updated.append(copy)
 	GS.set_meta(META_STORE_ITEMS, updated)
 
-static func build_offline_preview_catalog(initial_balance: int = 1250) -> Array:
+static func build_offline_preview_catalog(initial_balance: int = DEFAULT_GUEST_STARTING_SHARDS) -> Array:
 	ensure_store_themes_registered()
 	var items: Array = [
 		{

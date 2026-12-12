@@ -152,7 +152,7 @@ theme_override_constants/margin_bottom = 0
 
 [node name="CostBG" type="TextureRect" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea/CostSlot" unique_id=513410003]
 z_index = 1
-custom_minimum_size = Vector2(29, 29)
+custom_minimum_size = Vector2(38, 38)
 layout_mode = 2
 size_flags_horizontal = 0
 texture = ExtResource("6_0c6qo")
@@ -259,7 +259,7 @@ theme_override_constants/margin_bottom = 0
 layout_mode = 2
 
 [node name="NameSlot" type="Control" parent="InternalContainer/CardImage/Contents/HBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1620674865]
-custom_minimum_size = Vector2(0, 29)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0

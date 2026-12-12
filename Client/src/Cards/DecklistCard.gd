@@ -30,6 +30,9 @@ func _ready():
 	custom_minimum_size.y = maxf(custom_minimum_size.y, TouchInput.MIN_TOUCH_TARGET_SIZE)
 	name_label = find_child("Name", true, false) as Label
 	count_label = find_child("Count", true, false) as Label
+	var cost_bg := find_child("CostBG", true, false) as TextureRect
+	if is_instance_valid(cost_bg):
+		cost_bg.custom_minimum_size = Vector2(34, 34)
 	if is_instance_valid(name_label):
 		name_label.clip_text = true
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -88,7 +91,10 @@ func setup(card_obj, count):
 	count_label = find_child("Count", true, false) as Label
 	if card_obj:
 		self.card = card_obj
-		CS.set_cost_texture(find_child("CostBG"), card_obj.get_cost())
+		var cost_bg := find_child("CostBG", true, false) as TextureRect
+		if is_instance_valid(cost_bg):
+			cost_bg.custom_minimum_size = Vector2(34, 34)
+			CS.set_cost_texture(cost_bg, card_obj.get_cost())
 		name_label.set_text(card_obj.get_name())
 		name_label.tooltip_text = card_obj.get_name()
 		_apply_row_chrome(_faction_accent_for_card(card_obj))
@@ -103,6 +109,8 @@ func setup_draft_row(key: String, display_name: String, card_obj, selected_qty: 
 	_style_name_label()
 	count_label = find_child("Count", true, false) as Label
 	var cost_bg := find_child("CostBG", true, false) as TextureRect
+	if is_instance_valid(cost_bg):
+		cost_bg.custom_minimum_size = Vector2(34, 34)
 	if card_obj != null:
 		CS.set_cost_texture(cost_bg, card_obj.get_cost())
 		if is_instance_valid(cost_bg):
