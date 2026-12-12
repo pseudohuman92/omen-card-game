@@ -42,3 +42,9 @@
   2. Watchlist / soft nerf Blue disruption (`base.NeuralShutdown` or `base.SignalInterruption` +1`{B}`) if human play confirms Blue's 85.7% AI Bo1 WR.
   3. Structural: rebalance Draft collation (Purple/Red has 14 hybrids vs 7 for other pairs → 35% Draft share) and expand Set 2 keyword diversity (3 vs 19 in Set 1).
 - **Promoted & Launched `OMEN-AUDIO-003` (Original Dark Low Fantasy Soundtrack, `Model: "pro"`):** 100% write-disjoint from still-running `OMEN-CLIENT-POLISH-002` (maintaining 2× parallel execution).
+
+## 2026-12-12 — OMEN-CLIENT-POLISH-002 Merged (`9b0505a0192e`) & OMEN-NET-TERMINOLOGY-001 Launched (∥ AUDIO-003)
+- **Merged `OMEN-CLIENT-POLISH-002` (`9b0505a0192e`):**
+  - All 15 live-playtest Client visual/UX fixes complete: 27x `128×128` high-contrast distinct Keyword medallions, `256×256` Attack sword, `264×264` ornate neutral Essence medallion, `1774×887` obsidian/bronze card text backgrounds, trimmed flush outer Borders (all 16), uniform `256×256` inline faction & combat icons, battlefield Deck pile active OMEN card back, enlarged Knowledge pips (`36px`), left-corner Hand Studied badge, word-boundary in-text keyword suppression, removed `AutoPassButton`/`SmartPassRow` (always-on autopass), 15° non-overlapping depleted tilt, luminous 6px electric cyan-white playable card glow, removed redundant `'KNOWLEDGE'` HUD text, and reworked pop-out 3D Parallax shader.
+  - Verified: `client_asset_audit.py` PASS (`395` assets, `0` issues), `client --suite all` PASS `11/11` (incl. 15 new regressions), `python` `115/115` PASS, `xvfb-run -a` 18 screenshots inspected via `view_file`.
+- **Launched Wave 12C (`OMEN-NET-TERMINOLOGY-001`, P1, `Model: "pro"`):** WebSocket idle keepalive across all endpoints/sockets, `Void` → `Discard` rename (Rules/JSON/Server/Client), and eliminate `'Cantrip Spell'`/`'Ritual Spell'` discrepancies — running in parallel with active `OMEN-AUDIO-003`.
