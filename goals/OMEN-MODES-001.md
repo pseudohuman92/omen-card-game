@@ -12,6 +12,8 @@
   - `Server/src/main/proto/`
   - `Server/src/main/java/com/visitor/server/`
   - `Server/src/main/java/com/visitor/game/`
+  - `Server/src/main/java/com/visitor/card/`
+  - `Server/src/main/java/com/visitor/sets/`
   - `Server/src/main/java/com/visitor/ai/`
   - `Server/src/test/java/com/visitor/`
   - `Client/src/proto/`
@@ -22,19 +24,21 @@
   - `Client/decks/`
   - `Client/tests/`
   - `goals/OMEN-MODES-001.md`
-- **Conflicts With (Serialize):** Any goal editing `Server/src/main/proto/`, `Server/src/main/java/com/visitor/{server,ai}/`, or `Client/src/DeckBuilder/`.
+- **Conflicts With (Serialize):** Any goal editing `Server/src/main/proto/`, `Server/src/main/java/com/visitor/{server,game,card,sets,ai}/`, or `Client/src/DeckBuilder/`.
 
 ## Scope & Standing Invariants
 
-Unlock Set 2 at runtime, ship 6-Pack Sealed, add universal queue cancellation, and upgrade AI across Set 2 & Bo3:
+Unlock Set 2 at runtime, ship 6-Pack Sealed, add universal queue cancellation, upgrade AI across Set 2 & Bo3, and codify/verify the activated-vs-triggered stack rule:
 1. **Runtime Format Selection:** Replace JVM-flag-only Set 2 gating (`HelperFunctions.getDefaultLegalSets()`) with explicit runtime format selection (`EXPANDED_ALL` Set 1+2 default, `SET1_STANDARD` toggle) validated server-side across Casual, Ranked, Runs, Bo3, Draft, and AI.
 2. **6-Pack Sealed Mode:** Seeded `MatchRng` 6×10-card Sealed pool generation (60 cards, color/Tome collation), 30–40 card pool deckbuilding (`DeckBuilder` Sealed mode), remaining pool as between-match/Bo3 sideboard, playable standalone or as a 7W/3L Sealed Run; record rules in `Guides/OMEN_Rules_Reference.md` & `Guides/docs/SEALED_AND_FORMATS_DESIGN.md`.
 3. **Universal `CancelQueue`:** Additive `CancelQueue` supporting `BO1_CONSTRUCTED`, `BO3_CONSTRUCTED`, and `P2_DRAFT` without dropping WebSocket connections.
 4. **Upgraded AI & Gauntlet:** Expose `Novice` (`BASELINE`) / `Standard` (`IMPROVED`) / `Tactical` AI difficulty tiers, 15 mono + Set 2 hybrid AI archetype decks, real between-game AI Bo3 sideboarding (fixing `startAiBo3DraftGame` empty sideboard and `Bo3Series.recordGameOutcome` auto-ready), `Shrapnel`/`Lien`/`Lockdown`/`Displace`/hybrid valuation in `AiStrategy` & `DraftAi`, and a **Run vs. AI Practice / Gauntlet** mode.
+5. **Activated vs. Triggered Ability Stack Rule & Engine Audit (User-Approved Ruling 2026-12-12):** Add explicitly to `Guides/OMEN_Rules_Reference.md` (and `Guides/Implementation/OMEN_Implementation_Guide.md` if applicable): **"Activated abilities use the stack; triggered abilities do not use the stack and resolve immediately."** Audit `Server/src/main/java/com/visitor/{game,card,sets}/` (`ActivatedAbility`, `TriggeredAbility`, `Triggering`, `Playable`, `Base`, and card implementations) to verify every activated ability goes on the stack (respondable by Fast Actions / stack interactions) while every triggered ability resolves immediately without entering the stack, fixing any discrepancies and adding dedicated JUnit regression tests proving both behaviors.
 
 ## Acceptance Criteria
 
 - [ ] Runtime `EXPANDED_ALL` (default) vs `SET1_STANDARD` format selector validated server-side across all queues, DeckBuilder, Draft, and AI.
 - [ ] 6-Pack Sealed (60-card pool → 30–40 deck + pool sideboard) and universal `CancelQueue` work end-to-end; rules recorded in `OMEN_Rules_Reference.md`.
 - [ ] AI supports difficulty tiers, 15 mono + Set 2 hybrid decks, new-keyword scoring, real Bo3 sideboarding, and AI Gauntlet Run practice.
+- [ ] `Guides/OMEN_Rules_Reference.md` explicitly states that activated abilities use the stack and triggered abilities do not use the stack and resolve immediately; Server implementation audited, any violations fixed, and JUnit regressions verify both behaviors.
 - [ ] Full Server, Protocol, Client, Integration (`--port 0`), and `xvfb-run -a` visual checks pass.
