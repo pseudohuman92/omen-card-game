@@ -239,10 +239,12 @@ func decode_proto_message(data):
 			_reveal_count += 1
 			var current_reveal = _reveal_count
 			var reveal_message = GS.popup_message
-			get_tree().create_timer(2.5).timeout.connect(func():
-				if _reveal_count == current_reveal and GS.popup_message == reveal_message:
-					GS.clear_popup()
-			)
+			var tree := _resolve_scene_tree()
+			if tree != null:
+				tree.create_timer(2.5).timeout.connect(func():
+					if _reveal_count == current_reveal and GS.popup_message == reveal_message:
+						GS.clear_popup()
+				)
 
 	elif message.has_gameEnd():
 		var lr = message.get_gameEnd()
@@ -279,6 +281,23 @@ func decode_proto_message(data):
 	else:
 		_fail("Received a match message without a supported payload.")
 
+func _resolve_scene_tree() -> SceneTree:
+	if is_inside_tree():
+		return get_tree()
+	if GS != null and GS.is_inside_tree():
+		return GS.get_tree()
+	var main_loop = Engine.get_main_loop()
+	if main_loop is SceneTree:
+		return main_loop as SceneTree
+	return null
+
+func _dismiss_dialog(dialog: Window) -> void:
+	if not is_instance_valid(dialog):
+		return
+	dialog.exclusive = false
+	dialog.hide()
+	dialog.queue_free()
+
 func _show_optional_replacement_choice(request):
 	if request.get_abilityText().strip_edges().is_empty() or request.get_eventSummary().strip_edges().is_empty():
 		_fail("Optional replacement choice is missing its description.")
@@ -288,8 +307,12 @@ func _show_optional_replacement_choice(request):
 	GS.pending_decision = "optionalReplacementChoice"
 	GS.is_waiting = true
 	update_game_state.emit(request.get_game())
-	if is_instance_valid(_optional_choice_dialog):
-		_optional_choice_dialog.queue_free()
+	_dismiss_dialog(_optional_choice_dialog)
+	_optional_choice_dialog = null
+	var tree := _resolve_scene_tree()
+	if tree == null or tree.root == null:
+		_fail("Cannot display optional replacement choice without an active scene tree.")
+		return
 	var dialog = ConfirmationDialog.new()
 	_optional_choice_dialog = dialog
 	dialog.title = "Optional replacement"
@@ -298,13 +321,13 @@ func _show_optional_replacement_choice(request):
 	dialog.cancel_button_text = "Decline"
 	dialog.confirmed.connect(func(): _answer_optional_replacement_choice(request, true))
 	dialog.canceled.connect(func(): _answer_optional_replacement_choice(request, false))
-	get_tree().root.add_child(dialog)
+	tree.root.add_child(dialog)
 	dialog.popup_centered()
 
 func _answer_optional_replacement_choice(request, apply: bool):
 	if not is_instance_valid(_optional_choice_dialog):
 		return
-	_optional_choice_dialog.queue_free()
+	_dismiss_dialog(_optional_choice_dialog)
 	_optional_choice_dialog = null
 	var response = GS.ClientGameMessages.ClientGameMessage.new()
 	var choice = response.new_optionalReplacementChoiceResponse()
@@ -317,8 +340,12 @@ func _show_forecast_decision(request):
 	# Only the requesting player sees these private inspected cards.
 	GS.pending_decision = "forecast"
 	GS.is_waiting = true
-	if is_instance_valid(_forecast_dialog):
-		_forecast_dialog.queue_free()
+	_dismiss_dialog(_forecast_dialog)
+	_forecast_dialog = null
+	var tree := _resolve_scene_tree()
+	if tree == null or tree.root == null:
+		_fail("Cannot display Forecast decision without an active scene tree.")
+		return
 	var top_cards: Array = []
 	for card in request.get_cardsToOrder():
 		top_cards.append(card)
@@ -326,10 +353,16 @@ func _show_forecast_decision(request):
 	var dialog = ConfirmationDialog.new()
 	_forecast_dialog = dialog
 	dialog.title = "Forecast"
-	dialog.dialog_text = "Order cards on top; move any cards to the bottom."
-	dialog.min_size = Vector2i(540, 430)
+	dialog.dialog_text = ""
+	dialog.ok_button_text = "Confirm Order"
+	dialog.get_cancel_button().hide()
+	dialog.min_size = Vector2i(540, 440)
 	var layout = VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 6)
 	dialog.add_child(layout)
+	var prompt_label = Label.new()
+	prompt_label.text = "Order cards on top; move any cards to the bottom."
+	layout.add_child(prompt_label)
 	var top_label = Label.new()
 	top_label.text = "Top (first card is drawn next)"
 	layout.add_child(top_label)
@@ -342,6 +375,8 @@ func _show_forecast_decision(request):
 	var bottom_list = ItemList.new()
 	bottom_list.custom_minimum_size = Vector2(480, 115)
 	layout.add_child(bottom_list)
+	top_list.item_selected.connect(func(_idx): bottom_list.deselect_all())
+	bottom_list.item_selected.connect(func(_idx): top_list.deselect_all())
 	var actions = HBoxContainer.new()
 	layout.add_child(actions)
 	var redraw = func():
@@ -397,7 +432,11 @@ func _show_forecast_decision(request):
 		if items == top_cards: top_list.select(index + 1)
 		else: bottom_list.select(index + 1)
 	)
-	dialog.confirmed.connect(func():
+	var submitted_state: Array = [false]
+	var submit_order = func():
+		if submitted_state[0]:
+			return
+		submitted_state[0] = true
 		var response = GS.ClientGameMessages.ClientGameMessage.new()
 		var partition = response.new_orderCardsResponse()
 		partition.set_decisionId(request.get_decisionId())
@@ -406,14 +445,11 @@ func _show_forecast_decision(request):
 		send_message(response)
 		if _forecast_dialog == dialog:
 			_forecast_dialog = null
-		dialog.queue_free()
-	)
-	dialog.canceled.connect(func():
-		if _forecast_dialog == dialog:
-			_forecast_dialog = null
-		dialog.queue_free()
-	)
-	get_tree().root.add_child(dialog)
+		_dismiss_dialog(dialog)
+	dialog.confirmed.connect(submit_order)
+	# Forecast is mandatory on the server; closing via Esc/X submits the current order to prevent softlock.
+	dialog.canceled.connect(submit_order)
+	tree.root.add_child(dialog)
 	redraw.call()
 	dialog.popup_centered()
 
@@ -470,6 +506,10 @@ func _process(_delta):
 
 func close():
 	_polling = false
+	_dismiss_dialog(_forecast_dialog)
+	_forecast_dialog = null
+	_dismiss_dialog(_optional_choice_dialog)
+	_optional_choice_dialog = null
 	Transport.begin_close(_client, "Leaving match")
 
 func _exit_tree():

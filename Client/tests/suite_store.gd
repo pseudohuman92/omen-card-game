@@ -179,8 +179,8 @@ static func run(ctx) -> void:
 		"Store header displays formatted Omen Shards balance badge")
 	ctx.expect(store.tab_buttons.size() == 4,
 		"Store renders all 4 category tabs (Featured, Card Variants, Themes & Backs, Emotes)")
-	ctx.expect(store.get_items_for_tab("featured").size() == 7,
-		"Featured tab surfaces 7 curated strictly-cosmetic items across categories")
+	ctx.expect(store.get_items_for_tab("featured").size() == 8,
+		"Featured tab surfaces 8 curated strictly-cosmetic items across categories")
 	ctx.expect(store.get_items_for_tab("card_variants").size() == 9,
 		"Card Variants tab surfaces all 5 flagship alt arts and 4 foil styles")
 	ctx.expect(store.get_items_for_tab("themes").size() == 10,
@@ -192,7 +192,7 @@ static func run(ctx) -> void:
 	store.select_tab("card_variants")
 	store.select_item("foil_etched_gold")
 	await ctx.get_tree().process_frame
-	var foil_overlay := store.preview_stage_host.find_child("FoilOverlay", true, false)
+	var foil_overlay: Node = store.preview_stage_host.find_child("FoilOverlay", true, false)
 	ctx.expect(foil_overlay != null and foil_overlay.visible,
 		"Store live preview mounts active WebGL FoilOverlay shader for foil items")
 	O.set_animation_speed(MotionTokens.SPEED_REDUCED, false)

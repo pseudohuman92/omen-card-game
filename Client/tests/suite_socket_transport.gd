@@ -7,6 +7,7 @@ static func run(ctx):
 	print("OMEN_PHASE: socket_transport")
 	_check_integration_endpoint(ctx)
 	await _check_socket_transport(ctx)
+	await _check_unparented_decision_dialogs(ctx)
 	await _check_profile_draft_transport(ctx)
 
 	# No connected backend is needed to safely close either WebSocket wrapper.
@@ -216,3 +217,151 @@ static func _check_auth_frame_encoding(ctx):
 		and decoded_game.has_authenticate()
 		and decoded_game.get_authenticate().get_sessionToken() == "test-opaque-token",
 		"Game AuthenticateGame protobuf round-trips cleanly")
+
+static func _check_unparented_decision_dialogs(ctx):
+	# Regression for live itch.io crash: GameBoard polls an unparented RankedGameSocket
+	# (is_inside_tree() == false), so Forecast / OptionalReplacement / AI Reveal must
+	# resolve the SceneTree safely without get_tree() returning null.
+	var listener := TCPServer.new()
+	var error := listener.listen(0, "127.0.0.1")
+	ctx.expect(error == OK, "Decision dialog loopback listener starts")
+	if error != OK:
+		return
+	var RankedGameSocket = preload("res://src/GameBoard/RankedGameSocket.gd")
+	var client = RankedGameSocket.new()
+	ctx.expect(not client.is_inside_tree(), "Regression fixture uses an unparented RankedGameSocket")
+	error = client._client.connect_to_url("ws://127.0.0.1:%d/test" % listener.get_local_port())
+	client._polling = error == OK
+	var remote: WebSocketPeer = null
+	for _i in range(100):
+		if remote == null and listener.is_connection_available():
+			remote = WebSocketPeer.new()
+			remote.accept_stream(listener.take_connection())
+		if remote != null:
+			remote.poll()
+		client._process(0)
+		if client._client.get_ready_state() == WebSocketPeer.STATE_OPEN and remote != null and remote.get_ready_state() == WebSocketPeer.STATE_OPEN:
+			break
+		await ctx.get_tree().create_timer(0.002).timeout
+	var opened: bool = client._client.get_ready_state() == WebSocketPeer.STATE_OPEN and remote != null and remote.get_ready_state() == WebSocketPeer.STATE_OPEN
+	ctx.expect(opened, "Decision dialog loopback handshake opens")
+	if opened:
+		# 1. Forecast (OrderCards with forecast=true) mounts dialog and submits OrderCardsResponse on confirm.
+		var fc_msg = GS.ServerGameMessages.ServerGameMessage.new()
+		var fc = fc_msg.new_orderCards()
+		fc.set_forecast(true)
+		fc.set_decisionId("44444444-4444-4444-4444-444444444444")
+		ctx.populate_state(fc.new_game())
+		var c1 = fc.add_cardsToOrder()
+		c1.set_id("fc-card-1")
+		c1.set_name("Parallax Probe")
+		var c2 = fc.add_cardsToOrder()
+		c2.set_id("fc-card-2")
+		c2.set_name("Data Sift")
+		client.decode_proto_message(fc_msg.to_bytes())
+		ctx.expect(is_instance_valid(client._forecast_dialog) and client._forecast_dialog.is_inside_tree(),
+			"Unparented RankedGameSocket mounts Forecast dialog in SceneTree root")
+		if is_instance_valid(client._forecast_dialog):
+			ctx.expect(not client._forecast_dialog.get_cancel_button().visible,
+				"Forecast dialog hides Cancel button to avoid accidental softlock")
+			client._forecast_dialog.confirmed.emit()
+		for _i in range(100):
+			remote.poll()
+			client._process(0)
+			if remote.get_available_packet_count() > 0:
+				break
+			await ctx.get_tree().create_timer(0.002).timeout
+		var got_fc := remote.get_available_packet_count() > 0
+		ctx.expect(got_fc, "Confirming Forecast dialog transmits OrderCardsResponse")
+		if got_fc:
+			var resp = GS.ClientGameMessages.ClientGameMessage.new()
+			resp.from_bytes(remote.get_packet())
+			ctx.expect(resp.has_orderCardsResponse()
+				and resp.get_orderCardsResponse().get_decisionId() == "44444444-4444-4444-4444-444444444444"
+				and resp.get_orderCardsResponse().get_orderedCards().size() == 2,
+				"Forecast response echoes decisionId and ordered cards")
+
+		# 2. Canceling/closing Forecast dialog still submits current order instead of softlocking match.
+		var fc2_msg = GS.ServerGameMessages.ServerGameMessage.new()
+		var fc2 = fc2_msg.new_orderCards()
+		fc2.set_forecast(true)
+		fc2.set_decisionId("55555555-5555-5555-5555-555555555555")
+		ctx.populate_state(fc2.new_game())
+		var c3 = fc2.add_cardsToOrder()
+		c3.set_id("fc-card-3")
+		c3.set_name("Tactical Briefing")
+		client.decode_proto_message(fc2_msg.to_bytes())
+		if is_instance_valid(client._forecast_dialog):
+			client._forecast_dialog.canceled.emit()
+		for _i in range(100):
+			remote.poll()
+			client._process(0)
+			if remote.get_available_packet_count() > 0:
+				break
+			await ctx.get_tree().create_timer(0.002).timeout
+		var got_fc2 := remote.get_available_packet_count() > 0
+		ctx.expect(got_fc2, "Dismissing Forecast dialog submits default order without softlocking")
+		if got_fc2:
+			var resp2 = GS.ClientGameMessages.ClientGameMessage.new()
+			resp2.from_bytes(remote.get_packet())
+			ctx.expect(resp2.has_orderCardsResponse()
+				and resp2.get_orderCardsResponse().get_decisionId() == "55555555-5555-5555-5555-555555555555",
+				"Dismissed Forecast echoes decisionId cleanly")
+
+		# 3. OptionalReplacementChoice mounts cleanly on unparented RankedGameSocket and sends response.
+		var opt_msg = GS.ServerGameMessages.ServerGameMessage.new()
+		var opt = opt_msg.new_optionalReplacementChoice()
+		opt.set_decisionId("66666666-6666-6666-6666-666666666666")
+		opt.set_abilityId("ability-1")
+		opt.set_abilityText("You may draw a card instead.")
+		opt.set_eventSummary("Deal 2 damage")
+		ctx.populate_state(opt.new_game())
+		client.decode_proto_message(opt_msg.to_bytes())
+		ctx.expect(is_instance_valid(client._optional_choice_dialog) and client._optional_choice_dialog.is_inside_tree(),
+			"Unparented RankedGameSocket mounts OptionalReplacementChoice dialog in SceneTree root")
+		if is_instance_valid(client._optional_choice_dialog):
+			client._optional_choice_dialog.confirmed.emit()
+		for _i in range(100):
+			remote.poll()
+			client._process(0)
+			if remote.get_available_packet_count() > 0:
+				break
+			await ctx.get_tree().create_timer(0.002).timeout
+		var got_opt := remote.get_available_packet_count() > 0
+		ctx.expect(got_opt, "Confirming OptionalReplacementChoice transmits response")
+		if got_opt:
+			var opt_resp = GS.ClientGameMessages.ClientGameMessage.new()
+			opt_resp.from_bytes(remote.get_packet())
+			ctx.expect(opt_resp.has_optionalReplacementChoiceResponse()
+				and opt_resp.get_optionalReplacementChoiceResponse().get_decisionId() == "66666666-6666-6666-6666-666666666666",
+				"OptionalReplacementChoice response echoes decisionId")
+
+		# 4. AI-vs-AI RevealCards timer resolves SceneTree safely on unparented RankedGameSocket.
+		var prev_ai_spec := bool(GS.is_spectating_ai_match)
+		GS.is_spectating_ai_match = true
+		var rev_msg = GS.ServerGameMessages.ServerGameMessage.new()
+		var rev = rev_msg.new_revealCards()
+		rev.set_messageP("Revealed card")
+		ctx.populate_state(rev.new_game())
+		client.decode_proto_message(rev_msg.to_bytes())
+		ctx.expect(GS.popup_message == "Revealed card",
+			"Unparented RankedGameSocket handles AI-vs-AI RevealCards timer without null SceneTree error")
+		GS.is_spectating_ai_match = prev_ai_spec
+		GS.clear_popup()
+
+		# 5. Closing socket cleans up any open decision dialog.
+		client.decode_proto_message(fc2_msg.to_bytes())
+		ctx.expect(is_instance_valid(client._forecast_dialog), "Forecast dialog opens before close cleanup check")
+		client.close()
+		ctx.expect(client._forecast_dialog == null, "GameSocket.close() clears and frees open Forecast dialog")
+	else:
+		client.close()
+	await ctx.get_tree().process_frame
+	client.free()
+	if remote != null:
+		remote.close()
+	listener.stop()
+	GS.pending_decision = ""
+	GS.is_waiting = false
+	GS.connection_error = ""
+
