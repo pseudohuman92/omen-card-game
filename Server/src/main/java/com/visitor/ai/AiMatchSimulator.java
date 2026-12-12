@@ -1,5 +1,6 @@
 package com.visitor.ai;
 
+import com.visitor.game.AiSideboarder;
 import com.visitor.game.AiStrategy;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.Player;
@@ -21,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -96,6 +98,81 @@ public final class AiMatchSimulator {
         public void resendLastMessage(UUID target) {}
     }
 
+    public static final class Bo3SeriesResult {
+        public final long baseSeed;
+        public final String deckAName;
+        public final String deckAFaction;
+        public final String deckBName;
+        public final String deckBFaction;
+        public final int winsA;
+        public final int winsB;
+        public final int draws;
+        public final int failures;
+        public final String winnerDeckName;
+        public final String winnerFaction;
+        public final String game1WinnerDeckName;
+        public final int totalSwapsA;
+        public final int totalSwapsB;
+        public final List<MatchSimulationResult> games;
+
+        public Bo3SeriesResult(
+                long baseSeed,
+                String deckAName,
+                String deckAFaction,
+                String deckBName,
+                String deckBFaction,
+                int winsA,
+                int winsB,
+                int draws,
+                int failures,
+                String winnerDeckName,
+                String winnerFaction,
+                String game1WinnerDeckName,
+                int totalSwapsA,
+                int totalSwapsB,
+                List<MatchSimulationResult> games) {
+            this.baseSeed = baseSeed;
+            this.deckAName = deckAName;
+            this.deckAFaction = deckAFaction;
+            this.deckBName = deckBName;
+            this.deckBFaction = deckBFaction;
+            this.winsA = winsA;
+            this.winsB = winsB;
+            this.draws = draws;
+            this.failures = failures;
+            this.winnerDeckName = winnerDeckName;
+            this.winnerFaction = winnerFaction;
+            this.game1WinnerDeckName = game1WinnerDeckName;
+            this.totalSwapsA = totalSwapsA;
+            this.totalSwapsB = totalSwapsB;
+            this.games = Collections.unmodifiableList(new ArrayList<>(games));
+        }
+
+        public boolean hasFailures() {
+            return failures > 0;
+        }
+
+        public boolean flippedAfterSideboard() {
+            return game1WinnerDeckName != null
+                    && winnerDeckName != null
+                    && !game1WinnerDeckName.equals(winnerDeckName);
+        }
+    }
+
+    private static final class MatchWithSnapshots {
+        final MatchSimulationResult result;
+        final Types.GameStateP lastFirstSnapshot;
+        final Types.GameStateP lastSecondSnapshot;
+
+        MatchWithSnapshots(MatchSimulationResult result,
+                           Types.GameStateP lastFirstSnapshot,
+                           Types.GameStateP lastSecondSnapshot) {
+            this.result = result;
+            this.lastFirstSnapshot = lastFirstSnapshot;
+            this.lastSecondSnapshot = lastSecondSnapshot;
+        }
+    }
+
     private AiMatchSimulator() {}
 
     /** Run a single deterministic seeded AI-vs-AI match using the default improved strategy for both seats. */
@@ -113,6 +190,122 @@ public final class AiMatchSimulator {
      * (enabling paired-seed {@code IMPROVED} vs {@code BASELINE} benchmarking).
      */
     public static MatchSimulationResult runMatch(
+            SimulationDeck firstDeck,
+            SimulationDeck secondDeck,
+            long seed,
+            SimulationConfig config,
+            AiStrategy.StrategyProfile firstProfile,
+            AiStrategy.StrategyProfile secondProfile) {
+        return runMatchWithSnapshots(firstDeck, secondDeck, seed, config, firstProfile, secondProfile).result;
+    }
+
+    /**
+     * Run a deterministic Best-of-3 series between {@code deckA} and {@code deckB} with
+     * between-game {@link AiSideboarder} swaps and OMEN {@code BO3-2} loser-goes-first seating.
+     */
+    public static Bo3SeriesResult runBo3Series(
+            SimulationDeck deckA,
+            SimulationDeck deckB,
+            long baseSeed,
+            SimulationConfig config) {
+        return runBo3Series(deckA, deckB, baseSeed, config, false,
+                AiStrategy.StrategyProfile.IMPROVED, AiStrategy.StrategyProfile.IMPROVED);
+    }
+
+    public static Bo3SeriesResult runBo3Series(
+            SimulationDeck deckA,
+            SimulationDeck deckB,
+            long baseSeed,
+            SimulationConfig config,
+            boolean isLimited,
+            AiStrategy.StrategyProfile profileA,
+            AiStrategy.StrategyProfile profileB) {
+        Objects.requireNonNull(deckA, "deckA");
+        Objects.requireNonNull(deckB, "deckB");
+        Objects.requireNonNull(config, "config");
+
+        SimulationDeck curA = deckA;
+        SimulationDeck curB = deckB;
+        int winsA = 0;
+        int winsB = 0;
+        int draws = 0;
+        int failures = 0;
+        int totalSwapsA = 0;
+        int totalSwapsB = 0;
+        String game1Winner = null;
+        boolean aGoesFirst = true;
+        List<MatchSimulationResult> games = new ArrayList<>(3);
+
+        for (int gameIdx = 0; gameIdx < 3 && winsA < 2 && winsB < 2; gameIdx++) {
+            long gameSeed = baseSeed + gameIdx;
+            MatchWithSnapshots played = aGoesFirst
+                    ? runMatchWithSnapshots(curA, curB, gameSeed, config, profileA, profileB)
+                    : runMatchWithSnapshots(curB, curA, gameSeed, config, profileB, profileA);
+            MatchSimulationResult r = played.result;
+            games.add(r);
+
+            Types.GameStateP snapA = aGoesFirst ? played.lastFirstSnapshot : played.lastSecondSnapshot;
+            Types.GameStateP snapB = aGoesFirst ? played.lastSecondSnapshot : played.lastFirstSnapshot;
+
+            if (r.isFailure()) {
+                failures++;
+                break;
+            }
+            if (r.outcome == MatchSimulationResult.Outcome.DRAW) {
+                draws++;
+                aGoesFirst = !aGoesFirst;
+            } else {
+                boolean aWon = (aGoesFirst && r.outcome == MatchSimulationResult.Outcome.FIRST_WIN)
+                        || (!aGoesFirst && r.outcome == MatchSimulationResult.Outcome.SECOND_WIN);
+                if (aWon) {
+                    winsA++;
+                    if (gameIdx == 0) game1Winner = deckA.name;
+                    aGoesFirst = false; // BO3-2: loser chooses play/draw (defaults to going first)
+                } else {
+                    winsB++;
+                    if (gameIdx == 0) game1Winner = deckB.name;
+                    aGoesFirst = true;
+                }
+            }
+
+            // Sideboard between games if series continues
+            if (winsA < 2 && winsB < 2 && gameIdx < 2) {
+                if (curA.hasSideboard()) {
+                    AiSideboarder.SideboardPlan planA = AiSideboarder.chooseSideboard(
+                            Arrays.asList(curA.decklist()), Arrays.asList(curA.sideboard()), snapA, isLimited);
+                    totalSwapsA += planA.swapsMade;
+                    curA = curA.withDeckAndSideboard(
+                            planA.mainDeck.toArray(new String[0]), planA.sideboard.toArray(new String[0]));
+                }
+                if (curB.hasSideboard()) {
+                    AiSideboarder.SideboardPlan planB = AiSideboarder.chooseSideboard(
+                            Arrays.asList(curB.decklist()), Arrays.asList(curB.sideboard()), snapB, isLimited);
+                    totalSwapsB += planB.swapsMade;
+                    curB = curB.withDeckAndSideboard(
+                            planB.mainDeck.toArray(new String[0]), planB.sideboard.toArray(new String[0]));
+                }
+            }
+        }
+
+        String winnerName = null;
+        String winnerFaction = null;
+        if (winsA > winsB) {
+            winnerName = deckA.name;
+            winnerFaction = deckA.faction;
+        } else if (winsB > winsA) {
+            winnerName = deckB.name;
+            winnerFaction = deckB.faction;
+        }
+        return new Bo3SeriesResult(
+                baseSeed,
+                deckA.name, deckA.faction,
+                deckB.name, deckB.faction,
+                winsA, winsB, draws, failures,
+                winnerName, winnerFaction, game1Winner,
+                totalSwapsA, totalSwapsB, games);
+    }
+
+    private static MatchWithSnapshots runMatchWithSnapshots(
             SimulationDeck firstDeck,
             SimulationDeck secondDeck,
             long seed,
@@ -143,6 +336,8 @@ public final class AiMatchSimulator {
         UUID winnerId = null;
         Player first = null;
         Player second = null;
+        Types.GameStateP lastFirstSnapshot = null;
+        Types.GameStateP lastSecondSnapshot = null;
 
         try {
             tempReplayFile = Files.createTempFile("omen-ai-sim-" + seed + "-", ".jsonl");
@@ -228,6 +423,12 @@ public final class AiMatchSimulator {
                     outcome = MatchSimulationResult.Outcome.INVARIANT_VIOLATION;
                     failureReason = "Active player or state snapshot was null before match ended";
                     break;
+                }
+
+                if (actor.equals(first.getId())) {
+                    lastFirstSnapshot = actorState;
+                } else {
+                    lastSecondSnapshot = actorState;
                 }
 
                 Map<String, String> handIdToName = indexHandNames(actorState);
@@ -401,7 +602,7 @@ public final class AiMatchSimulator {
             winnerFaction = secondDeck.faction;
         }
 
-        return new MatchSimulationResult(
+        MatchSimulationResult result = new MatchSimulationResult(
                 seed,
                 matchId,
                 firstDeck.name,
@@ -421,6 +622,7 @@ public final class AiMatchSimulator {
                 failureReason,
                 preservedReplayFile,
                 failureReplayJsonl);
+        return new MatchWithSnapshots(result, lastFirstSnapshot, lastSecondSnapshot);
     }
 
     /** Run a round-robin batch across all unordered pairs of {@code decks}. */

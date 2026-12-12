@@ -39,6 +39,7 @@ python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python
 | Script | Purpose & Usage |
 | --- | --- |
 | [`test_impact.py`](test_impact.py) | Conservative changed-path-to-test selector mapping diffs to narrow Server JUnit classes, Godot Client suites, and integration scenarios (`None`/empty = conservative full fallback) |
+| [`card_balance_audit.py`](card_balance_audit.py) | Read-only 272-card Set 1 + Set 2 balance, cost curve, unit efficiency, hybrid knowledge spread, keyword density, role coverage, and simulation cross-reference audit (`OMEN-BALANCE-003`) |
 | [`run_backend_integration.py`](run_backend_integration.py) | Spins up an ephemeral local Jetty server (`--port 0`) and executes end-to-end Godot-to-Server integration smoke checks (PvP, Draft, AI, Bo3 sideboarding, Tournament Runs, Emotes, reconnect/health) with sanitized output |
 
 ### Python Unit Test Suites (`test_*.py`)
@@ -46,6 +47,7 @@ All suites are discovered automatically by `unittest discover -s Scripts`:
 
 | Test File | Coverage |
 | --- | --- |
+| [`test_card_balance_audit.py`](test_card_balance_audit.py) | Unit tests for `card_balance_audit.py` 272-card metrics, outlier detection, color-pie guardrails, and simulation cross-referencing (`OMEN-BALANCE-003`) |
 | [`test_docs_coherence.py`](test_docs_coherence.py) | Verifies zero broken relative Markdown links across top-level and subsystem READMEs, live 272-card `Guides/omen_cards.json` count parity in `README.md` & active `Guides/` specs, and Rulebook freshness (`Shrapnel`, Bo3 rulings, `BALANCE-002` alt-win thresholds) |
 | [`test_protocol_schema.py`](test_protocol_schema.py) | Verifies single-source protobuf layout and GDScript drift checks |
 | [`test_test_impact.py`](test_test_impact.py) | Verifies narrow/fallback impact selection across Server, Client, Protocol, and doc-only paths |
