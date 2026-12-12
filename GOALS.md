@@ -9,7 +9,7 @@
 - **Wave 11 — Visual Craft, Asset-Based UI, Art & Full Screenshot Audit:** **11A:** `UI-ASSETS-001` (PNG 9-patch UI) ∥ `ENGINE-005` (Server DSL) → **11B:** `ART-005` (UI/cosmetic art + 272×`750×1050`) → `TEXTLESS-VARIANTS-001` → **11C:** `VISUAL-QA-001` (full client screenshot audit + `run_quiet_tests.py visual`) ∥ `QA-005` (Server fuzzer/soak).
 - **Wave 12 — Modes, History, Lore & Balance:** `MODES-001` (Expanded default, 6×10 Sealed, AI) → `HISTORY-001` (cloud decks/stats/replays) → `LORE-007` (Codex/Set 2 arc) ∥ `BALANCE-003` (272-card sim audit; card edits escalate).
 - **Wave 13 — UX Depth, Progression & Puzzles:** `CLIENT-UX-002` (analytics/search/Void/post-game) → `PROGRESSION-001` (quests/achievements/seasons) → `PUZZLES-001` (12–15 tactical puzzles).
-- **Wave 14 — Accessibility, Localization & Release Gate:** `A11Y-001` → `I18N-001` → `CLIENT-PACKAGING-001` (export presets, Web/itch.io ergonomics, >25 MB trim, final visual sweep).
+- **Wave 14 — Accessibility, Localization, Release Gate & Online Toolchain:** `A11Y-001` → `I18N-001` → `CLIENT-PACKAGING-001` (export presets, Web/itch.io, >25 MB trim, final visual sweep) → `INFRA-002` (Jetty 12/Jakarta, Java 21, Protobuf plugin, JUnit 5).
 
 ## Goal Register (Ordered by Execution Wave)
 
@@ -34,6 +34,7 @@
 | `OMEN-A11Y-001` | P2 | **W14A** — text scale, glyphs, keyboard/gamepad & adaptive audio | `COHERENCE-001`, `UI-ASSETS-001`, `CLIENT-UX-002` | [A11Y-001](goals/OMEN-A11Y-001.md) |
 | `OMEN-I18N-001` | P3 | **W14B** — `tr()` localization & pseudo-locale QA | `CLIENT-UX-002`, `A11Y-001` | [I18N-001](goals/OMEN-I18N-001.md) |
 | `OMEN-CLIENT-PACKAGING-001` | P2 | **W14C Release Gate** — export presets, Web/itch.io, >25 MB trim & final visual sweep | `ART-005`, `VISUAL-QA-001`, `UX-002`, `A11Y-001`, `I18N-001` | [PACKAGING-001](goals/OMEN-CLIENT-PACKAGING-001.md) |
+| `OMEN-INFRA-002` | P3 | **W14C Online** — Jetty 12 EE10 (Jakarta), Java 21 LTS, Protobuf plugin & JUnit 5 | `INFRA-001` (done), `ENGINE-005` | [INFRA-002](goals/OMEN-INFRA-002.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Deferred | — | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-INFRA-001`, `SOCIAL-001`, `STORE-001`, `DOCS-003`, `WEB-003`, `CARD-VARIANTS-001`, `EMOTES-001`, `ART-003`, `BO3-001`, `RUNS-001`, `RANK-001`, `QA-004`, `THEMES-001`, `ENGINE-003`, `CLIENT-UX-001`, `NET-001`, `SET-001`, `DB-001`, `SEC-001`, `CLIENT-ANIM-001`, `LORE-006`, `PROTO-003`, `BALANCE-002`, `WEB-002`, `AUDIO-002`, `TUTORIAL-002`, `AI-001`, `AI-002`, `CLIENT-UI-001`, `SERVER-OBS-001`, `CLIENT-TOUCH-001` | — | Complete (Waves 6–10A: `b610a80`..`b6d5350`; `TOUCH-001` closed) | — | `goals/*.md` |
 | `OMEN-PROTO-002`, `COLOR-PIE-001`, `MECHANICS-002`, `LORE-004`, `REVEAL-001`, `LORE-005`, `ENGINE-002`, `CLIENT-UI-KIT-001`, `ART-004`, `LORE-002`, `MECHANICS-001`, `EVENT-001`, `ART-GUIDE-001`, `MOBILE-EXPORT-001`, `LORE-001`, `BALANCE-001`, `AUDIO-001`, `SERVER-001`, `CLIENT-HYGIENE-001`, `TUTORIAL-001`, `ART-002`, `CI-001`, `ENGINE-004`, `DOCS-001..002`, `QA-001..003`, `AUDIT-001`, `RULES-001`, `CARDS-001`, `ENGINE-001`, `CLIENT-001..004`, `ART-QA-002`, `INFRA-PARALLEL-AGENTS`, `PROTO-001`, `CURSORS-001`, `POPUP-001`, `PREVIEW-001`, `KEYWORD-ICONS-001..002` | — | Complete (Waves 0–5; `WEB-001`/`LORE-003`/`CARDS-002`/`ART-001` closed; `CARD-TEST-001`/`AGENT-001..002` retired) | — | [HISTORY](GOALS_HISTORY.md) |
