@@ -55,11 +55,13 @@ Resolve all 11 live-playtest visual, iconography, terminology, and connection-st
     - Signify depleted cards in play with a clear **slight center-pivoted rotation** (`~12°–15°`) while allocating rotated bounding-box slot width / padding so adjacent cards never overlap even when depleted side-by-side.
 12. **High-Visibility Playable Card Border Glow (`Client/src/Cards/` & `Client/src/Themes/`):**
     - Replace the overly subtle playable-card border highlight with a bold, bright, high-contrast **luminous outline / outer glow** (e.g., vibrant electric cyan-white or bright radiant gold with wider border thickness & subtle pulse respecting Reduced Motion) so playable/activatable cards in hand and play pop unmistakably at a glance across all 5 factions and all 7 themes.
+13. **Remove `'Knowledge'` Text from Player Info Displays (`Client/src/GameBoard/`):**
+    - Remove the redundant `'Knowledge'` text label from player/opponent information panels (`InformationPanel.gd` / `EnergyDisplay` / `GameBoard.tscn`), letting the faction Knowledge pip icons and counts speak cleanly for themselves without cluttering the HUD.
 
 ## Acceptance Criteria
 
 - [ ] Idle WebSocket keepalive prevents spurious idle disconnects across all endpoints (covered by JUnit + headless socket tests).
 - [ ] User-facing `"Void"` is renamed to `"Discard"` across UI, rules/card text, and logs; battlefield Deck pile displays the active OMEN card back; zero `'Cantrip Spell'` or `'Ritual Spell'` strings remain anywhere in Server, JSON, or Client (guarded by tests).
 - [ ] Enlarged Knowledge icons, newly generated high-contrast distinct Keyword icons, high-visibility Attack icon, and ornate neutral Essence cost frame pass `Scripts/client_asset_audit.py` and visually pop in `xvfb-run -a` screenshots.
-- [ ] Left-corner Studied icon, redundant in-text keyword suppression, removed `'Auto:On'` button (always-on autopass), slight non-overlapping depleted card rotation, and high-visibility playable card border glow all pass headless regressions and `xvfb-run -a` inspection.
+- [ ] Left-corner Studied icon, redundant in-text keyword suppression, removed `'Auto:On'` button (always-on autopass), slight non-overlapping depleted card rotation, high-visibility playable card border glow, and removed `'Knowledge'` text on player info displays all pass headless regressions and `xvfb-run -a` inspection.
 - [ ] Full local verification passes (`Server` Maven, Client `11/11` headless suites, `integration:full` `--port 0`, `client_asset_audit.py`, `artwork_audit.py --strict`, and Python suites).
