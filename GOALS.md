@@ -16,7 +16,7 @@
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
 | `OMEN-MODES-001` | P1 | **W12A Active** — Expanded default, 6×10 Sealed, `CancelQueue`, Bo3/Set 2 AI & activated/triggered stack rule audit | `SET-001`, `BO3-001`, `RUNS-001`, `VISUAL-QA-001` (done) | [MODES-001](goals/OMEN-MODES-001.md) |
-| `OMEN-CLIENT-POLISH-002` | P1 | **W12B Next** — 11 live-playtest fixes (idle keepalive, Void→Discard + deck card back, Cantrip/Ritual Spell fix, larger Knowledge icons, high-contrast Keyword/Attack icons, ornate neutral Essence frame, left Studied, in-text keyword dedup, always-on autopass, slight depleted rotation) | `ART-005`, `VISUAL-QA-001` (done), `MODES-001` | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
+| `OMEN-CLIENT-POLISH-002` | P1 | **W12B Next** — 12 live-playtest fixes (idle keepalive, Void→Discard + deck back, Cantrip/Ritual fix, larger Knowledge/distinct Keyword/Attack icons, neutral ornate Essence frame, left Studied, keyword dedup, always-on autopass, depleted rotation, bright playable border) | `ART-005`, `VISUAL-QA-001` (done), `MODES-001` | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
 | `OMEN-HISTORY-001` | P1 | **W12C** — cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001` (done), `DECK-UX-001`, `MODES-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
 | `OMEN-LORE-007` | P2 | **W12D (∥ BALANCE-003)** — glossary, Set 2 arc & Codex | `LORE-006`, `SET-001` (done), `HISTORY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
 | `OMEN-BALANCE-003` | P2 | **W12D (∥ LORE-007)** — 272-card/Draft/Bo3 balance sim audit | `MODES-001`, `ENGINE-005` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
