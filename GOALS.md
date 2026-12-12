@@ -23,7 +23,7 @@
 | `OMEN-FACTION-006` | P2 | **W12D (Design Gate)** — 6th faction (fantasy/supernatural races): lore, example art & mechanical identity | `LORE-007`, `BALANCE-003` | [FACTION-006](goals/OMEN-FACTION-006.md) |
 | `OMEN-PROGRESSION-001` | P2 | **W13A** — quests, achievements, leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `HISTORY-001`, `BOARD-UX-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
 | `OMEN-BOOSTER-OPENING-001` | P2 | **W13B** — set-specific cosmetic booster screen, tear anim & 5 unowned alt-art/foil reveals | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `PROGRESSION-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
-| `OMEN-BATTLE-PASS-001` | P2 | **W13C** — seasonal cosmetics-only Battle Pass (Free/Premium tracks, XP, boosters & variants) | `PROGRESSION-001`, `BOOSTER-OPENING-001` | [BATTLE-PASS-001](goals/OMEN-BATTLE-PASS-001.md) |
+| `OMEN-BATTLE-PASS-001` | P2 | **W13C** — seasonal cosmetics-only Battle Pass (Free/Premium, XP, wildcards, boosters & variants) | `PROGRESSION-001`, `BOOSTER-OPENING-001` | [BATTLE-PASS-001](goals/OMEN-BATTLE-PASS-001.md) |
 | `OMEN-SOCIAL-002` | P2 | **W13D** — friends list, live presence, direct challenge & friend spectate | `SOCIAL-001` (done), `OPS-001`, `UI-ASSETS-001` | [SOCIAL-002](goals/OMEN-SOCIAL-002.md) |
 | `OMEN-PUZZLES-001` | P2 | **W13E** — 12–15 Set 1+2 tactical puzzles & hints | `TUTORIAL-002`, `SET-001` (done), `UI-ASSETS-001` | [PUZZLES-001](goals/OMEN-PUZZLES-001.md) |
 | `OMEN-A11Y-001` | P2 | **W14A** — text scale, glyphs, keyboard/gamepad & adaptive audio | `UI-ASSETS-001`, `DECK-UX-001`, `BOARD-UX-001` | [A11Y-001](goals/OMEN-A11Y-001.md) |
