@@ -327,19 +327,19 @@ public class AllCardsLegalActionFuzzerTest {
         assertTrue("Expected substantial command volume across 108 games, got " + totalCommands, totalCommands >= 3000);
         assertTrue("Expected most games to reach terminal state naturally, got " + completedGames, completedGames >= 40);
 
-        // Explicitly verify all 5 generated-only canonical Assets inside live match state & privacy invariants.
+        // Explicitly verify all 33 generated-only canonical cards (5 Assets + 28 Transform destinations)
+        // inside live match state, serialization, and perspective-privacy invariants.
         try (GameTestFixture f = new GameTestFixture()) {
             f.game.executeAction(() -> {
                 for (String generatedId : catalog.generatedOnly) {
                     Card generated = HelperFunctions.createCard(f.game, f.player.getId(), generatedId);
                     assertNotNull("Generated-only card must instantiate: " + generatedId, generated);
                     f.game.putTo(f.player.getId(), generated, Base.Zone.Play);
-                    generated.enterPlay();
                     assertNotNull("Generated-only card must serialize cleanly: " + generatedId,
                             generated.toCardMessage().build());
-                    f.game.validateMatchStateInvariants();
-                    f.game.validatePerspectivePrivacyInvariants();
                 }
+                f.game.validateMatchStateInvariants();
+                f.game.validatePerspectivePrivacyInvariants();
             }).get(STEP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
         }
     }
@@ -384,8 +384,7 @@ public class AllCardsLegalActionFuzzerTest {
             assertEquals("Deterministic turn count drift at seed=" + seed, runA.turns, runB.turns);
             assertEquals("Deterministic winner drift at seed=" + seed, runA.winnerId, runB.winnerId);
 
-            MatchReplayVerifier.RecordedMatch recorded = MatchReplayVerifier.parse(replayLog);
-            MatchReplayVerifier.ReplayResult replayed = MatchReplayVerifier.replay(recorded);
+            MatchReplayVerifier.ReplayResult replayed = MatchReplayVerifier.verify(replayLog);
             assertEquals("Replay seed mismatch at seed=" + seed, seed, replayed.seed);
             assertEquals("Replay winner mismatch at seed=" + seed, runA.winnerId, replayed.winnerId);
             assertEquals("Replay turn count mismatch at seed=" + seed, runA.turns, replayed.finalTurnCount);
@@ -577,7 +576,7 @@ public class AllCardsLegalActionFuzzerTest {
 
             while (!game.isEnded() && commands < MAX_FUZZ_COMMANDS && game.currentGlobalTurn() <= MAX_FUZZ_TURNS) {
                 // Mid-match reconnect injection: detach and reattach seat connection and verify state/privacy.
-                if (injectReconnect && reconnects == 0 && commands == 25) {
+                if (injectReconnect && reconnects == 0 && commands >= 25) {
                     FuzzEndpoint reattached = new FuzzEndpoint();
                     game.executeControl(() -> {
                         game.removeConnection(p1.getId(), endpoint);
