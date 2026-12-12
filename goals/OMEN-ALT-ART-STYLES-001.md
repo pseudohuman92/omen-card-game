@@ -1,7 +1,7 @@
 # Goal: OMEN-ALT-ART-STYLES-001 — Alternate Card Art Styles & Purchasable Cosmetics Lookbooks (Examples & PDFs)
 
 - **Goal ID:** `OMEN-ALT-ART-STYLES-001`
-- **Status:** `In Progress (Wave 12A — Parallel with MODES-001)` (started 2026-12-12)
+- **Status:** `Ready for Merge (Verified Locally 2026-12-12)`
 - **Priority:** `P2`
 - **Branch:** `work/omen-alt-art-styles-001`
 - **Dependencies:** `OMEN-ART-005` (done), `OMEN-TEXTLESS-VARIANTS-001` (done)
@@ -11,12 +11,13 @@
   - `Guides/docs/OMEN_Alternate_Card_Art_Styles.pdf`
   - `Guides/docs/OMEN_Purchasable_Cosmetics_Catalog.pdf`
   - `Guides/README.md`
+  - `Scripts/README.md`
   - `Card Art/concepts/alt_art_styles/`
   - `Card Art/concepts/cosmetics_catalog/`
   - `Scripts/build_alt_art_styles_pdf.py`
   - `Scripts/build_cosmetics_catalog_pdf.py`
   - `goals/OMEN-ALT-ART-STYLES-001.md`
-- **Conflicts With (Serialize):** Any goal editing `Guides/README.md` or `Card Art/concepts/`.
+- **Conflicts With (Serialize):** Any goal editing `Guides/README.md`, `Scripts/README.md`, or `Card Art/concepts/`.
 
 ## Scope & Standing Invariants
 
@@ -56,6 +57,13 @@ Produce two authoritative, visually rich, print-ready PDF lookbooks with generat
 
 ## Acceptance Criteria
 
-- [ ] 16–18 maximally distinct, high-variance alternate card art styles across diverse mediums/eras defined with visual guidelines, faction fit, shader pairings, and prompt recipes in `Guides/docs/ALTERNATE_CARD_ART_STYLE_CATALOG.md`.
-- [ ] 16–18 generated `750×1050` (`5:7`) alt-art style examples (`Card Art/concepts/alt_art_styles/`) and purchasable cosmetic category concept examples (`Card Art/concepts/cosmetics_catalog/`) visually inspected via `view_file`.
-- [ ] Both reproducible PDFs (`Guides/docs/OMEN_Alternate_Card_Art_Styles.pdf` and `Guides/docs/OMEN_Purchasable_Cosmetics_Catalog.pdf`) generated, visually verified, committed to the repository, and indexed in `Guides/README.md`; `Scripts/artwork_audit.py --strict` and `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python` pass.
+- [x] 16–18 maximally distinct, high-variance alternate card art styles across diverse mediums/eras defined with visual guidelines, faction fit, shader pairings, and prompt recipes in `Guides/docs/ALTERNATE_CARD_ART_STYLE_CATALOG.md` (18 styles + 12 non-P2W cosmetic categories documented).
+- [x] 16–18 generated `750×1050` (`5:7`) alt-art style examples (`Card Art/concepts/alt_art_styles/`, 18 RGB PNGs) and purchasable cosmetic category concept examples (`Card Art/concepts/cosmetics_catalog/`, 8 RGB PNGs) visually inspected via `view_file`.
+- [x] Both reproducible PDFs (`Guides/docs/OMEN_Alternate_Card_Art_Styles.pdf` [20 pages, 6.03 MB @ 150 DPI] and `Guides/docs/OMEN_Purchasable_Cosmetics_Catalog.pdf` [12 pages, 2.66 MB @ 150 DPI]) generated, visually verified, committed to the repository, and indexed in `Guides/README.md` (with builders indexed in `Scripts/README.md`); `Scripts/artwork_audit.py --strict` and `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python` pass.
+
+## Local Verification (2026-12-12)
+
+- `python3 Scripts/build_alt_art_styles_pdf.py --preview-dir /tmp/pdf_previews` -> PASS (20 pages, 6.03 MB @ 150 DPI; sample pages inspected via `view_file`).
+- `python3 Scripts/build_cosmetics_catalog_pdf.py --preview-dir /tmp/pdf_previews` -> PASS (12 pages, 2.66 MB @ 150 DPI; sample pages inspected via `view_file`).
+- `python3 Scripts/artwork_audit.py --strict` -> PASS (exit 0; 272/272 cards + 5/5 variants clean, 0 missing/orphaned/duplicates).
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python` -> `PASS | suite=python(test_*.py) | tests=107 | failures=0 | errors=0 | skipped=1 | elapsed=4.6s`.
