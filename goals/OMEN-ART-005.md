@@ -23,7 +23,7 @@
 
 ## Scope & Standing Invariants
 
-1. **Legacy Art Cleanup:** Remove 6 orphaned `.jpg`s in `Card Art/test/`; regenerate `Card Art/token/` (`Bat`, `Insect`, `Zombie`) to exact `750×1050` (`5:7`); replace landscape `Card Art/placeholders/Spell.png` (`1285×955`) with `5:7` `Action.png` and retire `Nameplates/Spell/` references.
+1. **Legacy Art & Placeholder Removal:** Remove 6 orphaned `.jpg`s in `Card Art/test/`; regenerate `Card Art/token/` (`Bat`, `Insect`, `Zombie`) to exact `750×1050` (`5:7`); **remove all placeholder card art** (`Card Art/placeholders/` and bundled placeholder card textures), retire `Nameplates/Spell/` references, and update `CardScript.gd` / card art fallback rendering so any card with missing art displays a clean **solid black background (`Color.BLACK`)** instead of placeholder artwork (keeping `artwork_audit.py --strict` & `client_asset_audit.py` clean).
 2. **OMEN UI & Cosmetic Art Pack:**
    - Replace legacy `Visitor_All_Factions_Card_Back(2).png` (`1024×1536` 2:3) with an OMEN default card back + 5 mono-faction + 10 dual-faction hybrid `750×1050` card backs.
    - Generate & wire 7 Rank Tier Emblem PNGs (`Initiate`–`Apex`) in `RankBadgePanel`, 7-Win Run Trophy & Elimination Crests in `TournamentRuns`, 15 Character/Faction Player Avatar portraits activating `EnergyDisplay`'s `AvatarContainer`, and 10 dual-color hybrid card `Borders/` frames.
@@ -31,6 +31,6 @@
 
 ## Acceptance Criteria
 
-- [ ] `Card Art/test/` removed, `token/` & `placeholders/` normalized to `5:7`, zero `Spell` placeholder/nameplate refs remain (`artwork_audit.py --strict` & `client_asset_audit.py` pass).
+- [ ] `Card Art/test/` and all placeholder card art (`Card Art/placeholders/` & client placeholder fallbacks) removed, `token/` normalized to `5:7`, zero `Spell` placeholder/nameplate refs remain, and missing card art renders a clean solid black background (`artwork_audit.py --strict` & `client_asset_audit.py` pass).
 - [ ] OMEN default + 5 mono + 10 hybrid card backs, 7 Rank Emblems, Run Trophy crests, 15 player avatars, and 10 hybrid card borders render cleanly in-client (`xvfb-run -a` inspected).
 - [ ] All 272/272 catalog cards are exact `750×1050` RGB full-bleed PNGs passing `artwork_audit.py --strict` (`missing=0`, `orphaned=0`, `exact_duplicates=0`, `issues=0`) and full Client/Python tests.

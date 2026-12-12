@@ -23,9 +23,12 @@ Elevate core in-match playability, post-match flow, and onboarding using the `OM
 2. **In-Match Void/Purged & Zone Viewer:** Clickable Void/Purged pile viewer, deck-remaining count/summary badge, and count/sort controls in `Popup.gd`.
 3. **Interactive Post-Game Summary & Rematch:** Replace mouse-inert `AiVsAiResult` (`"Press Escape for options"`) with a touch-friendly Dark Low Fantasy Post-Match Summary modal (turns, damage, cards played, rank/run delta, Rematch / Play Next / Return to Menu buttons).
 4. **Tutorial Completion Badge & Onboarding Funnel:** Add Tutorial completion badge on `MainMenu` and a guided post-tutorial CTA (*Play vs AI* / *Open Deck Builder* / *Try Ranked*).
+5. **Slower Default Card Movement Animation Speed:** Tune default card movement / travel animation durations (`BoardAnimations.gd` / `MotionTokens.gd` / `GameBoard.gd`) to be noticeably slower, more deliberate, and easier to read during play/draw/discard/attack transitions (preserving Reduced Motion instant/short overrides and any user speed preference).
+6. **Fix Mobile Autopass:** Diagnose and fix Autopass on mobile / touch viewports (`GameBoard.gd` / touch input / `InputEventScreenTouch` / Web mobile tap handling / pass-button toggle state) so tapping/toggling Autopass works reliably on mobile devices and Web touchscreens, covered by automated touch/mobile regression tests.
 
 ## Acceptance Criteria
 
 - [ ] Identical cards in the play area collapse cleanly into a single `SquareCard` with a legible `x N` badge, split automatically on any state divergence, and preserve all targeting/activation/combat interactions (verified via headless tests and `xvfb-run -a` screenshots).
 - [ ] Interactive Post-Game Summary modal and clickable Void/Purged zone viewer pass headless & `xvfb-run -a` desktop/mobile inspection.
+- [ ] Default card movement animation speed is slowed down for readable pacing (with Reduced Motion preserved), and Autopass toggles & functions reliably on mobile/touch input (covered by automated headless touch regressions).
 - [ ] Tutorial completion badge & onboarding CTA pass full local verification (Client headless suites, `xvfb-run -a` captures, and Python suites).
