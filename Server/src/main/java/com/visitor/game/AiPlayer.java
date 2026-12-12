@@ -48,4 +48,8 @@ public class AiPlayer extends Player {
     public static ClientGameMessage getResponse(ServerGameMessage message, UUID aiId) {
         return AiStrategy.respond(message, aiId);
     }
+
+    public static ClientGameMessage getResponse(ServerGameMessage message, UUID aiId, AiStrategy.StrategyProfile profile) {
+        return AiStrategy.respond(message, aiId, profile);
+    }
 }

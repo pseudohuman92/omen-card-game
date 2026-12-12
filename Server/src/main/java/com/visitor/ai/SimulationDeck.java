@@ -53,15 +53,22 @@ public final class SimulationDeck {
         return Arrays.copyOf(decklist, decklist.length);
     }
 
-    /** Load a single {@code .deck} file (first line = name, remaining lines = count;set.Card). */
+    /** Load a single {@code .deck} file (first line = name, remaining lines before {@code # Sideboard} = count;set.Card). */
     public static SimulationDeck loadDeckFile(Path file) throws IOException {
         Objects.requireNonNull(file, "file");
         List<String> rawLines = Files.readAllLines(file, StandardCharsets.UTF_8);
         List<String> nonEmpty = new ArrayList<>();
         for (String line : rawLines) {
-            if (line != null && !line.trim().isEmpty()) {
-                nonEmpty.add(line.trim());
+            if (line == null) continue;
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) continue;
+            if (trimmed.startsWith("#")) {
+                if (trimmed.toLowerCase(Locale.ROOT).contains("sideboard")) {
+                    break;
+                }
+                continue;
             }
+            nonEmpty.add(trimmed);
         }
         if (nonEmpty.size() < 2) {
             throw new IllegalArgumentException("Invalid .deck file (expected name + entries): " + file);
@@ -115,9 +122,20 @@ public final class SimulationDeck {
         return Path.of("Client", "decks").toAbsolutePath().normalize();
     }
 
-    /** Load all 5 representative faction decks from {@link #defaultDecksDirectory()}. */
+    /** Load the 5 representative mono-faction starter decks from {@link #defaultDecksDirectory()}. */
     public static List<SimulationDeck> loadDefaultFactionDecks() throws IOException {
-        List<SimulationDeck> decks = loadFactionDecks(defaultDecksDirectory());
+        Path dir = defaultDecksDirectory();
+        List<SimulationDeck> mono = new ArrayList<>(ALL_FACTIONS.size());
+        for (String faction : ALL_FACTIONS) {
+            Path p = dir.resolve(faction + " Deck.deck");
+            if (Files.isRegularFile(p)) {
+                mono.add(loadDeckFile(p));
+            }
+        }
+        if (mono.size() == ALL_FACTIONS.size()) {
+            return Collections.unmodifiableList(mono);
+        }
+        List<SimulationDeck> decks = loadFactionDecks(dir);
         Set<String> presentFactions = new LinkedHashSet<>();
         for (SimulationDeck deck : decks) {
             presentFactions.add(deck.faction);

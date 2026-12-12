@@ -14,6 +14,9 @@ message JoinQueue {
     repeated string sideboard = 6;
     repeated string aiSideboard = 7;
     repeated CardVariantPreferenceP variantPreferences = 8;
+    CardFormat cardFormat = 9;
+    AiDifficulty aiDifficulty = 10;
+    string sealedPoolId = 11;
 }
 
 // DEPRECATED (SEC-15): unsupported legacy message; rejected with VIOLATED_POLICY (1008). Tag preserved.
@@ -41,6 +44,10 @@ message StartRun {
     repeated string sideboard = 4;
     bool bestOfThree = 5;
     repeated CardVariantPreferenceP variantPreferences = 6;
+    CardFormat cardFormat = 7;
+    AiDifficulty aiDifficulty = 8;
+    string sealedPoolId = 9;
+    bool vsAi = 10;
 }
 
 message QueueRunMatch {
@@ -96,6 +103,7 @@ message CreatePrivateLobby {
     repeated string decklist = 4;
     repeated string sideboard = 5;
     repeated CardVariantPreferenceP variant_preferences = 6;
+    CardFormat card_format = 7;
 }
 
 message JoinPrivateLobby {
@@ -132,6 +140,14 @@ message UpdateDisplayName {
     string display_name = 1;
 }
 
+message CancelQueue {
+    GameType gameType = 1;
+}
+
+message OpenSealedPool {
+    CardFormat cardFormat = 1;
+}
+
 message ClientMessage {
     oneof payload {
         JoinQueue                       joinQueue = 1;
@@ -158,6 +174,8 @@ message ClientMessage {
         UpgradeAccount                  upgradeAccount = 22;
         AccountLogin                    accountLogin = 23;
         UpdateDisplayName               updateDisplayName = 24;
+        CancelQueue                     cancelQueue = 25;
+        OpenSealedPool                  openSealedPool = 26;
     }
 }
 

@@ -372,8 +372,8 @@ public final class Bo3Series {
         }
 
         this.phase = Types.SeriesPhase.SERIES_PHASE_SIDEBOARDING;
-        seat1.ready = seat1.ai;
-        seat2.ready = seat2.ai;
+        seat1.ready = false;
+        seat2.ready = false;
         return false;
     }
 

@@ -7,7 +7,6 @@ import com.visitor.game.parts.Game;
 import java.util.UUID;
 import static com.visitor.card.Card.CardSubtype.*;
 import com.visitor.card.Card;
-import com.visitor.card.containers.AbilityCard;
 import com.visitor.game.parts.Base;
 
 public final class FleshHarvester extends Unit {
@@ -17,7 +16,7 @@ public final class FleshHarvester extends Unit {
                 2, 3, owner);
         subtypes.add(Human);
         subtypes.add(Scavenger);
-        harvest(dead -> game.addToStack(new AbilityCard(game, this, "Harvest", () -> {
+        harvest(dead -> {
             if (game.getAllFrom(controller, Base.Zone.Play, this::anotherFriendlyUnit).isEmpty()) return;
             UUID chosen = game.selectFromZone(controller, Base.Zone.Play, this::anotherFriendlyUnit,
                     1, 1, "Choose a friendly unit for Harvest.").get(0);
@@ -26,6 +25,6 @@ public final class FleshHarvester extends Unit {
                 game.heal(chosen, 1);
                 recipient.addAttackAndHealth(1, 0, false);
             }
-        })));
+        });
     }
 }

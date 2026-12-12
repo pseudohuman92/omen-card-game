@@ -19,6 +19,7 @@ import java.util.TreeMap;
  */
 public final class TournamentRunValidator {
     public static final int DRAFT_POOL_SIZE = 40;
+    public static final int SEALED_POOL_SIZE = com.visitor.game.SealedPoolGenerator.SEALED_POOL_SIZE;
     public static final int DRAFT_MIN_DECK_SIZE = 30;
     public static final int DRAFT_MAX_DECK_SIZE = 40;
 
@@ -30,7 +31,12 @@ public final class TournamentRunValidator {
      * and returns a canonical sorted list of {@code "qty;set.CardName"} entries.
      */
     public static List<String> validateAndNormalizeConstructedDeck(String[] decklist) {
-        return validateAndNormalizeConstructedDeck(decklist, HelperFunctions.getDefaultLegalSets());
+        return validateAndNormalizeConstructedDeck(decklist,
+                com.visitor.game.CardFormatRules.legalSetsFor(Types.CardFormat.CARD_FORMAT_EXPANDED_ALL));
+    }
+
+    public static List<String> validateAndNormalizeConstructedDeck(String[] decklist, Types.CardFormat format) {
+        return validateAndNormalizeConstructedDeck(decklist, com.visitor.game.CardFormatRules.legalSetsFor(format));
     }
 
     public static List<String> validateAndNormalizeConstructedDeck(String[] decklist, Collection<String> legalSets) {
@@ -49,36 +55,47 @@ public final class TournamentRunValidator {
      * Validates a completed 40-card drafted pool and normalizes it to sorted {@code "qty;set.CardName"} entries.
      */
     public static List<String> validateAndNormalizeDraftPool(Collection<String> rawPool) {
+        return validateAndNormalizeLimitedPool(rawPool, DRAFT_POOL_SIZE, "Drafted");
+    }
+
+    /**
+     * Validates a 60-card Sealed pool and normalizes it to sorted {@code "qty;set.CardName"} entries.
+     */
+    public static List<String> validateAndNormalizeSealedPool(Collection<String> rawPool) {
+        return validateAndNormalizeLimitedPool(rawPool, SEALED_POOL_SIZE, "Sealed");
+    }
+
+    private static List<String> validateAndNormalizeLimitedPool(Collection<String> rawPool, int expectedSize, String label) {
         if (rawPool == null || rawPool.isEmpty()) {
-            throw new IllegalArgumentException("Completed draft pool is missing");
+            throw new IllegalArgumentException(label + " pool is missing");
         }
-        Map<String, Integer> poolCounts = parseMultiset(rawPool, "draft pool");
+        Map<String, Integer> poolCounts = parseMultiset(rawPool, label.toLowerCase(java.util.Locale.ROOT) + " pool");
         int total = sumCounts(poolCounts);
-        if (total != DRAFT_POOL_SIZE) {
-            throw new IllegalArgumentException("Drafted pool must contain exactly "
-                    + DRAFT_POOL_SIZE + " cards (got " + total + ")");
+        if (total != expectedSize) {
+            throw new IllegalArgumentException(label + " pool must contain exactly "
+                    + expectedSize + " cards (got " + total + ")");
         }
         return formatCanonicalEntries(poolCounts);
     }
 
     /**
-     * Validates a Draft Run active deck strictly against the immutable 40-card drafted pool ({@code RUN-1B}):
-     * every card must belong to {@code draftPool}, copy counts cannot exceed pool ownership,
-     * and total deck size must lie in {@code [30, 40]}.
+     * Validates a Draft (40-card pool) or Sealed (60-card pool) Run active deck strictly against
+     * the immutable limited pool: every card must belong to {@code limitedPool}, copy counts cannot
+     * exceed pool ownership, and total deck size must lie in {@code [30, 40]}.
      */
     public static List<String> validateAndNormalizeDraftDeck(List<String> draftPool, Collection<String> selection) {
         if (draftPool == null || draftPool.isEmpty()) {
-            throw new IllegalArgumentException("Draft run pool is missing");
+            throw new IllegalArgumentException("Limited run pool is missing");
         }
         if (selection == null || selection.isEmpty()) {
-            throw new IllegalArgumentException("Draft deck must contain "
+            throw new IllegalArgumentException("Limited deck must contain "
                     + DRAFT_MIN_DECK_SIZE + " to " + DRAFT_MAX_DECK_SIZE + " cards");
         }
-        Map<String, Integer> available = parseMultiset(draftPool, "draft pool");
+        Map<String, Integer> available = parseMultiset(draftPool, "limited pool");
         int poolTotal = sumCounts(available);
-        if (poolTotal != DRAFT_POOL_SIZE) {
-            throw new IllegalArgumentException("Drafted pool must contain exactly "
-                    + DRAFT_POOL_SIZE + " cards (got " + poolTotal + ")");
+        if (poolTotal != DRAFT_POOL_SIZE && poolTotal != SEALED_POOL_SIZE) {
+            throw new IllegalArgumentException("Limited pool must contain exactly "
+                    + DRAFT_POOL_SIZE + " (Draft) or " + SEALED_POOL_SIZE + " (Sealed) cards (got " + poolTotal + ")");
         }
 
         Map<String, Integer> chosen = new TreeMap<>();
@@ -103,30 +120,47 @@ public final class TournamentRunValidator {
             String canonical = canonicalizeCardId(parts[1]);
             Integer owned = available.get(canonical);
             if (owned == null || owned <= 0) {
-                throw new IllegalArgumentException("Card is not in the drafted pool: " + canonical);
+                throw new IllegalArgumentException("Card is not in the limited pool: " + canonical);
             }
             int nextQty = chosen.merge(canonical, qty, Integer::sum);
             if (nextQty > owned) {
-                throw new IllegalArgumentException("Too many copies of drafted card " + canonical
+                throw new IllegalArgumentException("Too many copies of limited card " + canonical
                         + " (requested " + nextQty + ", pool has " + owned + ")");
             }
             total += qty;
         }
         if (total < DRAFT_MIN_DECK_SIZE || total > DRAFT_MAX_DECK_SIZE) {
-            throw new IllegalArgumentException("Draft deck must contain "
+            throw new IllegalArgumentException("Limited deck must contain "
                     + DRAFT_MIN_DECK_SIZE + " to " + DRAFT_MAX_DECK_SIZE + " cards (got " + total + ")");
         }
         return formatCanonicalEntries(chosen);
     }
 
     public static Types.RunStateP toProto(TournamentRunRecord run, boolean inQueue, boolean inMatch) {
+        return toProto(run, inQueue, inMatch, null,
+                Types.CardFormat.CARD_FORMAT_EXPANDED_ALL,
+                Types.AiDifficulty.AI_DIFFICULTY_STANDARD,
+                false);
+    }
+
+    public static Types.RunStateP toProto(TournamentRunRecord run,
+                                          boolean inQueue,
+                                          boolean inMatch,
+                                          Types.RunFormat formatOverride,
+                                          Types.CardFormat cardFormat,
+                                          Types.AiDifficulty aiDifficulty,
+                                          boolean vsAi) {
         if (run == null) {
             return Types.RunStateP.getDefaultInstance();
         }
+        Types.RunFormat effectiveFormat = (formatOverride != null
+                && formatOverride != Types.RunFormat.RUN_FORMAT_UNSPECIFIED)
+                ? formatOverride
+                : toProtoFormat(run.format);
         Types.RunStateP.Builder builder = Types.RunStateP.newBuilder()
                 .setRunId(run.runId.toString())
                 .setPlayerId(run.playerId.toString())
-                .setFormat(toProtoFormat(run.format))
+                .setFormat(effectiveFormat)
                 .setStatus(toProtoStatus(run.status))
                 .setWins(run.wins)
                 .setLosses(run.losses)
@@ -141,7 +175,10 @@ public final class TournamentRunValidator {
                 .setCreatedAtEpochMs(run.createdAtEpochMs)
                 .setUpdatedAtEpochMs(run.updatedAtEpochMs)
                 .setCompletedAtEpochMs(run.completedAtEpochMs)
-                .setSourceDraftId(run.sourceDraftId != null ? run.sourceDraftId.toString() : "");
+                .setSourceDraftId(run.sourceDraftId != null ? run.sourceDraftId.toString() : "")
+                .setCardFormat(com.visitor.game.CardFormatRules.normalize(cardFormat))
+                .setAiDifficulty(com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty))
+                .setVsAi(vsAi);
         return builder.build();
     }
 

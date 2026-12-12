@@ -86,7 +86,7 @@ public class CardCatalogTest {
             for (Player player : draft.players.values()) {
                 assertEquals(40,player.deck.size());
                 String[] exported=player.deck.toDeckList().toArray(new String[0]);
-                for (String line : exported) assertTrue(line.contains(";base."));
+                for (String line : exported) assertTrue(line.contains(";base.") || line.contains(";set2."));
                 Deck restored=new Deck(new Game(),player.getId(),exported);
                 assertEquals(40,restored.size());
                 assertEquals(player.deck.toDeckList(),restored.toDeckList());

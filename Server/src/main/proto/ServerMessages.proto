@@ -39,6 +39,8 @@ message NewGame {
     int32 spectator_count = 9;
     bool allow_spectators = 10;
     bool is_private = 11;
+    CardFormat card_format = 12;
+    AiDifficulty ai_difficulty = 13;
 }
 
 message NewDraft {
@@ -137,6 +139,18 @@ message AccountResponse {
     string session_id = 7;
 }
 
+message CancelQueueResponse {
+    bool cancelled = 1;
+    GameType gameType = 2;
+    string statusMessage = 3;
+}
+
+message SealedPoolResponse {
+    SealedPoolP pool = 1;
+    string errorMessage = 2;
+    bool rejected = 3;
+}
+
 message ServerMessage {
     oneof payload {
         LoginResponse           loginResponse = 1;
@@ -153,6 +167,8 @@ message ServerMessage {
         JoinSpectateResponse    joinSpectateResponse = 12;
         LogoutResponse          logoutResponse = 13;
         AccountResponse         accountResponse = 14;
+        CancelQueueResponse     cancelQueueResponse = 15;
+        SealedPoolResponse      sealedPoolResponse = 16;
     }
 }
 

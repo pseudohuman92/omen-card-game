@@ -288,18 +288,176 @@ func _build_format_toggle() -> void:
 
 	vbox.add_child(format_toggle_row)
 	vbox.move_child(format_toggle_row, 0)
+
+	# Dedicated Mode, Format, AI Difficulty & Sealed Panel below Competitive Standing
+	if get_node_or_null("ModeControlsPanel") == null:
+		var mode_panel := PanelContainer.new()
+		mode_panel.name = "ModeControlsPanel"
+		mode_panel.layout_mode = 1
+		mode_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		mode_panel.offset_left = 24.0
+		mode_panel.offset_top = 206.0
+		mode_panel.offset_right = 340.0
+		mode_panel.offset_bottom = 450.0
+		mode_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("popup", Color(1.0, 1.0, 1.0, 0.96), 14.0, 12.0))
+		add_child(mode_panel)
+
+		var mvbox := VBoxContainer.new()
+		mvbox.name = "ModeControlsVBox"
+		mvbox.add_theme_constant_override("separation", 8)
+		mode_panel.add_child(mvbox)
+
+		var fmt_header := Label.new()
+		fmt_header.text = "CARD FORMAT"
+		fmt_header.add_theme_font_override("font", NAV_FONT)
+		fmt_header.add_theme_font_size_override("font_size", 13)
+		fmt_header.add_theme_color_override("font_color", Color("#C8A24B"))
+		mvbox.add_child(fmt_header)
+
+		var card_format_row := HBoxContainer.new()
+		card_format_row.name = "CardFormatToggleRow"
+		card_format_row.add_theme_constant_override("separation", 6)
+
+		var exp_btn := Button.new()
+		exp_btn.name = "CardFormatExpandedButton"
+		exp_btn.text = "EXPANDED (S1+S2)"
+		exp_btn.custom_minimum_size = Vector2(0, 38)
+		exp_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		exp_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		exp_btn.add_theme_font_override("font", NAV_FONT)
+		exp_btn.add_theme_font_size_override("font_size", 13)
+		exp_btn.pressed.connect(func():
+			SFX.play(&"ui_confirm")
+			set_card_format("expanded")
+		)
+		card_format_row.add_child(exp_btn)
+
+		var std_btn := Button.new()
+		std_btn.name = "CardFormatStandardButton"
+		std_btn.text = "SET 1 STANDARD"
+		std_btn.custom_minimum_size = Vector2(0, 38)
+		std_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		std_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		std_btn.add_theme_font_override("font", NAV_FONT)
+		std_btn.add_theme_font_size_override("font_size", 13)
+		std_btn.pressed.connect(func():
+			SFX.play(&"ui_confirm")
+			set_card_format("set1_standard")
+		)
+		card_format_row.add_child(std_btn)
+		mvbox.add_child(card_format_row)
+
+		var ai_header := Label.new()
+		ai_header.text = "AI DIFFICULTY"
+		ai_header.add_theme_font_override("font", NAV_FONT)
+		ai_header.add_theme_font_size_override("font_size", 13)
+		ai_header.add_theme_color_override("font_color", Color("#C8A24B"))
+		mvbox.add_child(ai_header)
+
+		var ai_diff_row := HBoxContainer.new()
+		ai_diff_row.name = "AiDifficultyToggleRow"
+		ai_diff_row.add_theme_constant_override("separation", 6)
+		var diff_defs: Array = [
+			{"id": "novice", "name": "AiDiffNoviceButton", "label": "NOVICE"},
+			{"id": "standard", "name": "AiDiffStandardButton", "label": "STANDARD"},
+			{"id": "tactical", "name": "AiDiffTacticalButton", "label": "TACTICAL"},
+		]
+		for d in diff_defs:
+			var btn := Button.new()
+			btn.name = str(d["name"])
+			btn.text = str(d["label"])
+			btn.custom_minimum_size = Vector2(0, 36)
+			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			btn.add_theme_font_override("font", NAV_FONT)
+			btn.add_theme_font_size_override("font_size", 13)
+			var diff_id: String = str(d["id"])
+			btn.pressed.connect(func():
+				SFX.play(&"ui_confirm")
+				set_ai_difficulty(diff_id)
+			)
+			ai_diff_row.add_child(btn)
+		mvbox.add_child(ai_diff_row)
+
+		var sealed_btn := Button.new()
+		sealed_btn.name = "PlaySealedButton"
+		sealed_btn.text = "6-PACK SEALED"
+		sealed_btn.custom_minimum_size = Vector2(0, 44)
+		sealed_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sealed_btn.theme_type_variation = &"PrimaryButton"
+		sealed_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		sealed_btn.add_theme_font_override("font", NAV_FONT)
+		sealed_btn.add_theme_font_size_override("font_size", 16)
+		sealed_btn.pressed.connect(_on_open_sealed_pressed)
+		mvbox.add_child(sealed_btn)
+
+		var cancel_bar := HBoxContainer.new()
+		cancel_bar.name = "CancelQueueBar"
+		cancel_bar.visible = false
+		cancel_bar.add_theme_constant_override("separation", 6)
+		var cancel_btn := Button.new()
+		cancel_btn.name = "CancelQueueButton"
+		cancel_btn.text = "CANCEL QUEUE"
+		cancel_btn.theme_type_variation = &"DangerButton"
+		cancel_btn.custom_minimum_size = Vector2(0, 38)
+		cancel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cancel_btn.add_theme_font_override("font", NAV_FONT)
+		cancel_btn.add_theme_font_size_override("font_size", 15)
+		cancel_btn.pressed.connect(_on_cancel_queue_pressed)
+		cancel_bar.add_child(cancel_btn)
+		mvbox.add_child(cancel_bar)
+
 	_refresh_format_toggle()
 
 func set_match_format(fmt: String) -> void:
 	Bo3StateStore.set_match_format(fmt)
 	_refresh_format_toggle()
 
+func set_card_format(fmt: String) -> void:
+	var store = preload("res://src/MainMenu/FormatModeStore.gd")
+	store.set_card_format(fmt)
+	_refresh_format_toggle()
+
+func set_ai_difficulty(diff: String) -> void:
+	var store = preload("res://src/MainMenu/FormatModeStore.gd")
+	store.set_ai_difficulty(diff)
+	_refresh_format_toggle()
+
+func _on_open_sealed_pressed() -> void:
+	SFX.play(&"ui_confirm")
+	RunStateStore.set_preferred_tab("sealed")
+	get_tree().change_scene_to_file("res://src/Runs/TournamentRuns.tscn")
+
+func _on_cancel_queue_pressed() -> void:
+	SFX.play(&"ui_cancel")
+	var store = preload("res://src/MainMenu/FormatModeStore.gd")
+	if GS.socket != null and GS.socket.has_method("cancel_queue"):
+		GS.socket.cancel_queue(store.get_active_queue_type())
+	GS.is_waiting = false
+	store.set_active_queue_type(0)
+	var cancel_bar := find_child("CancelQueueBar", true, false) as Control
+	if is_instance_valid(cancel_bar):
+		cancel_bar.visible = false
+
 func _refresh_format_toggle() -> void:
-	var is_bo3 := Bo3StateStore.is_bo3_selected()
+	var store = preload("res://src/MainMenu/FormatModeStore.gd")
+	var is_bo3: bool = Bo3StateStore.is_bo3_selected()
+	var is_std: bool = store.get_card_format() == store.FORMAT_SET1_STANDARD
+	var diff: String = store.get_ai_difficulty()
 	if is_instance_valid(bo1_format_button):
 		bo1_format_button.theme_type_variation = &"GhostButton" if is_bo3 else &"PrimaryButton"
 	if is_instance_valid(bo3_format_button):
 		bo3_format_button.theme_type_variation = &"PrimaryButton" if is_bo3 else &"GhostButton"
+	var exp_btn := find_child("CardFormatExpandedButton", true, false) as Button
+	var std_btn := find_child("CardFormatStandardButton", true, false) as Button
+	if is_instance_valid(exp_btn):
+		exp_btn.theme_type_variation = &"GhostButton" if is_std else &"PrimaryButton"
+	if is_instance_valid(std_btn):
+		std_btn.theme_type_variation = &"PrimaryButton" if is_std else &"GhostButton"
+	for pair in [["AiDiffNoviceButton", "novice"], ["AiDiffStandardButton", "standard"], ["AiDiffTacticalButton", "tactical"]]:
+		var dbtn := find_child(str(pair[0]), true, false) as Button
+		if is_instance_valid(dbtn):
+			dbtn.theme_type_variation = &"PrimaryButton" if diff == str(pair[1]) else &"GhostButton"
 	if is_instance_valid(play_multi_button):
 		play_multi_button.text = "JOIN QUEUE (Bo3)" if is_bo3 else "JOIN QUEUE"
 	if is_instance_valid(play_ai_button):
@@ -313,7 +471,14 @@ func refresh_active_runs_badge() -> void:
 		tournament_runs_button.text = "TOURNAMENT RUNS"
 	else:
 		var top: Dictionary = active[0]
-		var fmt_tag := "DRAFT" if str(top.get("format", "")) == "draft" else "CONSTRUCTED"
+		var fstr: String = str(top.get("format", ""))
+		var fmt_tag: String = "CONSTRUCTED"
+		if fstr == "draft":
+			fmt_tag = "DRAFT"
+		elif fstr == "sealed":
+			fmt_tag = "SEALED"
+		elif fstr == "gauntlet":
+			fmt_tag = "GAUNTLET"
 		tournament_runs_button.text = "TOURNAMENT RUNS  ·  %s %dW–%dL" % [fmt_tag, int(top.get("wins", 0)), int(top.get("losses", 0))]
 
 func _build_rank_badge_panel() -> void:
@@ -407,11 +572,11 @@ func _apply_safe_area() -> void:
 	var compact := viewport_size.y <= 820.0
 	if is_instance_valid(omen_logo):
 		if compact:
-			omen_logo.offset_top = 12.0 + float(safe["top"])
-			omen_logo.offset_bottom = 98.0 + float(safe["top"])
+			omen_logo.offset_top = 10.0 + float(safe["top"])
+			omen_logo.offset_bottom = 86.0 + float(safe["top"])
 		else:
-			omen_logo.offset_top = 48.0 + float(safe["top"])
-			omen_logo.offset_bottom = 204.0 + float(safe["top"])
+			omen_logo.offset_top = 18.0 + float(safe["top"])
+			omen_logo.offset_bottom = 132.0 + float(safe["top"])
 	if is_instance_valid(options_button):
 		options_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		options_button.offset_top = (16.0 if compact else 24.0) + float(safe["top"])

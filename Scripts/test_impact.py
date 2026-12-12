@@ -69,6 +69,7 @@ CLIENT_EXACT = {
     "Client/tests/suite_social_lobby.gd": ("menu_and_assets",),
     "Client/tests/suite_store.gd": ("menu_and_assets",),
     "Client/tests/suite_coherence.gd": ("menu_and_assets",),
+    "Client/tests/suite_modes_001.gd": ("menu_and_assets",),
     "Client/tests/suite_bo3_sideboard.gd": ("deck_collection",),
     "Client/tests/suite_card_variants.gd": ("deck_collection",),
     "Client/tests/suite_deck_ux.gd": ("deck_collection",),

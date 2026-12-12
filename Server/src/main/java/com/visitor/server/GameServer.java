@@ -174,9 +174,58 @@ public class GameServer {
     final ConcurrentMap<UUID, UUID> tutorialOwners;
     private ConcurrentMap<UUID, GameEndpointInterface> tutorialEndpoints;
     public Arraylist<String> chatLog;
+    public static final class SealedPoolRecord {
+        public final UUID poolId;
+        public final UUID ownerSessionId;
+        public final Types.CardFormat cardFormat;
+        public final List<String> poolCards;
+        public final long seed;
+        public final long createdAtEpochMs;
+
+        public SealedPoolRecord(UUID poolId, UUID ownerSessionId, Types.CardFormat cardFormat,
+                                List<String> poolCards, long seed, long createdAtEpochMs) {
+            this.poolId = poolId;
+            this.ownerSessionId = ownerSessionId;
+            this.cardFormat = cardFormat;
+            this.poolCards = Collections.unmodifiableList(new ArrayList<>(poolCards));
+            this.seed = seed;
+            this.createdAtEpochMs = createdAtEpochMs;
+        }
+
+        public Types.SealedPoolP toProto() {
+            return Types.SealedPoolP.newBuilder()
+                    .setPoolId(poolId.toString())
+                    .setCardFormat(cardFormat)
+                    .addAllPoolCards(poolCards)
+                    .setSeed(seed)
+                    .setCreatedAtEpochMs(createdAtEpochMs)
+                    .build();
+        }
+    }
+
+    private static final class RunModeMeta {
+        final Types.RunFormat protoFormatOverride;
+        final Types.CardFormat cardFormat;
+        final Types.AiDifficulty aiDifficulty;
+        final boolean vsAi;
+
+        RunModeMeta(Types.RunFormat protoFormatOverride, Types.CardFormat cardFormat,
+                    Types.AiDifficulty aiDifficulty, boolean vsAi) {
+            this.protoFormatOverride = protoFormatOverride;
+            this.cardFormat = com.visitor.game.CardFormatRules.normalize(cardFormat);
+            this.aiDifficulty = com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty);
+            this.vsAi = vsAi;
+        }
+    }
+
+    public final ConcurrentMap<UUID, SealedPoolRecord> sealedPools = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, RunModeMeta> runModeMetadata = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, com.visitor.game.AiStrategy.StrategyProfile> matchAiProfiles = new ConcurrentHashMap<>();
     public Arraylist<QueuePlayer> Bo1ConstructedQueue;
     public Arraylist<QueuePlayer> Bo3ConstructedQueue;
     public Arraylist<QueuePlayer> P2DraftQueue;
+    public Arraylist<QueuePlayer> SealedBo1Queue;
+    public Arraylist<QueuePlayer> SealedBo3Queue;
     public Map<UUID, QueuePlayer> P2DraftGameQueue;
     public Map<UUID, QueuePlayer> P2Bo3DraftGameQueue;
     private volatile LongSupplier clockMillis = System::currentTimeMillis;
@@ -184,6 +233,8 @@ public class GameServer {
     private final RankedMatchmakingQueue constructedMatchmaker;
     private final RankedMatchmakingQueue bo3ConstructedMatchmaker;
     private final RankedMatchmakingQueue draftMatchmaker;
+    private final RankedMatchmakingQueue sealedBo1Matchmaker;
+    private final RankedMatchmakingQueue sealedBo3Matchmaker;
     private final RunMatchmakingQueue constructedRunMatchmaker;
     private final RunMatchmakingQueue draftRunMatchmaker;
     private final RunMatchmakingQueue constructedBo3RunMatchmaker;
@@ -244,11 +295,15 @@ public class GameServer {
         Bo1ConstructedQueue = new Arraylist<>();
         Bo3ConstructedQueue = new Arraylist<>();
         P2DraftQueue = new Arraylist<>();
+        SealedBo1Queue = new Arraylist<>();
+        SealedBo3Queue = new Arraylist<>();
         P2DraftGameQueue = new LinkedHashMap<>();
         P2Bo3DraftGameQueue = new LinkedHashMap<>();
         this.constructedMatchmaker = new RankedMatchmakingQueue(Bo1ConstructedQueue, () -> this.clockMillis.getAsLong());
         this.bo3ConstructedMatchmaker = new RankedMatchmakingQueue(Bo3ConstructedQueue, () -> this.clockMillis.getAsLong());
         this.draftMatchmaker = new RankedMatchmakingQueue(P2DraftQueue, () -> this.clockMillis.getAsLong());
+        this.sealedBo1Matchmaker = new RankedMatchmakingQueue(SealedBo1Queue, () -> this.clockMillis.getAsLong());
+        this.sealedBo3Matchmaker = new RankedMatchmakingQueue(SealedBo3Queue, () -> this.clockMillis.getAsLong());
         this.constructedRunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.CONSTRUCTED, () -> this.clockMillis.getAsLong());
         this.draftRunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
         this.constructedBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.CONSTRUCTED, () -> this.clockMillis.getAsLong());
@@ -2096,23 +2151,152 @@ public class GameServer {
         observe(game.executeControl(() -> { if (!game.isEnded()) notifyPlayers.run(); }));
     }
 
+    public com.visitor.game.AiStrategy.StrategyProfile getAiStrategyProfile(UUID gameId) {
+        if (gameId == null) return com.visitor.game.AiStrategy.StrategyProfile.IMPROVED;
+        return matchAiProfiles.getOrDefault(gameId, com.visitor.game.AiStrategy.StrategyProfile.IMPROVED);
+    }
+
+    public synchronized SealedPoolRecord openSealedPool(UUID sessionId, String username, Types.CardFormat cardFormat) {
+        if (isShuttingDown()) return null;
+        Types.CardFormat normalized = com.visitor.game.CardFormatRules.normalize(cardFormat);
+        long seed = com.visitor.game.MatchRng.randomSeed();
+        com.visitor.game.SealedPoolGenerator.GeneratedPool generated =
+                com.visitor.game.SealedPoolGenerator.generate(normalized, seed);
+        SealedPoolRecord record = new SealedPoolRecord(
+                UUID.randomUUID(), sessionId, normalized, generated.canonicalEntries,
+                seed, clockMillis.getAsLong());
+        sealedPools.put(record.poolId, record);
+        LOG.info(() -> "Opened 6-pack Sealed pool poolId=" + record.poolId
+                + " format=" + normalized + " cards=" + generated.totalCards
+                + " sessionId=" + sessionId);
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setSealedPoolResponse(
+                        ServerMessages.SealedPoolResponse.newBuilder()
+                                .setPool(record.toProto())
+                                .setRejected(false)),
+                "sealed pool " + record.poolId);
+        return record;
+    }
+
+    /**
+     * Universal queue cancellation ({@code OMEN-MODES-001}): removes a session from
+     * {@code BO1_CONSTRUCTED}, {@code BO3_CONSTRUCTED}, {@code P2_DRAFT}, draft game queues,
+     * and Sealed queues without dropping the player's WebSocket connection.
+     */
+    public synchronized ServerMessages.CancelQueueResponse cancelQueue(
+            UUID sessionId, String username, Types.GameType requestedType) {
+        boolean cancelAll = (requestedType == null || requestedType == Types.GameType.NOGAME);
+        boolean removed = false;
+        Types.GameType cancelledType = requestedType == null ? Types.GameType.NOGAME : requestedType;
+
+        if (cancelAll || requestedType == Types.GameType.BO1_CONSTRUCTED) {
+            if (removeFromQueueList(Bo1ConstructedQueue, sessionId, username)) {
+                removed = true;
+                cancelledType = Types.GameType.BO1_CONSTRUCTED;
+            }
+        }
+        if (cancelAll || requestedType == Types.GameType.BO3_CONSTRUCTED) {
+            if (removeFromQueueList(Bo3ConstructedQueue, sessionId, username)) {
+                removed = true;
+                cancelledType = Types.GameType.BO3_CONSTRUCTED;
+            }
+        }
+        if (cancelAll || requestedType == Types.GameType.P2_DRAFT) {
+            if (removeFromQueueList(P2DraftQueue, sessionId, username)) {
+                removed = true;
+                cancelledType = Types.GameType.P2_DRAFT;
+            }
+        }
+        if (cancelAll || requestedType == Types.GameType.P2_DRAFT_GAME) {
+            if (removeFromDraftGameQueue(P2DraftGameQueue, sessionId, username)) {
+                removed = true;
+                cancelledType = Types.GameType.P2_DRAFT_GAME;
+            }
+        }
+        if (cancelAll || requestedType == Types.GameType.P2_BO3_DRAFT_GAME) {
+            if (removeFromDraftGameQueue(P2Bo3DraftGameQueue, sessionId, username)) {
+                removed = true;
+                cancelledType = Types.GameType.P2_BO3_DRAFT_GAME;
+            }
+        }
+        if (cancelAll || requestedType == Types.GameType.SEALED_BO1) {
+            if (removeFromQueueList(SealedBo1Queue, sessionId, username)) {
+                removed = true;
+                cancelledType = Types.GameType.SEALED_BO1;
+            }
+        }
+        if (cancelAll || requestedType == Types.GameType.SEALED_BO3) {
+            if (removeFromQueueList(SealedBo3Queue, sessionId, username)) {
+                removed = true;
+                cancelledType = Types.GameType.SEALED_BO3;
+            }
+        }
+        final boolean wasRemoved = removed;
+        LOG.info(() -> "CancelQueue sessionId=" + sessionId + " requested=" + requestedType
+                + " cancelled=" + wasRemoved);
+        return ServerMessages.CancelQueueResponse.newBuilder()
+                .setCancelled(removed)
+                .setGameType(cancelledType)
+                .setStatusMessage(removed ? "Removed from matchmaking queue." : "No active queue entry found.")
+                .build();
+    }
+
+    private static boolean removeFromQueueList(Arraylist<QueuePlayer> queue, UUID sessionId, String username) {
+        if (queue == null || queue.isEmpty()) return false;
+        boolean removed = false;
+        for (int i = queue.size() - 1; i >= 0; i--) {
+            if (queue.get(i).isSamePlayer(sessionId, username)) {
+                queue.remove(i);
+                removed = true;
+            }
+        }
+        return removed;
+    }
+
+    private static boolean removeFromDraftGameQueue(Map<UUID, QueuePlayer> queue, UUID sessionId, String username) {
+        if (queue == null || queue.isEmpty()) return false;
+        boolean removed = false;
+        java.util.Iterator<Map.Entry<UUID, QueuePlayer>> it = queue.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, QueuePlayer> e = it.next();
+            if (e.getValue() != null && e.getValue().isSamePlayer(sessionId, username)) {
+                it.remove();
+                removed = true;
+            }
+        }
+        return removed;
+    }
+
     synchronized void joinQueue(String username, Types.GameType gameType, String[] decklist, String[] aiDecklist, UUID draftId) {
-        joinQueue(null, username, gameType, decklist, new String[0], aiDecklist, new String[0], draftId, "");
+        joinQueue(null, username, gameType, decklist, new String[0], aiDecklist, new String[0], draftId, "",
+                Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, Types.AiDifficulty.AI_DIFFICULTY_STANDARD, null);
     }
 
     synchronized void joinQueue(String username, Types.GameType gameType, String[] decklist, String[] aiDecklist, UUID draftId, String tutorialScenarioId) {
-        joinQueue(null, username, gameType, decklist, new String[0], aiDecklist, new String[0], draftId, tutorialScenarioId);
+        joinQueue(null, username, gameType, decklist, new String[0], aiDecklist, new String[0], draftId, tutorialScenarioId,
+                Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, Types.AiDifficulty.AI_DIFFICULTY_STANDARD, null);
     }
 
     synchronized void joinQueue(UUID sessionId, String username, Types.GameType gameType, String[] decklist,
                                 String[] aiDecklist, UUID draftId, String tutorialScenarioId) {
-        joinQueue(sessionId, username, gameType, decklist, new String[0], aiDecklist, new String[0], draftId, tutorialScenarioId);
+        joinQueue(sessionId, username, gameType, decklist, new String[0], aiDecklist, new String[0], draftId, tutorialScenarioId,
+                Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, Types.AiDifficulty.AI_DIFFICULTY_STANDARD, null);
     }
 
     synchronized void joinQueue(UUID sessionId, String username, Types.GameType gameType,
                                 String[] decklist, String[] sideboard,
                                 String[] aiDecklist, String[] aiSideboard,
                                 UUID draftId, String tutorialScenarioId) {
+        joinQueue(sessionId, username, gameType, decklist, sideboard, aiDecklist, aiSideboard, draftId, tutorialScenarioId,
+                Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, Types.AiDifficulty.AI_DIFFICULTY_STANDARD, null);
+    }
+
+    synchronized void joinQueue(UUID sessionId, String username, Types.GameType gameType,
+                                String[] decklist, String[] sideboard,
+                                String[] aiDecklist, String[] aiSideboard,
+                                UUID draftId, String tutorialScenarioId,
+                                Types.CardFormat cardFormat, Types.AiDifficulty aiDifficulty,
+                                UUID sealedPoolId) {
         if (isShuttingDown()) {
             LOG.warning(() -> "Rejected queue join during shutdown player=" + EndpointSecuritySupport.sanitizeForLog(username)
                     + " gameType=" + gameType);
@@ -2140,27 +2324,29 @@ public class GameServer {
                 }
             }
         }
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(cardFormat);
+        Types.AiDifficulty difficulty = com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty);
         switch (gameType) {
             case AI_BO1_CONSTRUCTED:
-                startAiGame(sessionId, username, decklist, aiDecklist);
+                startAiGame(sessionId, username, decklist, aiDecklist, format, difficulty);
                 break;
             case AI_BO3_CONSTRUCTED:
-                startAiBo3Game(sessionId, username, decklist, sideboard, aiDecklist, aiSideboard);
+                startAiBo3Game(sessionId, username, decklist, sideboard, aiDecklist, aiSideboard, format, difficulty);
                 break;
             case AI_VS_AI:
-                startAiVsAiGame(sessionId, username, decklist, aiDecklist);
+                startAiVsAiGame(sessionId, username, decklist, aiDecklist, format);
                 break;
             case BO1_CONSTRUCTED:
-                join1Bo1ConstructedQueue(sessionId, username, decklist);
+                join1Bo1ConstructedQueue(sessionId, username, decklist, format);
                 break;
             case BO3_CONSTRUCTED:
-                joinBo3ConstructedQueue(sessionId, username, decklist, sideboard);
+                joinBo3ConstructedQueue(sessionId, username, decklist, sideboard, format);
                 break;
             case P2_DRAFT:
-                joinP2DraftQueue(sessionId, username);
+                joinP2DraftQueue(sessionId, username, format);
                 break;
             case AI_DRAFT:
-                startAiDraft(sessionId, username);
+                startAiDraft(sessionId, username, format);
                 break;
             case P2_DRAFT_GAME:
                 joinP2DraftGameQueue(sessionId, draftId, username, decklist);
@@ -2169,10 +2355,22 @@ public class GameServer {
                 joinP2Bo3DraftGameQueue(sessionId, draftId, username, decklist, sideboard);
                 break;
             case AI_DRAFT_GAME:
-                startAiDraftGame(sessionId, draftId, username, decklist);
+                startAiDraftGame(sessionId, draftId, username, decklist, difficulty);
                 break;
             case AI_BO3_DRAFT_GAME:
-                startAiBo3DraftGame(sessionId, draftId, username, decklist, sideboard);
+                startAiBo3DraftGame(sessionId, draftId, username, decklist, sideboard, difficulty);
+                break;
+            case SEALED_BO1:
+                joinSealedQueue(sessionId, username, sealedPoolId, decklist, sideboard, format, false);
+                break;
+            case SEALED_BO3:
+                joinSealedQueue(sessionId, username, sealedPoolId, decklist, sideboard, format, true);
+                break;
+            case AI_SEALED_BO1:
+                startAiSealedGame(sessionId, username, sealedPoolId, decklist, sideboard, format, difficulty, false);
+                break;
+            case AI_SEALED_BO3:
+                startAiSealedGame(sessionId, username, sealedPoolId, decklist, sideboard, format, difficulty, true);
                 break;
             case TUTORIAL:
                 startTutorialGame(sessionId, username, tutorialScenarioId);
@@ -2353,24 +2551,27 @@ public class GameServer {
         return started;
     }
 
-    private void joinP2DraftQueue(UUID sessionId, String username) {
+    private void joinP2DraftQueue(UUID sessionId, String username, Types.CardFormat cardFormat) {
         evictAbandonedDrafts(clockMillis.getAsLong());
         if (draftMatchmaker.containsPlayer(sessionId, username)) {
             return;
         }
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(cardFormat);
         int mmr = resolvePlayerMmr(sessionId, true);
-        QueuePlayer incoming = new QueuePlayer(username, null, sessionId, mmr, clockMillis.getAsLong());
+        QueuePlayer incoming = new QueuePlayer(username, null, new String[0], sessionId, mmr,
+                clockMillis.getAsLong(), format, null);
         RankedMatchmakingQueue.MatchedPair matched = draftMatchmaker.enqueueAndTryMatch(incoming);
         if (matched == null) {
             LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username)
-                    + " queue=P2_DRAFT mmr=" + mmr);
+                    + " queue=P2_DRAFT format=" + format + " mmr=" + mmr);
         } else {
             startP2Draft(matched.first, matched.second);
         }
     }
 
     private void startP2Draft(QueuePlayer waitingPlayer, QueuePlayer incoming) {
-        Draft draft = new Draft(waitingPlayer.username, incoming.username);
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(waitingPlayer.cardFormat);
+        Draft draft = new Draft(waitingPlayer.username, incoming.username, false, format);
         drafts.put(draft.getId(), draft);
         java.util.Map<UUID, UUID> seatOwners = new java.util.HashMap<>();
         UUID p1Id = draft.getHumanPlayerId(waitingPlayer.username);
@@ -2380,7 +2581,7 @@ public class GameServer {
         if (!seatOwners.isEmpty()) {
             draftSeatOwners.put(draft.getId(), seatOwners);
         }
-        LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=P2_DRAFT players="
+        LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=P2_DRAFT format=" + format + " players="
                 + EndpointSecuritySupport.sanitizeForLog(waitingPlayer.username)
                 + "," + EndpointSecuritySupport.sanitizeForLog(incoming.username));
         sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
@@ -2393,7 +2594,7 @@ public class GameServer {
                 "draft " + draft.getId());
     }
 
-    private void startAiDraft(UUID sessionId, String username) {
+    private void startAiDraft(UUID sessionId, String username, Types.CardFormat cardFormat) {
         evictAbandonedDrafts(System.currentTimeMillis());
         for (Draft existing : new ArrayList<>(drafts.values())) {
             if (!existing.isAiDraft()) continue;
@@ -2404,7 +2605,8 @@ public class GameServer {
                 evictDraft(existing.getId());
             }
         }
-        Draft draft = new Draft(username, "Draft AI", true);
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(cardFormat);
+        Draft draft = new Draft(username, "Draft AI", true, format);
         drafts.put(draft.getId(), draft);
         if (sessionId != null) {
             UUID humanId = draft.getHumanPlayerId(username);
@@ -2414,7 +2616,7 @@ public class GameServer {
                 draftSeatOwners.put(draft.getId(), seatOwners);
             }
         }
-        LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=AI_DRAFT player="
+        LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=AI_DRAFT format=" + format + " player="
                 + EndpointSecuritySupport.sanitizeForLog(username));
         sendProfileMessageSafely(sessionId, username,
                 ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
@@ -2422,7 +2624,8 @@ public class GameServer {
                 "AI draft " + draft.getId());
     }
 
-    private void startAiDraftGame(UUID sessionId, UUID draftId, String username, String[] decklist) {
+    private void startAiDraftGame(UUID sessionId, UUID draftId, String username, String[] decklist,
+                                  Types.AiDifficulty aiDifficulty) {
         Draft draft = drafts.get(draftId);
         if (draft == null || !draft.isAiDraft() || !draft.isCompleted() || !sessionOwnsDraft(sessionId, draftId)) return;
         String[] humanDeck;
@@ -2431,10 +2634,13 @@ public class GameServer {
         } catch (IllegalArgumentException ex) {
             return;
         }
+        Types.CardFormat format = draft.getCardFormat();
+        Types.AiDifficulty difficulty = com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty);
         String[] aiDeck = draft.getAiDecklist();
         Game game = newRecordedGame();
+        matchAiProfiles.put(game.getId(), com.visitor.game.CardFormatRules.toStrategyProfile(difficulty));
         LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_DRAFT_GAME draftId=" + draftId
-                + " player=" + EndpointSecuritySupport.sanitizeForLog(username));
+                + " difficulty=" + difficulty + " player=" + EndpointSecuritySupport.sanitizeForLog(username));
         AiPlayer aiPlayer = new AiPlayer(game, "Draft AI", aiDeck);
         Player human = new Player(game, username, humanDeck);
         applyPlayerCosmetics(human, sessionId);
@@ -2450,33 +2656,38 @@ public class GameServer {
                     ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
                             .setGameType(Types.GameType.AI_DRAFT_GAME)
                             .setAiId(aiPlayer.getId().toString())
+                            .setCardFormat(format)
+                            .setAiDifficulty(difficulty)
                             .setGame(game.toGameState(human.getId(), false))),
                     "AI draft match " + game.getId());
         });
     }
 
-    private void join1Bo1ConstructedQueue(UUID sessionId, String username, String[] decklist) {
-        Deck.validateConstructedDecklist(decklist);
+    private void join1Bo1ConstructedQueue(UUID sessionId, String username, String[] decklist, Types.CardFormat cardFormat) {
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(cardFormat);
+        Deck.validateConstructedDecklist(decklist, format);
         if (constructedMatchmaker.containsPlayer(sessionId, username)) {
             return;
         }
         int mmr = resolvePlayerMmr(sessionId, false);
-        QueuePlayer incoming = new QueuePlayer(username, decklist, sessionId, mmr, clockMillis.getAsLong());
+        QueuePlayer incoming = new QueuePlayer(username, decklist, new String[0], sessionId, mmr,
+                clockMillis.getAsLong(), format, null);
         RankedMatchmakingQueue.MatchedPair matched = constructedMatchmaker.enqueueAndTryMatch(incoming);
         if (matched == null) {
             LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username)
-                    + " queue=BO1_CONSTRUCTED mmr=" + mmr);
+                    + " queue=BO1_CONSTRUCTED format=" + format + " mmr=" + mmr);
         } else {
             startBo1ConstructedMatch(matched.first, matched.second);
         }
     }
 
     private void startBo1ConstructedMatch(QueuePlayer waitingPlayer, QueuePlayer incoming) {
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(waitingPlayer.cardFormat);
         Game game = newRecordedGame();
-        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=BO1_CONSTRUCTED players="
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=BO1_CONSTRUCTED format=" + format + " players="
                 + EndpointSecuritySupport.sanitizeForLog(waitingPlayer.username)
                 + "," + EndpointSecuritySupport.sanitizeForLog(incoming.username));
-        game.addToHistory("Game Type: Best-of-1");
+        game.addToHistory("Game Type: Best-of-1 (" + com.visitor.game.CardFormatRules.displayName(format) + ")");
         game.addToHistory(waitingPlayer.username + ":\n" + Arrays.toString(waitingPlayer.decklist));
         game.addToHistory(incoming.username + ":\n" + Arrays.toString(incoming.decklist));
         Player p1 = new Player(game, waitingPlayer.username, waitingPlayer.decklist);
@@ -2491,27 +2702,40 @@ public class GameServer {
             sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
                     ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
                             .setGameType(Types.GameType.BO1_CONSTRUCTED)
+                            .setCardFormat(format)
                             .setGame(game.toGameState(p1.getId(), false))),
                     "constructed match " + game.getId());
             sendProfileMessageSafely(incoming.sessionId, incoming.username,
                     ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
                             .setGameType(Types.GameType.BO1_CONSTRUCTED)
+                            .setCardFormat(format)
                             .setGame(game.toGameState(p2.getId(), false))),
                     "constructed match " + game.getId());
         });
     }
 
-    private void startAiGame(UUID sessionId, String username, String[] decklist, String[] aiDecklist) {
-        Deck.validateConstructedDecklist(decklist);
-        if (aiDecklist != null && aiDecklist.length > 0) {
-            Deck.validateConstructedDecklist(aiDecklist);
+    private void startAiGame(UUID sessionId, String username, String[] decklist, String[] aiDecklist,
+                             Types.CardFormat cardFormat, Types.AiDifficulty aiDifficulty) {
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(cardFormat);
+        Types.AiDifficulty difficulty = com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty);
+        Deck.validateConstructedDecklist(decklist, format);
+        String[] effectiveAiDeck = aiDecklist;
+        String aiName = "AI Player";
+        if (effectiveAiDeck != null && effectiveAiDeck.length > 0) {
+            Deck.validateConstructedDecklist(effectiveAiDeck, format);
+        } else {
+            com.visitor.game.AiDeckCatalog.ArchetypeDeck archetype =
+                    com.visitor.game.AiDeckCatalog.pickForFormat(format, 0);
+            effectiveAiDeck = archetype.mainDeckArray();
+            aiName = "AI (" + archetype.displayName + ")";
         }
         Game game = newRecordedGame();
-        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_BO1_CONSTRUCTED player="
-                + EndpointSecuritySupport.sanitizeForLog(username));
-        game.addToHistory("Game Type: AI Best-of-1");
+        matchAiProfiles.put(game.getId(), com.visitor.game.CardFormatRules.toStrategyProfile(difficulty));
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_BO1_CONSTRUCTED format=" + format
+                + " difficulty=" + difficulty + " player=" + EndpointSecuritySupport.sanitizeForLog(username));
+        game.addToHistory("Game Type: AI Best-of-1 (" + com.visitor.game.CardFormatRules.displayName(format) + ")");
         game.addToHistory(username + ":\n" + Arrays.toString(decklist));
-        AiPlayer aiPlayer = new AiPlayer(game, "AI Player", aiDecklist);
+        AiPlayer aiPlayer = new AiPlayer(game, aiName, effectiveAiDeck);
         Player human = new Player(game, username, decklist);
         applyPlayerCosmetics(human, sessionId);
         game.addPlayers(aiPlayer, human);
@@ -2522,22 +2746,27 @@ public class GameServer {
                     ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
                             .setGameType(AI_BO1_CONSTRUCTED)
                             .setAiId(aiPlayer.getId().toString())
+                            .setCardFormat(format)
+                            .setAiDifficulty(difficulty)
                             .setGame(game.toGameState(human.getId(), false))),
                     "AI constructed match " + game.getId());
         });
     }
 
-    private void startAiVsAiGame(UUID sessionId, String username, String[] decklist, String[] aiDecklist) {
+    private void startAiVsAiGame(UUID sessionId, String username, String[] decklist, String[] aiDecklist,
+                                 Types.CardFormat cardFormat) {
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(cardFormat);
         if (decklist != null && decklist.length > 0) {
-            Deck.validateConstructedDecklist(decklist);
+            Deck.validateConstructedDecklist(decklist, format);
         }
         if (aiDecklist != null && aiDecklist.length > 0) {
-            Deck.validateConstructedDecklist(aiDecklist);
+            Deck.validateConstructedDecklist(aiDecklist, format);
         }
         String[] mirrorDeck = decklist == null || decklist.length == 0
-                ? AiPlayer.defaultDecklist() : Arrays.copyOf(decklist, decklist.length);
+                ? com.visitor.game.AiDeckCatalog.pickForFormat(format, 0).mainDeckArray()
+                : Arrays.copyOf(decklist, decklist.length);
         Game game = newRecordedGame();
-        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_VS_AI spectator="
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_VS_AI format=" + format + " spectator="
                 + EndpointSecuritySupport.sanitizeForLog(username));
         AiPlayer first = new AiPlayer(game, "Mirror AI Alpha", mirrorDeck);
         AiPlayer second = new AiPlayer(game, "Mirror AI Omega",
@@ -2559,6 +2788,7 @@ public class GameServer {
                         .setNewGame(NewGame.newBuilder()
                                 .setGameType(AI_VS_AI)
                                 .setAiId(second.getId().toString())
+                                .setCardFormat(format)
                                 .setGame(game.toGameState(first.getId(), false))));
             } catch (IOException | EncodeException ex) {
                 LOG.log(SEVERE, "Could not start AI mirror match matchId=" + game.getId(), ex);
@@ -2569,15 +2799,162 @@ public class GameServer {
         });
     }
 
+    // ── 6-Pack Sealed Mode (OMEN-MODES-001) ──────────────────────────────────
+
+    private SealedPoolRecord requireOwnedSealedPool(UUID sessionId, UUID sealedPoolId) {
+        if (sealedPoolId == null) {
+            throw new IllegalArgumentException("Sealed pool ID is required");
+        }
+        SealedPoolRecord pool = sealedPools.get(sealedPoolId);
+        if (pool == null) {
+            throw new IllegalArgumentException("Sealed pool not found: " + sealedPoolId);
+        }
+        if (sessionId != null && pool.ownerSessionId != null && !sessionId.equals(pool.ownerSessionId)) {
+            throw new IllegalArgumentException("Sealed pool is not owned by this session");
+        }
+        return pool;
+    }
+
+    private void joinSealedQueue(UUID sessionId, String username, UUID sealedPoolId,
+                                 String[] decklist, String[] sideboard,
+                                 Types.CardFormat cardFormat, boolean bestOfThree) {
+        SealedPoolRecord pool = requireOwnedSealedPool(sessionId, sealedPoolId);
+        Bo3SideboardValidator.ValidatedDeckConfig validated = Bo3SideboardValidator.validateSealedRegistration(
+                pool.poolCards,
+                decklist == null ? Collections.emptyList() : Arrays.asList(decklist),
+                sideboard == null ? Collections.emptyList() : Arrays.asList(sideboard));
+        RankedMatchmakingQueue matchmaker = bestOfThree ? sealedBo3Matchmaker : sealedBo1Matchmaker;
+        if (matchmaker.containsPlayer(sessionId, username)) {
+            return;
+        }
+        int mmr = resolvePlayerMmr(sessionId, true);
+        QueuePlayer incoming = new QueuePlayer(
+                username,
+                validated.mainDeckArray(),
+                validated.sideboardArray(),
+                sessionId,
+                mmr,
+                clockMillis.getAsLong(),
+                pool.cardFormat,
+                pool.poolId);
+        RankedMatchmakingQueue.MatchedPair matched = matchmaker.enqueueAndTryMatch(incoming);
+        if (matched == null) {
+            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username)
+                    + " queue=" + (bestOfThree ? "SEALED_BO3" : "SEALED_BO1")
+                    + " format=" + pool.cardFormat + " mmr=" + mmr);
+        } else if (bestOfThree) {
+            startSealedBo3Match(matched.first, matched.second);
+        } else {
+            startSealedBo1Match(matched.first, matched.second);
+        }
+    }
+
+    private void startSealedBo1Match(QueuePlayer first, QueuePlayer second) {
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(first.cardFormat);
+        Game game = newRecordedGame();
+        Player p1 = new Player(game, first.username, first.decklist);
+        Player p2 = new Player(game, second.username, second.decklist);
+        applyPlayerCosmetics(p1, first.sessionId);
+        applyPlayerCosmetics(p2, second.sessionId);
+        game.addToHistory("Game Type: 6-Pack Sealed Bo1 (" + com.visitor.game.CardFormatRules.displayName(format) + ")");
+        game.addPlayers(p1, p2);
+        java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
+        if (first.sessionId != null) owners.put(p1.getId(), first.sessionId);
+        if (second.sessionId != null) owners.put(p2.getId(), second.sessionId);
+        registerGame(game, new GameMetadata(Types.GameType.SEALED_BO1, owners, null), () -> {
+            sendProfileMessageSafely(first.sessionId, first.username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(Types.GameType.SEALED_BO1)
+                            .setCardFormat(format)
+                            .setGame(game.toGameState(p1.getId(), false))),
+                    "sealed match " + game.getId());
+            sendProfileMessageSafely(second.sessionId, second.username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(Types.GameType.SEALED_BO1)
+                            .setCardFormat(format)
+                            .setGame(game.toGameState(p2.getId(), false))),
+                    "sealed match " + game.getId());
+        });
+    }
+
+    private void startSealedBo3Match(QueuePlayer first, QueuePlayer second) {
+        SealedPoolRecord pool1 = sealedPools.get(first.sealedPoolId);
+        SealedPoolRecord pool2 = sealedPools.get(second.sealedPoolId);
+        Bo3SideboardValidator.ValidatedDeckConfig config1 = Bo3SideboardValidator.validateSealedRegistration(
+                pool1.poolCards, Arrays.asList(first.decklist), Arrays.asList(first.sideboard));
+        Bo3SideboardValidator.ValidatedDeckConfig config2 = Bo3SideboardValidator.validateSealedRegistration(
+                pool2.poolCards, Arrays.asList(second.decklist), Arrays.asList(second.sideboard));
+        startBo3Series(
+                Types.GameType.SEALED_BO3,
+                true,
+                first.sessionId, first.username, false, null, config1,
+                second.sessionId, second.username, false, null, config2,
+                null);
+    }
+
+    private void startAiSealedGame(UUID sessionId, String username, UUID sealedPoolId,
+                                   String[] decklist, String[] sideboard,
+                                   Types.CardFormat cardFormat, Types.AiDifficulty aiDifficulty,
+                                   boolean bestOfThree) {
+        SealedPoolRecord pool = requireOwnedSealedPool(sessionId, sealedPoolId);
+        Types.CardFormat format = pool.cardFormat;
+        Types.AiDifficulty difficulty = com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty);
+        Bo3SideboardValidator.ValidatedDeckConfig humanConfig = Bo3SideboardValidator.validateSealedRegistration(
+                pool.poolCards,
+                decklist == null ? Collections.emptyList() : Arrays.asList(decklist),
+                sideboard == null ? Collections.emptyList() : Arrays.asList(sideboard));
+
+        com.visitor.game.SealedPoolGenerator.GeneratedPool aiGenerated =
+                com.visitor.game.SealedPoolGenerator.generate(format, com.visitor.game.MatchRng.randomSeed());
+        String[] aiMain = com.visitor.game.DraftAi.buildSealedDeck(aiGenerated.canonicalEntries);
+        List<String> aiSb = Bo3SideboardValidator.deriveDraftSideboard(aiGenerated.canonicalEntries, Arrays.asList(aiMain));
+        Bo3SideboardValidator.ValidatedDeckConfig aiConfig = Bo3SideboardValidator.validateSealedRegistration(
+                aiGenerated.canonicalEntries, Arrays.asList(aiMain), aiSb);
+
+        if (bestOfThree) {
+            Bo3Series series = startBo3Series(
+                    Types.GameType.AI_SEALED_BO3,
+                    true,
+                    null, "Sealed AI", true, null, aiConfig,
+                    sessionId, username, false, null, humanConfig,
+                    null);
+            if (series != null) {
+                matchAiProfiles.put(series.seriesId, com.visitor.game.CardFormatRules.toStrategyProfile(difficulty));
+            }
+            return;
+        }
+        Game game = newRecordedGame();
+        matchAiProfiles.put(game.getId(), com.visitor.game.CardFormatRules.toStrategyProfile(difficulty));
+        AiPlayer aiPlayer = new AiPlayer(game, "Sealed AI", aiConfig.mainDeckArray());
+        Player human = new Player(game, username, humanConfig.mainDeckArray());
+        applyPlayerCosmetics(human, sessionId);
+        game.addToHistory("Game Type: AI 6-Pack Sealed Bo1");
+        game.addPlayers(aiPlayer, human);
+        java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
+        if (sessionId != null) owners.put(human.getId(), sessionId);
+        registerGame(game, new GameMetadata(Types.GameType.AI_SEALED_BO1, owners, null), () -> {
+            sendProfileMessageSafely(sessionId, username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(Types.GameType.AI_SEALED_BO1)
+                            .setAiId(aiPlayer.getId().toString())
+                            .setCardFormat(format)
+                            .setAiDifficulty(difficulty)
+                            .setGame(game.toGameState(human.getId(), false))),
+                    "AI sealed match " + game.getId());
+        });
+    }
+
     // ── Best-of-3 Match Variants & 15-Card Sideboarding (OMEN-BO3-001) ──────
 
     public boolean isBo3SeriesGame(UUID gameId) {
         return gameId != null && bo3Series.containsKey(gameId);
     }
 
-    private void joinBo3ConstructedQueue(UUID sessionId, String username, String[] decklist, String[] sideboard) {
+    private void joinBo3ConstructedQueue(UUID sessionId, String username, String[] decklist, String[] sideboard,
+                                         Types.CardFormat cardFormat) {
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(cardFormat);
         Bo3SideboardValidator.ValidatedDeckConfig validated =
-                Bo3SideboardValidator.validateConstructedRegistration(decklist, sideboard);
+                Bo3SideboardValidator.validateConstructedRegistration(decklist, sideboard, format);
         if (bo3ConstructedMatchmaker.containsPlayer(sessionId, username)) {
             return;
         }
@@ -2588,21 +2965,24 @@ public class GameServer {
                 validated.sideboardArray(),
                 sessionId,
                 mmr,
-                clockMillis.getAsLong());
+                clockMillis.getAsLong(),
+                format,
+                null);
         RankedMatchmakingQueue.MatchedPair matched = bo3ConstructedMatchmaker.enqueueAndTryMatch(incoming);
         if (matched == null) {
             LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username)
-                    + " queue=BO3_CONSTRUCTED mmr=" + mmr);
+                    + " queue=BO3_CONSTRUCTED format=" + format + " mmr=" + mmr);
         } else {
             startBo3ConstructedMatch(matched.first, matched.second);
         }
     }
 
     private void startBo3ConstructedMatch(QueuePlayer first, QueuePlayer second) {
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(first.cardFormat);
         Bo3SideboardValidator.ValidatedDeckConfig config1 =
-                Bo3SideboardValidator.validateConstructedRegistration(first.decklist, first.sideboard);
+                Bo3SideboardValidator.validateConstructedRegistration(first.decklist, first.sideboard, format);
         Bo3SideboardValidator.ValidatedDeckConfig config2 =
-                Bo3SideboardValidator.validateConstructedRegistration(second.decklist, second.sideboard);
+                Bo3SideboardValidator.validateConstructedRegistration(second.decklist, second.sideboard, format);
         startBo3Series(
                 Types.GameType.BO3_CONSTRUCTED,
                 false,
@@ -2613,21 +2993,36 @@ public class GameServer {
 
     private void startAiBo3Game(UUID sessionId, String username,
                                 String[] decklist, String[] sideboard,
-                                String[] aiDecklist, String[] aiSideboard) {
+                                String[] aiDecklist, String[] aiSideboard,
+                                Types.CardFormat cardFormat, Types.AiDifficulty aiDifficulty) {
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(cardFormat);
+        Types.AiDifficulty difficulty = com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty);
         Bo3SideboardValidator.ValidatedDeckConfig humanConfig =
-                Bo3SideboardValidator.validateConstructedRegistration(decklist, sideboard);
-        String[] effectiveAiMain = (aiDecklist == null || aiDecklist.length == 0)
-                ? AiPlayer.defaultDecklist() : aiDecklist;
-        String[] effectiveAiSb = (aiDecklist == null || aiDecklist.length == 0)
-                ? new String[0] : aiSideboard;
+                Bo3SideboardValidator.validateConstructedRegistration(decklist, sideboard, format);
+        String[] effectiveAiMain;
+        String[] effectiveAiSb;
+        String aiName = "AI Player";
+        if (aiDecklist == null || aiDecklist.length == 0) {
+            com.visitor.game.AiDeckCatalog.ArchetypeDeck archetype =
+                    com.visitor.game.AiDeckCatalog.pickRandomForFormat(format, null);
+            effectiveAiMain = archetype.mainDeckArray();
+            effectiveAiSb = archetype.sideboardArray();
+            aiName = "AI (" + archetype.displayName + ")";
+        } else {
+            effectiveAiMain = aiDecklist;
+            effectiveAiSb = aiSideboard;
+        }
         Bo3SideboardValidator.ValidatedDeckConfig aiConfig =
-                Bo3SideboardValidator.validateConstructedRegistration(effectiveAiMain, effectiveAiSb);
-        startBo3Series(
+                Bo3SideboardValidator.validateConstructedRegistration(effectiveAiMain, effectiveAiSb, format);
+        Bo3Series series = startBo3Series(
                 Types.GameType.AI_BO3_CONSTRUCTED,
                 false,
-                null, "AI Player", true, null, aiConfig,
+                null, aiName, true, null, aiConfig,
                 sessionId, username, false, null, humanConfig,
                 null);
+        if (series != null) {
+            matchAiProfiles.put(series.seriesId, com.visitor.game.CardFormatRules.toStrategyProfile(difficulty));
+        }
     }
 
     private void joinP2Bo3DraftGameQueue(UUID sessionId, UUID draftId, String username,
@@ -2681,7 +3076,8 @@ public class GameServer {
     }
 
     private void startAiBo3DraftGame(UUID sessionId, UUID draftId, String username,
-                                      String[] decklist, String[] sideboard) {
+                                      String[] decklist, String[] sideboard,
+                                      Types.AiDifficulty aiDifficulty) {
         Draft draft = drafts.get(draftId);
         if (draft == null || !draft.isAiDraft() || !draft.isCompleted() || !sessionOwnsDraft(sessionId, draftId)) return;
         Bo3SideboardValidator.ValidatedDeckConfig humanConfig;
@@ -2694,21 +3090,27 @@ public class GameServer {
                     sideboard == null ? Collections.emptyList() : Arrays.asList(sideboard));
             String[] aiMain = draft.getAiDecklist();
             String[] aiPool = draft.getDecklist("Draft AI");
+            List<String> aiSideboard = Bo3SideboardValidator.deriveDraftSideboard(
+                    Arrays.asList(aiPool), Arrays.asList(aiMain));
             aiConfig = Bo3SideboardValidator.validateDraftRegistration(
                     Arrays.asList(aiPool),
                     Arrays.asList(aiMain),
-                    Collections.emptyList());
+                    aiSideboard);
         } catch (IllegalArgumentException ex) {
             LOG.warning(() -> "Rejected AI Bo3 draft deck draftId=" + draftId + " reason=" + ex.getMessage());
             return;
         }
+        Types.AiDifficulty difficulty = com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty);
         evictDraft(draftId);
-        startBo3Series(
+        Bo3Series series = startBo3Series(
                 Types.GameType.AI_BO3_DRAFT_GAME,
                 true,
                 null, "Draft AI", true, null, aiConfig,
                 sessionId, username, false, null, humanConfig,
                 null);
+        if (series != null) {
+            matchAiProfiles.put(series.seriesId, com.visitor.game.CardFormatRules.toStrategyProfile(difficulty));
+        }
     }
 
     private Bo3Series startBo3Series(Types.GameType seriesType,
@@ -2908,10 +3310,35 @@ public class GameServer {
         }
         games.remove(seriesId, finishedGame);
 
+        performAiBo3Sideboarding(series);
         scheduleBo3SideboardTimer(series);
         sendSideboardUpdateToHumans(series);
         broadcastBo3SideboardSpectatorStatus(series, roomCode);
         return true;
+    }
+
+    /** Executes real between-game matchup-aware AI sideboarding for any AI seat in {@code series}. */
+    private void performAiBo3Sideboarding(Bo3Series series) {
+        if (series == null || series.getPhase() != Types.SeriesPhase.SERIES_PHASE_SIDEBOARDING) {
+            return;
+        }
+        Bo3Series.SeatState[] seats = {series.seat1, series.seat2};
+        for (Bo3Series.SeatState seat : seats) {
+            if (seat == null || !seat.ai || seat.isReady()) continue;
+            Types.GameStateP snapshot = series.getLastSnapshot(seat.seatId);
+            com.visitor.game.AiSideboarder.SideboardPlan plan =
+                    com.visitor.game.AiSideboarder.chooseSideboard(
+                            seat.getCurrentMainDeck(), seat.getCurrentSideboard(), snapshot, series.isDraft);
+            Bo3Series.SubmissionResult res = series.submitSideboard(
+                    seat.seatId, plan.mainDeck, plan.sideboard, true);
+            if (!res.accepted) {
+                // Fallback: lock current valid configuration if anything unexpected occurred
+                series.submitSideboard(seat.seatId, seat.getCurrentMainDeck(), seat.getCurrentSideboard(), true);
+            } else if (plan.swapsMade > 0) {
+                LOG.info(() -> "AI sideboarded seriesId=" + series.seriesId + " seat=" + seat.username
+                        + " swaps=" + plan.swapsMade);
+            }
+        }
     }
 
     private void attachFinalBo3Settlements(UUID seriesId,
@@ -4078,6 +4505,11 @@ public class GameServer {
         if (run == null) {
             return Types.RunStateP.getDefaultInstance();
         }
+        RunModeMeta meta = runModeMetadata.get(run.runId);
+        if (meta != null) {
+            return TournamentRunValidator.toProto(run, isRunQueued(run.runId), isRunInActiveMatch(run.runId),
+                    meta.protoFormatOverride, meta.cardFormat, meta.aiDifficulty, meta.vsAi);
+        }
         return TournamentRunValidator.toProto(run, isRunQueued(run.runId), isRunInActiveMatch(run.runId));
     }
 
@@ -4105,12 +4537,23 @@ public class GameServer {
     }
 
     public synchronized TournamentRunRecord startConstructedRun(UUID sessionId, String username, String[] decklist) {
-        return startConstructedRun(sessionId, username, decklist, new String[0], false);
+        return startConstructedRun(sessionId, username, decklist, new String[0], false,
+                Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, Types.AiDifficulty.AI_DIFFICULTY_STANDARD, false);
     }
 
     public synchronized TournamentRunRecord startConstructedRun(UUID sessionId, String username,
                                                                 String[] decklist, String[] sideboard,
                                                                 boolean bestOfThree) {
+        return startConstructedRun(sessionId, username, decklist, sideboard, bestOfThree,
+                Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, Types.AiDifficulty.AI_DIFFICULTY_STANDARD, false);
+    }
+
+    public synchronized TournamentRunRecord startConstructedRun(UUID sessionId, String username,
+                                                                String[] decklist, String[] sideboard,
+                                                                boolean bestOfThree,
+                                                                Types.CardFormat cardFormat,
+                                                                Types.AiDifficulty aiDifficulty,
+                                                                boolean vsAi) {
         if (isShuttingDown() || sessionId == null) {
             return null;
         }
@@ -4121,9 +4564,11 @@ public class GameServer {
             sendRunError(sessionId, username, existing, "You already have an active Constructed run.");
             return null;
         }
+        Types.CardFormat format = com.visitor.game.CardFormatRules.normalize(cardFormat);
+        Types.AiDifficulty difficulty = com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty);
         Bo3SideboardValidator.ValidatedDeckConfig validated;
         try {
-            validated = Bo3SideboardValidator.validateConstructedRegistration(decklist, sideboard);
+            validated = Bo3SideboardValidator.validateConstructedRegistration(decklist, sideboard, format);
         } catch (IllegalArgumentException ex) {
             sendRunError(sessionId, username, null, ex.getMessage());
             return null;
@@ -4131,19 +4576,33 @@ public class GameServer {
         long now = clockMillis.getAsLong();
         TournamentRunRecord created = TournamentRunRecord.newConstructedRun(
                 UUID.randomUUID(), sessionId, validated.mainDeck, validated.sideboard, bestOfThree, now);
+        Types.RunFormat protoOverride = vsAi
+                ? Types.RunFormat.RUN_FORMAT_AI_GAUNTLET
+                : Types.RunFormat.RUN_FORMAT_CONSTRUCTED;
+        runModeMetadata.put(created.runId, new RunModeMeta(protoOverride, format, difficulty, vsAi));
         persistenceProvider.runs().save(created);
         LOG.info(() -> "Started Constructed tournament run runId=" + created.runId
-                + " bestOfThree=" + bestOfThree + " sessionId=" + sessionId);
+                + " bestOfThree=" + bestOfThree + " format=" + format + " vsAi=" + vsAi + " sessionId=" + sessionId);
         sendRunUpdate(sessionId, username, created);
         return created;
     }
 
     public synchronized TournamentRunRecord startDraftRun(UUID sessionId, String username, UUID draftId, String[] decklist) {
-        return startDraftRun(sessionId, username, draftId, decklist, false);
+        return startDraftRun(sessionId, username, draftId, decklist, false,
+                Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, Types.AiDifficulty.AI_DIFFICULTY_STANDARD, false);
     }
 
     public synchronized TournamentRunRecord startDraftRun(UUID sessionId, String username, UUID draftId,
                                                           String[] decklist, boolean bestOfThree) {
+        return startDraftRun(sessionId, username, draftId, decklist, bestOfThree,
+                Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, Types.AiDifficulty.AI_DIFFICULTY_STANDARD, false);
+    }
+
+    public synchronized TournamentRunRecord startDraftRun(UUID sessionId, String username, UUID draftId,
+                                                          String[] decklist, boolean bestOfThree,
+                                                          Types.CardFormat cardFormat,
+                                                          Types.AiDifficulty aiDifficulty,
+                                                          boolean vsAi) {
         if (isShuttingDown() || sessionId == null) {
             return null;
         }
@@ -4183,6 +4642,9 @@ public class GameServer {
         long now = clockMillis.getAsLong();
         TournamentRunRecord created = TournamentRunRecord.newDraftRun(
                 UUID.randomUUID(), sessionId, draftId, normalizedPool, normalizedDeck, bestOfThree, now);
+        Types.CardFormat format = draft.getCardFormat();
+        Types.AiDifficulty difficulty = com.visitor.game.CardFormatRules.normalizeDifficulty(aiDifficulty);
+        runModeMetadata.put(created.runId, new RunModeMeta(Types.RunFormat.RUN_FORMAT_DRAFT, format, difficulty, vsAi));
         persistenceProvider.runs().save(created);
         claimedDraftSeats.add(claimKey);
 
@@ -4190,8 +4652,67 @@ public class GameServer {
             evictDraft(draftId);
         }
         LOG.info(() -> "Started Draft tournament run runId=" + created.runId
-                + " bestOfThree=" + bestOfThree
+                + " bestOfThree=" + bestOfThree + " vsAi=" + vsAi
                 + " draftId=" + draftId + " sessionId=" + sessionId);
+        sendRunUpdate(sessionId, username, created);
+        return created;
+    }
+
+    /**
+     * Starts a 7-Win / 3-Loss 6-Pack Sealed Tournament Run ({@code OMEN-MODES-001}).
+     * If {@code sealedPoolId} is null, opens a fresh seeded 60-card Sealed pool automatically.
+     * If {@code decklist} is empty, auto-builds an initial 30-card deck via {@link com.visitor.game.DraftAi}
+     * which the player may edit between matches from their immutable 60-card pool.
+     */
+    public synchronized TournamentRunRecord startSealedRun(UUID sessionId, String username, UUID sealedPoolId,
+                                                           String[] decklist, boolean bestOfThree,
+                                                           Types.CardFormat cardFormat,
+                                                           Types.AiDifficulty aiDifficulty,
+                                                           boolean vsAi) {
+        if (isShuttingDown() || sessionId == null) {
+            return null;
+        }
+        TournamentRunRecord existing = persistenceProvider.runs()
+                .findActiveByPlayerAndFormat(sessionId, TournamentRunRecord.Format.DRAFT)
+                .orElse(null);
+        if (existing != null) {
+            sendRunError(sessionId, username, existing, "You already have an active Limited (Draft/Sealed) run.");
+            return null;
+        }
+        SealedPoolRecord pool;
+        try {
+            pool = sealedPoolId == null
+                    ? openSealedPool(sessionId, username, cardFormat)
+                    : requireOwnedSealedPool(sessionId, sealedPoolId);
+        } catch (IllegalArgumentException ex) {
+            sendRunError(sessionId, username, null, ex.getMessage());
+            return null;
+        }
+        if (pool == null) {
+            return null;
+        }
+        String[] effectiveDeck = (decklist == null || decklist.length == 0)
+                ? com.visitor.game.DraftAi.buildSealedDeck(pool.poolCards)
+                : decklist;
+        List<String> normalizedPool;
+        List<String> normalizedDeck;
+        try {
+            normalizedPool = TournamentRunValidator.validateAndNormalizeSealedPool(pool.poolCards);
+            normalizedDeck = TournamentRunValidator.validateAndNormalizeDraftDeck(
+                    normalizedPool, Arrays.asList(effectiveDeck));
+        } catch (IllegalArgumentException ex) {
+            sendRunError(sessionId, username, null, ex.getMessage());
+            return null;
+        }
+        long now = clockMillis.getAsLong();
+        TournamentRunRecord created = TournamentRunRecord.newDraftRun(
+                UUID.randomUUID(), sessionId, pool.poolId, normalizedPool, normalizedDeck, bestOfThree, now);
+        runModeMetadata.put(created.runId, new RunModeMeta(
+                Types.RunFormat.RUN_FORMAT_SEALED, pool.cardFormat, aiDifficulty, vsAi));
+        persistenceProvider.runs().save(created);
+        LOG.info(() -> "Started Sealed tournament run runId=" + created.runId
+                + " bestOfThree=" + bestOfThree + " format=" + pool.cardFormat + " vsAi=" + vsAi
+                + " poolId=" + pool.poolId + " sessionId=" + sessionId);
         sendRunUpdate(sessionId, username, created);
         return created;
     }
@@ -4256,7 +4777,7 @@ public class GameServer {
         TournamentRunRecord updated = persistenceProvider.runs()
                 .updateActiveDraftDeck(sessionId, runId, normalizedDeck, clockMillis.getAsLong())
                 .orElse(run);
-        LOG.info(() -> "Updated Draft run active deck runId=" + runId + " sessionId=" + sessionId);
+        LOG.info(() -> "Updated Limited run active deck runId=" + runId + " sessionId=" + sessionId);
         sendRunUpdate(sessionId, username, updated);
         return updated;
     }
@@ -4277,6 +4798,10 @@ public class GameServer {
         if (hasActivePvpMatch(sessionId) || isRunInActiveMatch(runId)) {
             sendRunError(sessionId, username, run, "Session already has an active PvP match.");
             return false;
+        }
+        RunModeMeta modeMeta = runModeMetadata.get(runId);
+        if (modeMeta != null && modeMeta.vsAi) {
+            return startAiGauntletRunMatch(sessionId, username, run, modeMeta);
         }
         if (isRunQueued(runId)) {
             sendRunUpdate(sessionId, username, run);
@@ -4317,6 +4842,87 @@ public class GameServer {
             return true;
         }
         return startRunMatch(matched.first, matched.second);
+    }
+
+    /** Launches an immediate Run vs. AI Practice / Gauntlet match whose outcome settles the run record atomically. */
+    private boolean startAiGauntletRunMatch(UUID sessionId, String username, TournamentRunRecord run, RunModeMeta meta) {
+        Types.CardFormat format = meta.cardFormat;
+        Types.AiDifficulty difficulty = meta.aiDifficulty;
+        // Scale AI opponent archetype cleanly across gauntlet rounds (wins + losses)
+        int roundIndex = run.wins + run.losses;
+        boolean isLimited = run.format == TournamentRunRecord.Format.DRAFT;
+
+        String aiName;
+        String[] aiMain;
+        List<String> aiSideboard;
+        List<String> aiPool = null;
+        if (isLimited) {
+            com.visitor.game.SealedPoolGenerator.GeneratedPool aiGen =
+                    com.visitor.game.SealedPoolGenerator.generate(format, com.visitor.game.MatchRng.randomSeed());
+            aiPool = aiGen.canonicalEntries;
+            aiMain = com.visitor.game.DraftAi.buildSealedDeck(aiPool);
+            aiSideboard = Bo3SideboardValidator.deriveDraftSideboard(aiPool, Arrays.asList(aiMain));
+            aiName = "Gauntlet Limited AI #" + (roundIndex + 1);
+        } else {
+            com.visitor.game.AiDeckCatalog.ArchetypeDeck archetype =
+                    com.visitor.game.AiDeckCatalog.pickForFormat(format, roundIndex);
+            aiMain = archetype.mainDeckArray();
+            aiSideboard = archetype.sideboard;
+            aiName = "Gauntlet AI — " + archetype.displayName;
+        }
+
+        if (run.bestOfThree) {
+            Bo3SideboardValidator.ValidatedDeckConfig humanConfig = isLimited
+                    ? (run.draftPool.size() == Bo3SideboardValidator.DRAFT_POOL_SIZE
+                            ? Bo3SideboardValidator.validateDraftRegistration(run.draftPool, run.activeDeck, Collections.emptyList())
+                            : Bo3SideboardValidator.validateSealedRegistration(run.draftPool, run.activeDeck, Collections.emptyList()))
+                    : Bo3SideboardValidator.validateConstructedRegistration(
+                            run.activeDeck.toArray(new String[0]), run.sideboard.toArray(new String[0]), format);
+            Bo3SideboardValidator.ValidatedDeckConfig aiConfig = isLimited
+                    ? Bo3SideboardValidator.validateSealedRegistration(aiPool, Arrays.asList(aiMain), aiSideboard)
+                    : Bo3SideboardValidator.validateConstructedRegistration(aiMain, aiSideboard.toArray(new String[0]), format);
+            Types.GameType seriesType = isLimited
+                    ? Types.GameType.AI_SEALED_BO3
+                    : Types.GameType.AI_BO3_CONSTRUCTED;
+            Bo3Series series = startBo3Series(
+                    seriesType, isLimited,
+                    null, aiName, true, null, aiConfig,
+                    sessionId, username, false, run.runId, humanConfig,
+                    meta.protoFormatOverride);
+            if (series != null) {
+                matchAiProfiles.put(series.seriesId, com.visitor.game.CardFormatRules.toStrategyProfile(difficulty));
+                sendRunUpdate(sessionId, username, run);
+                return true;
+            }
+            return false;
+        }
+
+        Game game = newRecordedGame();
+        matchAiProfiles.put(game.getId(), com.visitor.game.CardFormatRules.toStrategyProfile(difficulty));
+        AiPlayer aiPlayer = new AiPlayer(game, aiName, aiMain);
+        Player human = new Player(game, username, run.activeDeck.toArray(new String[0]));
+        applyPlayerCosmetics(human, sessionId);
+        game.addToHistory("Game Type: AI Gauntlet Run (" + meta.protoFormatOverride + ")");
+        game.addPlayers(aiPlayer, human);
+        Map<UUID, UUID> owners = new java.util.HashMap<>();
+        owners.put(human.getId(), sessionId);
+        Map<UUID, UUID> seatRuns = new java.util.HashMap<>();
+        seatRuns.put(human.getId(), run.runId);
+        Types.GameType gType = isLimited ? Types.GameType.AI_SEALED_BO1 : Types.GameType.AI_BO1_CONSTRUCTED;
+        registerGame(game, new GameMetadata(gType, owners, null, seatRuns), () -> {
+            sendProfileMessageSafely(sessionId, username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(gType)
+                            .setAiId(aiPlayer.getId().toString())
+                            .setRunId(run.runId.toString())
+                            .setRunFormat(meta.protoFormatOverride)
+                            .setCardFormat(format)
+                            .setAiDifficulty(difficulty)
+                            .setGame(game.toGameState(human.getId(), false))),
+                    "AI gauntlet run match " + game.getId());
+        });
+        sendRunUpdate(sessionId, username, run);
+        return true;
     }
 
     public synchronized boolean cancelRunQueue(UUID sessionId, String username, UUID runId) {

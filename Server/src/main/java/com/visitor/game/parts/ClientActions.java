@@ -142,19 +142,24 @@ public class ClientActions extends Actions {
         Card card = requireOwnedCard(playerId, cardId, Zone.Hand);
         require(knowledge != null && card.isStudiable() && (!regular || card.canStudy()),
                 "Card cannot be studied now");
+        CounterMap<Types.Knowledge> effectiveKnowledge = knowledge;
         if (regular) {
             if (card.knowledge.isEmpty()) {
-                require(knowledge.isEmpty(), "This card does not offer a knowledge choice");
+                require(effectiveKnowledge.isEmpty(), "This card does not offer a knowledge choice");
             } else {
-                require(knowledge.size() == 1, "Choose one knowledge offered by the card");
-                Types.Knowledge selected = knowledge.keySet().iterator().next();
+                if (effectiveKnowledge.isEmpty() && card.types.contains(Card.CardType.Tome) && card.knowledge.size() == 1) {
+                    Types.Knowledge sole = card.knowledge.keySet().iterator().next();
+                    effectiveKnowledge = new CounterMap<>(sole, 1);
+                }
+                require(effectiveKnowledge.size() == 1, "Choose one knowledge offered by the card");
+                Types.Knowledge selected = effectiveKnowledge.keySet().iterator().next();
                 require(selected != null && card.knowledge.getOrDefault(selected, 0) > 0
-                        && Integer.valueOf(1).equals(knowledge.get(selected)), "Invalid study knowledge");
+                        && Integer.valueOf(1).equals(effectiveKnowledge.get(selected)), "Invalid study knowledge");
             }
         }
         // A voluntary study interrupts consecutive passes, even without a stack item.
         if (regular) passCount = 0;
-        card.study(getPlayer(playerId), regular, knowledge);
+        card.study(getPlayer(playerId), regular, effectiveKnowledge);
         getPlayer(playerId).registerStudy();
         publishFact(new com.visitor.game.events.TypedFacts.CardStudied(
                 com.visitor.game.events.EventId.fresh(),

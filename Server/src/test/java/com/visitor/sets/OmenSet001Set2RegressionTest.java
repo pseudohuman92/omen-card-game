@@ -178,57 +178,44 @@ public class OmenSet001Set2RegressionTest {
             set(0, "3;base.CrimsonWarmonger");
         }}.toArray(new String[0]);
 
-        String prev = System.getProperty(HelperFunctions.INCLUDE_SET2_PROPERTY);
-        try {
-            System.clearProperty(HelperFunctions.INCLUDE_SET2_PROPERTY);
-            assertFalse(HelperFunctions.isSet2EnabledByDefault());
-            assertEquals(List.of("base"), HelperFunctions.getDefaultLegalSets());
+        // Runtime format selection (OMEN-MODES-001): EXPANDED_ALL (Set 1+2) is default, SET1_STANDARD restricts to base.*
+        Deck.validateConstructedDecklist(set1Deck.toArray(new String[0]));
+        Deck.validateConstructedDecklist(withCanonicalSet2);
+        Deck.validateConstructedDecklist(withLegacySet2);
 
-            // Set 1 only by default: rejects both canonical and legacy Set 2 entries
-            Deck.validateConstructedDecklist(set1Deck.toArray(new String[0]));
-            assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(withCanonicalSet2));
-            assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(withLegacySet2));
+        // Explicit SET1_STANDARD rejects both canonical and legacy Set 2 entries
+        Deck.validateConstructedDecklist(set1Deck.toArray(new String[0]),
+                com.visitor.protocol.Types.CardFormat.CARD_FORMAT_SET1_STANDARD);
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(
+                withCanonicalSet2, com.visitor.protocol.Types.CardFormat.CARD_FORMAT_SET1_STANDARD));
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(
+                withLegacySet2, com.visitor.protocol.Types.CardFormat.CARD_FORMAT_SET1_STANDARD));
 
-            // Explicit ALL_SETS overload accepts both canonical and legacy Set 2 entries
-            Deck.validateConstructedDecklist(withCanonicalSet2, HelperFunctions.ALL_SETS);
-            Deck.validateConstructedDecklist(withLegacySet2, HelperFunctions.ALL_SETS);
-
-            // System property toggle enables Set 1 + Set 2 by default
-            System.setProperty(HelperFunctions.INCLUDE_SET2_PROPERTY, "true");
-            assertTrue(HelperFunctions.isSet2EnabledByDefault());
-            assertEquals(HelperFunctions.ALL_SETS, HelperFunctions.getDefaultLegalSets());
-            Deck.validateConstructedDecklist(withCanonicalSet2);
-            Deck.validateConstructedDecklist(withLegacySet2);
-        } finally {
-            restoreProperty(HelperFunctions.INCLUDE_SET2_PROPERTY, prev);
-        }
+        // Explicit ALL_SETS overload accepts both canonical and legacy Set 2 entries
+        Deck.validateConstructedDecklist(withCanonicalSet2, HelperFunctions.ALL_SETS);
+        Deck.validateConstructedDecklist(withLegacySet2, HelperFunctions.ALL_SETS);
     }
 
     @Test
     public void draftPoolDefaultsToSet1OnlyAndSupportsSet1Plus2Toggle() {
-        String prev = System.getProperty(HelperFunctions.INCLUDE_SET2_PROPERTY);
-        try {
-            System.clearProperty(HelperFunctions.INCLUDE_SET2_PROPERTY);
-            Draft defaultDraft = new Draft("p1", "p2");
-            List<String> defaultPool = defaultDraft.getDraftPool();
-            assertFalse(defaultPool.isEmpty());
-            for (String id : defaultPool) {
-                assertTrue("Default Draft pool must only include base.*: " + id, id.startsWith("base."));
-                assertFalse("Default Draft pool must exclude generated-only: " + id, Deck.isGeneratedOnly(id));
-            }
-
-            Draft combinedDraft = new Draft("p1", "p2", false, HelperFunctions.ALL_SETS);
-            List<String> combinedPool = combinedDraft.getDraftPool();
-            assertEquals(defaultPool.size() + 67, combinedPool.size());
-            assertTrue(combinedPool.contains("set2.CrimsonWarmonger"));
-            assertTrue(combinedPool.contains("set2.Bioinformatics"));
-
-            System.setProperty(HelperFunctions.INCLUDE_SET2_PROPERTY, "true");
-            Draft toggledDraft = new Draft("p1", "p2");
-            assertEquals(combinedPool.size(), toggledDraft.getDraftPool().size());
-        } finally {
-            restoreProperty(HelperFunctions.INCLUDE_SET2_PROPERTY, prev);
+        // Runtime format selection (OMEN-MODES-001): default Draft uses EXPANDED_ALL (Set 1 + Set 2);
+        // CARD_FORMAT_SET1_STANDARD restricts pool to base.* only.
+        Draft stdDraft = new Draft("p1", "p2", false,
+                com.visitor.protocol.Types.CardFormat.CARD_FORMAT_SET1_STANDARD);
+        List<String> stdPool = stdDraft.getDraftPool();
+        assertFalse(stdPool.isEmpty());
+        for (String id : stdPool) {
+            assertTrue("SET1_STANDARD Draft pool must only include base.*: " + id, id.startsWith("base."));
+            assertFalse("Draft pool must exclude generated-only: " + id, Deck.isGeneratedOnly(id));
         }
+        stdDraft.close();
+
+        Draft defaultDraft = new Draft("p1", "p2");
+        List<String> defaultPool = defaultDraft.getDraftPool();
+        assertEquals(stdPool.size() + 67, defaultPool.size());
+        assertTrue(defaultPool.contains("set2.CrimsonWarmonger"));
+        assertTrue(defaultPool.contains("set2.Bioinformatics"));
+        defaultDraft.close();
     }
 
     @Test

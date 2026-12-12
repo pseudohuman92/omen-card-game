@@ -118,8 +118,8 @@ var completion_close_button: Button
 var deck_select_overlay: CanvasLayer
 
 func _ready() -> void:
-	var preferred := RunStateStore.consume_preferred_tab()
-	if preferred == "draft" or preferred == "constructed":
+	var preferred: String = RunStateStore.consume_preferred_tab()
+	if preferred == "draft" or preferred == "constructed" or preferred == "sealed" or preferred == "gauntlet":
 		_selected_format = preferred
 	elif not RunStateStore.get_active_run_for_format("draft").is_empty() and RunStateStore.get_active_run_for_format("constructed").is_empty():
 		_selected_format = "draft"
@@ -221,21 +221,39 @@ func _build_ui() -> void:
 
 	constructed_tab = Button.new()
 	constructed_tab.name = "ConstructedTab"
-	constructed_tab.text = "CONSTRUCTED RUN"
-	constructed_tab.custom_minimum_size = Vector2(248, 52)
+	constructed_tab.text = "CONSTRUCTED"
+	constructed_tab.custom_minimum_size = Vector2(180, 52)
 	constructed_tab.add_theme_font_override("font", NAV_FONT)
-	constructed_tab.add_theme_font_size_override("font_size", 19)
+	constructed_tab.add_theme_font_size_override("font_size", 18)
 	constructed_tab.pressed.connect(_select_format.bind("constructed"))
 	tab_row.add_child(constructed_tab)
 
 	draft_tab = Button.new()
 	draft_tab.name = "DraftTab"
-	draft_tab.text = "DRAFT RUN"
-	draft_tab.custom_minimum_size = Vector2(248, 52)
+	draft_tab.text = "DRAFT"
+	draft_tab.custom_minimum_size = Vector2(160, 52)
 	draft_tab.add_theme_font_override("font", NAV_FONT)
-	draft_tab.add_theme_font_size_override("font_size", 19)
+	draft_tab.add_theme_font_size_override("font_size", 18)
 	draft_tab.pressed.connect(_select_format.bind("draft"))
 	tab_row.add_child(draft_tab)
+
+	var sealed_tab := Button.new()
+	sealed_tab.name = "SealedTab"
+	sealed_tab.text = "6-PACK SEALED"
+	sealed_tab.custom_minimum_size = Vector2(180, 52)
+	sealed_tab.add_theme_font_override("font", NAV_FONT)
+	sealed_tab.add_theme_font_size_override("font_size", 18)
+	sealed_tab.pressed.connect(_select_format.bind("sealed"))
+	tab_row.add_child(sealed_tab)
+
+	var gauntlet_tab := Button.new()
+	gauntlet_tab.name = "GauntletTab"
+	gauntlet_tab.text = "AI GAUNTLET"
+	gauntlet_tab.custom_minimum_size = Vector2(180, 52)
+	gauntlet_tab.add_theme_font_override("font", NAV_FONT)
+	gauntlet_tab.add_theme_font_size_override("font_size", 18)
+	gauntlet_tab.pressed.connect(_select_format.bind("gauntlet"))
+	tab_row.add_child(gauntlet_tab)
 
 	# ── Main Two-Column Body ────────────────────────────────────────────────
 	var body := HBoxContainer.new()
@@ -958,7 +976,10 @@ func _on_connection_failed(reason: String) -> void:
 	_set_feedback("Server connection offline: %s" % reason, true)
 
 func _select_format(fmt: String) -> void:
-	_selected_format = "draft" if fmt == "draft" else "constructed"
+	if fmt == "draft" or fmt == "sealed" or fmt == "gauntlet":
+		_selected_format = fmt
+	else:
+		_selected_format = "constructed"
 	_set_feedback("", false)
 	_refresh_view()
 
@@ -985,7 +1006,14 @@ func _refresh_series_toggle() -> void:
 	if is_instance_valid(series_bo3_button):
 		series_bo3_button.theme_type_variation = &"PrimaryButton" if _selected_bo3 else &"GhostButton"
 	if is_instance_valid(start_constructed_button):
-		start_constructed_button.text = "SELECT DECK & START CONSTRUCTED RUN (Bo3)" if _selected_bo3 else "SELECT DECK & START CONSTRUCTED RUN"
+		if _selected_format == "gauntlet":
+			var fmt_store = preload("res://src/MainMenu/FormatModeStore.gd")
+			var diff_lbl: String = fmt_store.ai_difficulty_label()
+			start_constructed_button.text = "START AI GAUNTLET (%s · Bo3)" % diff_lbl if _selected_bo3 else "START AI GAUNTLET (%s)" % diff_lbl
+		elif _selected_format == "sealed":
+			start_constructed_button.text = "OPEN 6-PACK SEALED RUN (Bo3)" if _selected_bo3 else "OPEN 6-PACK SEALED RUN"
+		else:
+			start_constructed_button.text = "SELECT DECK & START CONSTRUCTED RUN (Bo3)" if _selected_bo3 else "SELECT DECK & START CONSTRUCTED RUN"
 
 func _refresh_view() -> void:
 	_update_tabs()
@@ -994,48 +1022,83 @@ func _refresh_view() -> void:
 	var recent_run := RunStateStore.get_recent_completed_for_format(_selected_format)
 	_displayed_run = active_run
 
-	var is_draft := _selected_format == "draft"
-	var run_bo3 := bool(active_run.get("best_of_three", false)) if not active_run.is_empty() else false
-	var base_title := "DRAFT TOURNAMENT RUN" if is_draft else "CONSTRUCTED TOURNAMENT RUN"
+	var is_draft: bool = _selected_format == "draft"
+	var is_sealed: bool = _selected_format == "sealed"
+	var is_gauntlet: bool = _selected_format == "gauntlet"
+	var run_bo3: bool = bool(active_run.get("best_of_three", false)) if not active_run.is_empty() else false
+	var base_title: String = "CONSTRUCTED TOURNAMENT RUN"
+	if is_draft:
+		base_title = "DRAFT TOURNAMENT RUN"
+	elif is_sealed:
+		base_title = "6-PACK SEALED RUN (60-CARD POOL)"
+	elif is_gauntlet:
+		var fmt_store = preload("res://src/MainMenu/FormatModeStore.gd")
+		base_title = "AI PRACTICE GAUNTLET  ·  %s" % fmt_store.ai_difficulty_label()
 	format_title_label.text = (base_title + "  ·  Bo3") if run_bo3 else base_title
 
 	if active_run.is_empty():
-		_render_empty_state(is_draft, recent_run)
+		_render_empty_state(is_draft or is_sealed, recent_run)
 	else:
 		_render_active_run(active_run, recent_run)
 
 func _update_tabs() -> void:
 	var c_run := RunStateStore.get_active_run_for_format("constructed")
 	var d_run := RunStateStore.get_active_run_for_format("draft")
-	constructed_tab.text = "CONSTRUCTED" if c_run.is_empty() else "CONSTRUCTED  ·  %dW–%dL" % [int(c_run["wins"]), int(c_run["losses"])]
-	draft_tab.text = "DRAFT" if d_run.is_empty() else "DRAFT  ·  %dW–%dL" % [int(d_run["wins"]), int(d_run["losses"])]
+	var s_run := RunStateStore.get_active_run_for_format("sealed")
+	var g_run := RunStateStore.get_active_run_for_format("gauntlet")
+	constructed_tab.text = "CONSTRUCTED" if c_run.is_empty() else "CONSTRUCTED · %dW–%dL" % [int(c_run["wins"]), int(c_run["losses"])]
+	draft_tab.text = "DRAFT" if d_run.is_empty() else "DRAFT · %dW–%dL" % [int(d_run["wins"]), int(d_run["losses"])]
+	var sealed_tab := find_child("SealedTab", true, false) as Button
+	var gauntlet_tab := find_child("GauntletTab", true, false) as Button
+	if is_instance_valid(sealed_tab):
+		sealed_tab.text = "6-PACK SEALED" if s_run.is_empty() else "SEALED · %dW–%dL" % [int(s_run["wins"]), int(s_run["losses"])]
+	if is_instance_valid(gauntlet_tab):
+		gauntlet_tab.text = "AI GAUNTLET" if g_run.is_empty() else "GAUNTLET · %dW–%dL" % [int(g_run["wins"]), int(g_run["losses"])]
 
-	var c_active := _selected_format == "constructed"
 	var pal := O.get_active_palette()
 	var accent_txt: Color = pal.get("accent_hover", COLOR_GOLD_BRIGHT)
 	var muted_txt: Color = pal.get("text_secondary", COLOR_TEXT_MUTED)
-	constructed_tab.add_theme_stylebox_override("normal", TAB_ACTIVE if c_active else TAB_INACTIVE)
-	constructed_tab.add_theme_stylebox_override("hover", TAB_ACTIVE if c_active else TAB_INACTIVE)
-	constructed_tab.add_theme_color_override("font_color", accent_txt if c_active else muted_txt)
-
-	draft_tab.add_theme_stylebox_override("normal", TAB_ACTIVE if not c_active else TAB_INACTIVE)
-	draft_tab.add_theme_stylebox_override("hover", TAB_ACTIVE if not c_active else TAB_INACTIVE)
-	draft_tab.add_theme_color_override("font_color", accent_txt if not c_active else muted_txt)
+	var tab_pairs: Array = [
+		[constructed_tab, _selected_format == "constructed"],
+		[draft_tab, _selected_format == "draft"],
+		[sealed_tab, _selected_format == "sealed"],
+		[gauntlet_tab, _selected_format == "gauntlet"],
+	]
+	for pair in tab_pairs:
+		var btn: Button = pair[0] as Button
+		var active: bool = bool(pair[1])
+		if is_instance_valid(btn):
+			btn.add_theme_stylebox_override("normal", TAB_ACTIVE if active else TAB_INACTIVE)
+			btn.add_theme_stylebox_override("hover", TAB_ACTIVE if active else TAB_INACTIVE)
+			btn.add_theme_color_override("font_color", accent_txt if active else muted_txt)
 
 func _render_empty_state(is_draft: bool, recent_run: Dictionary) -> void:
 	var pal := O.get_active_palette()
-	status_badge_label.text = "NO ACTIVE RUN"
+	var fmt_store = preload("res://src/MainMenu/FormatModeStore.gd")
+	var is_sealed: bool = _selected_format == "sealed"
+	var is_gauntlet: bool = _selected_format == "gauntlet"
+	status_badge_label.text = fmt_store.card_format_label()
 	status_badge_label.add_theme_color_override("font_color", pal.get("text_secondary", COLOR_TEXT_MUTED))
 	status_badge_panel.add_theme_stylebox_override("panel", _make_pill_style(pal.get("surface_inset", Color("#15191D")), pal.get("border", COLOR_BORDER_MUTED)))
 
 	_render_pips(0, 0)
-	record_summary_label.text = "Enter a 7-Win / 3-Loss gauntlet. Match against players with similar records."
-
-	if is_draft:
+	if is_gauntlet:
+		record_summary_label.text = "Test your deck in a 7-Win / 3-Loss practice gauntlet against 15 tiered mono & Set 2 hybrid AI archetypes."
+		lock_badge_label.text = "AI GAUNTLET PRACTICE  ·  INSTANT MATCHMAKING  ·  %s" % fmt_store.ai_difficulty_label()
+		lock_badge_label.add_theme_color_override("font_color", COLOR_GOLD_BRIGHT)
+		lock_hint_label.text = "Face rotating mono-faction and Set 2 hybrid AI decks with real Bo3 sideboarding. Zero queue wait."
+	elif is_sealed:
+		record_summary_label.text = "Open 6 × 10-card packs (60-card pool with guaranteed 5-color & Tome collation) and build a 30–40 card deck."
+		lock_badge_label.text = "6-PACK SEALED POOL  ·  REMAINING 20–30 CARDS AS SIDEBOARD"
+		lock_badge_label.add_theme_color_override("font_color", COLOR_EMERALD)
+		lock_hint_label.text = "Adjust your 30–40 card deck freely from your immutable 60-card Sealed pool between matches or Bo3 games."
+	elif is_draft:
+		record_summary_label.text = "Enter a 7-Win / 3-Loss gauntlet. Match against players with similar records."
 		lock_badge_label.text = "RUN-1B DRAFT POOL RULES  ·  EDITABLE BETWEEN MATCHES"
 		lock_badge_label.add_theme_color_override("font_color", COLOR_EMERALD)
 		lock_hint_label.text = "Draft a 40-card pool, build a 30–40 card deck, and adjust freely from your pool between matches (Bo3 uses unused pool as sideboard)."
 	else:
+		record_summary_label.text = "Enter a 7-Win / 3-Loss gauntlet. Match against players with similar records."
 		lock_badge_label.text = "CONSTRUCTED LOCK RULES  ·  DECK LOCKS ON ENTRY"
 		lock_badge_label.add_theme_color_override("font_color", pal.get("accent", COLOR_GOLD))
 		lock_hint_label.text = "Submit any legal Constructed deck (≥45 cards, ≤3 combined copies + optional 15-card # Sideboard for Bo3). Locks until 7W, 3L, or resign."
@@ -1045,10 +1108,10 @@ func _render_empty_state(is_draft: bool, recent_run: Dictionary) -> void:
 	play_match_button.visible = false
 	edit_deck_button.visible = false
 	resign_button.visible = false
-	start_constructed_button.visible = not is_draft
+	start_constructed_button.visible = not is_draft or is_sealed
 	open_deck_builder_button.visible = not is_draft
-	start_ai_draft_button.visible = is_draft
-	start_pvp_draft_button.visible = is_draft
+	start_ai_draft_button.visible = is_draft and not is_sealed
+	start_pvp_draft_button.visible = is_draft and not is_sealed
 
 	_render_recent_strip(recent_run)
 	_render_deck_panel({}, is_draft)
@@ -1442,11 +1505,17 @@ func _on_confirm_resign_pressed() -> void:
 
 func _on_start_constructed_pressed() -> void:
 	SFX.play(&"ui_confirm")
+	if _selected_format == "sealed":
+		if is_instance_valid(_socket) and _socket.has_method("start_sealed_run"):
+			_set_feedback("Opening 6-Pack Sealed pool & starting %srun..." % ("Bo3 " if _selected_bo3 else ""), false)
+			_socket.start_sealed_run("", [], _selected_bo3, false)
+		return
 	if not is_instance_valid(deck_select_overlay):
 		return
+	var is_gauntlet: bool = _selected_format == "gauntlet"
 	deck_select_overlay.open_picker({
-		"title": "CHOOSE CONSTRUCTED RUN DECK",
-		"subtitle": "Best-of-3 Run · 45+ Main · Up to 15 Sideboard" if _selected_bo3 else "7-Win Constructed Run · 45+ Card Deck",
+		"title": "CHOOSE AI GAUNTLET DECK" if is_gauntlet else "CHOOSE CONSTRUCTED RUN DECK",
+		"subtitle": ("AI Practice Gauntlet · Best-of-3" if _selected_bo3 else "7-Win AI Practice Gauntlet · Instant AI Opponents") if is_gauntlet else ("Best-of-3 Run · 45+ Main · Up to 15 Sideboard" if _selected_bo3 else "7-Win Constructed Run · 45+ Card Deck"),
 		"require_legal": true,
 		"show_edit_action": true,
 	})
@@ -1480,8 +1549,13 @@ func _submit_constructed_run_deck(lines: Array, sideboard_lines: Array) -> void:
 		_set_feedback("Constructed sideboard may contain at most %d cards (selected deck has %d)." % [Bo3StateStore.CONSTRUCTED_MAX_SIDEBOARD, sb_total], true)
 		return
 	if is_instance_valid(_socket):
-		_set_feedback("Locking Constructed deck & starting %srun..." % ("Bo3 " if _selected_bo3 else ""), false)
-		_socket.start_constructed_run(lines, sideboard_lines, _selected_bo3)
+		var is_gauntlet: bool = _selected_format == "gauntlet"
+		if is_gauntlet and _socket.has_method("start_ai_gauntlet_run"):
+			_set_feedback("Starting AI Practice Gauntlet (%s)..." % ("Bo3" if _selected_bo3 else "Bo1"), false)
+			_socket.start_ai_gauntlet_run(lines, sideboard_lines, _selected_bo3)
+		else:
+			_set_feedback("Locking Constructed deck & starting %srun..." % ("Bo3 " if _selected_bo3 else ""), false)
+			_socket.start_constructed_run(lines, sideboard_lines, _selected_bo3)
 
 func _on_open_deck_builder_pressed() -> void:
 	SFX.play(&"ui_confirm")

@@ -57,6 +57,10 @@ public final class RankedMatchmakingQueue {
         if (a == null || b == null || a.isSamePlayer(b)) {
             return false;
         }
+        if (com.visitor.game.CardFormatRules.normalize(a.cardFormat)
+                != com.visitor.game.CardFormatRules.normalize(b.cardFormat)) {
+            return false;
+        }
         int diff = Math.abs(a.mmr - b.mmr);
         int windowA = allowedWindowMmr(nowEpochMs - a.enqueuedAtEpochMs);
         int windowB = allowedWindowMmr(nowEpochMs - b.enqueuedAtEpochMs);

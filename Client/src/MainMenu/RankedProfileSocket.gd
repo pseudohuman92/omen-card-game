@@ -6,6 +6,7 @@ const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const StoreState = preload("res://src/Store/StoreState.gd")
 const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
 const AccountStateStore = preload("res://src/MainMenu/AccountStateStore.gd")
+const FormatModeStore = preload("res://src/MainMenu/FormatModeStore.gd")
 
 signal active_runs_received(active_runs, recent_completed)
 signal run_state_updated(run_dict, rejected, error_message)
@@ -19,32 +20,57 @@ signal private_draft_started(new_draft_proto)
 signal reconnect_available(reconnect_info)
 signal account_response_received(account_dict)
 signal logout_received(logout_dict)
+signal queue_cancelled(cancelled, game_type, status_message)
+signal sealed_pool_opened(pool_dict, rejected, error_message)
 
 func joinQueue(type):
-	var pending_run_id := RunStateStore.consume_pending_run_match_id()
+	var pending_run_id: String = RunStateStore.consume_pending_run_match_id()
 	if not pending_run_id.is_empty():
 		GS.gameType = type
 		return queue_run_match(pending_run_id)
-	if Bo3StateStore.is_bo3_game_type(type):
-		var cm = GS.ClientMessages.ClientMessage.new()
-		var jq = cm.new_joinQueue()
-		GS.gameType = type
-		jq.set_gameType(type)
-		if type == GS.Types.GameType.P2_BO3_DRAFT_GAME or type == GS.Types.GameType.AI_BO3_DRAFT_GAME:
-			jq.set_draftId(GS.draft_id)
-		for c in GS.game_decklist:
-			jq.add_decklist(str(c))
-		var sb := Bo3StateStore.get_game_sideboard()
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var jq = cm.new_joinQueue()
+	GS.gameType = type
+	FormatModeStore.set_active_queue_type(int(type))
+	jq.set_gameType(type)
+	jq.set_cardFormat(FormatModeStore.get_card_format_enum())
+	jq.set_aiDifficulty(FormatModeStore.get_ai_difficulty_enum())
+	if type == GS.Types.GameType.P2_DRAFT_GAME or type == GS.Types.GameType.AI_DRAFT_GAME \
+			or type == GS.Types.GameType.P2_BO3_DRAFT_GAME or type == GS.Types.GameType.AI_BO3_DRAFT_GAME:
+		jq.set_draftId(GS.draft_id)
+	if type == GS.Types.GameType.SEALED_BO1 or type == GS.Types.GameType.SEALED_BO3 \
+			or type == GS.Types.GameType.AI_SEALED_BO1 or type == GS.Types.GameType.AI_SEALED_BO3:
+		jq.set_sealedPoolId(FormatModeStore.get_sealed_pool_id())
+	if type == GS.Types.GameType.TUTORIAL:
+		jq.set_tutorialScenarioId(str(GS.get_meta("tutorial_scenario_id", "")))
+	for c in GS.game_decklist:
+		jq.add_decklist(str(c))
+	if Bo3StateStore.is_bo3_game_type(type) or type == GS.Types.GameType.SEALED_BO3 or type == GS.Types.GameType.AI_SEALED_BO3:
+		var sb: Array = Bo3StateStore.get_game_sideboard()
 		for c in sb:
 			jq.add_sideboard(str(c))
 		Bo3StateStore.set_registered_decks(GS.game_decklist, sb)
+	if type == GS.Types.GameType.AI_BO1_CONSTRUCTED or type == GS.Types.GameType.AI_BO3_CONSTRUCTED \
+			or type == GS.Types.GameType.AI_VS_AI:
+		for c in GS.ai_decklist:
+			jq.add_aiDecklist(str(c))
 		if type == GS.Types.GameType.AI_BO3_CONSTRUCTED:
-			for c in GS.ai_decklist:
-				jq.add_aiDecklist(str(c))
 			for c in Bo3StateStore.get_ai_sideboard():
 				jq.add_aiSideboard(str(c))
-		return send_message(cm)
-	return super.joinQueue(type)
+	return send_message(cm)
+
+func cancel_queue(game_type: int = 0):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_cancelQueue()
+	req.set_gameType(game_type)
+	return send_message(cm)
+
+func open_sealed_pool(card_format_enum: int = -1):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_openSealedPool()
+	var fmt: int = FormatModeStore.get_card_format_enum() if card_format_enum < 0 else card_format_enum
+	req.set_cardFormat(fmt)
+	return send_message(cm)
 
 func create_private_lobby(format_enum: int, best_of_three: bool, allow_spectators: bool,
 		decklist: Array = [], sideboard: Array = []):
@@ -109,18 +135,21 @@ func equip_cosmetic(item_id: String, target_card_id: String = ""):
 		req.set_targetCardId(target_card_id)
 	return send_message(cm)
 
-func start_constructed_run(decklist: Array, sideboard: Array = [], best_of_three: bool = false):
+func start_constructed_run(decklist: Array, sideboard: Array = [], best_of_three: bool = false, vs_ai: bool = false):
 	var cm = GS.ClientMessages.ClientMessage.new()
 	var req = cm.new_startRun()
-	req.set_format(GS.ClientMessages.RunFormat.RUN_FORMAT_CONSTRUCTED)
+	req.set_format(GS.ClientMessages.RunFormat.RUN_FORMAT_AI_GAUNTLET if vs_ai else GS.ClientMessages.RunFormat.RUN_FORMAT_CONSTRUCTED)
 	for entry in decklist:
 		req.add_decklist(str(entry))
 	for entry in sideboard:
 		req.add_sideboard(str(entry))
 	req.set_bestOfThree(best_of_three)
+	req.set_cardFormat(FormatModeStore.get_card_format_enum())
+	req.set_aiDifficulty(FormatModeStore.get_ai_difficulty_enum())
+	req.set_vsAi(vs_ai)
 	return send_message(cm)
 
-func start_draft_run(draft_id: String, decklist: Array, best_of_three: bool = false):
+func start_draft_run(draft_id: String, decklist: Array, best_of_three: bool = false, vs_ai: bool = false):
 	var cm = GS.ClientMessages.ClientMessage.new()
 	var req = cm.new_startRun()
 	req.set_format(GS.ClientMessages.RunFormat.RUN_FORMAT_DRAFT)
@@ -128,7 +157,27 @@ func start_draft_run(draft_id: String, decklist: Array, best_of_three: bool = fa
 	for entry in decklist:
 		req.add_decklist(str(entry))
 	req.set_bestOfThree(best_of_three)
+	req.set_cardFormat(FormatModeStore.get_card_format_enum())
+	req.set_aiDifficulty(FormatModeStore.get_ai_difficulty_enum())
+	req.set_vsAi(vs_ai)
 	return send_message(cm)
+
+func start_sealed_run(sealed_pool_id: String = "", decklist: Array = [], best_of_three: bool = false, vs_ai: bool = false):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_startRun()
+	req.set_format(GS.ClientMessages.RunFormat.RUN_FORMAT_SEALED)
+	if not sealed_pool_id.is_empty():
+		req.set_sealedPoolId(sealed_pool_id)
+	for entry in decklist:
+		req.add_decklist(str(entry))
+	req.set_bestOfThree(best_of_three)
+	req.set_cardFormat(FormatModeStore.get_card_format_enum())
+	req.set_aiDifficulty(FormatModeStore.get_ai_difficulty_enum())
+	req.set_vsAi(vs_ai)
+	return send_message(cm)
+
+func start_ai_gauntlet_run(decklist: Array, sideboard: Array = [], best_of_three: bool = false):
+	return start_constructed_run(decklist, sideboard, best_of_three, true)
 
 func queue_run_match(run_id: String):
 	var cm = GS.ClientMessages.ClientMessage.new()
@@ -283,6 +332,26 @@ func decode_proto_message(data):
 			GS.is_waiting = false
 			var equip := StoreState.apply_equip_response(probe.get_equipCosmeticResponse())
 			equip_cosmetic_received.emit(equip)
+			return
+		elif probe.has_cancelQueueResponse():
+			GS.is_waiting = false
+			var cq = probe.get_cancelQueueResponse()
+			var cancelled: bool = bool(cq.get_cancelled())
+			var gtype: int = int(cq.get_gameType())
+			var msg: String = str(cq.get_statusMessage())
+			if cancelled:
+				FormatModeStore.set_active_queue_type(0)
+			queue_cancelled.emit(cancelled, gtype, msg)
+			return
+		elif probe.has_sealedPoolResponse():
+			GS.is_waiting = false
+			var sp = probe.get_sealedPoolResponse()
+			var rejected: bool = bool(sp.get_rejected())
+			var err_msg: String = str(sp.get_errorMessage())
+			var pool_dict: Dictionary = {}
+			if not rejected and sp.get_pool() != null:
+				pool_dict = FormatModeStore.store_sealed_pool_from_proto(sp.get_pool())
+			sealed_pool_opened.emit(pool_dict, rejected, err_msg)
 			return
 	return super.decode_proto_message(data)
 

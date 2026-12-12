@@ -41,7 +41,25 @@ enum GameType {
     AI_BO3_CONSTRUCTED = 10;
     P2_BO3_DRAFT_GAME = 11;
     AI_BO3_DRAFT_GAME = 12;
+    SEALED_BO1 = 13;
+    SEALED_BO3 = 14;
+    AI_SEALED_BO1 = 15;
+    AI_SEALED_BO3 = 16;
 }
+
+enum CardFormat {
+    CARD_FORMAT_UNSPECIFIED = 0;
+    CARD_FORMAT_EXPANDED_ALL = 1;
+    CARD_FORMAT_SET1_STANDARD = 2;
+}
+
+enum AiDifficulty {
+    AI_DIFFICULTY_UNSPECIFIED = 0;
+    AI_DIFFICULTY_NOVICE = 1;
+    AI_DIFFICULTY_STANDARD = 2;
+    AI_DIFFICULTY_TACTICAL = 3;
+}
+
  
 message Table
 {
@@ -427,6 +445,7 @@ message DraftState {
     bool auto_picked = 8;
     int32 round_number = 9;
     int32 pick_in_round = 10;
+    CardFormat cardFormat = 11;
 }
 
 enum RankLadder {
@@ -463,6 +482,8 @@ enum RunFormat {
     RUN_FORMAT_UNSPECIFIED = 0;
     RUN_FORMAT_CONSTRUCTED = 1;
     RUN_FORMAT_DRAFT = 2;
+    RUN_FORMAT_SEALED = 3;
+    RUN_FORMAT_AI_GAUNTLET = 4;
 }
 
 enum RunStatus {
@@ -492,6 +513,17 @@ message RunStateP {
     string sourceDraftId = 16;
     repeated string sideboard = 17;
     bool bestOfThree = 18;
+    CardFormat cardFormat = 19;
+    AiDifficulty aiDifficulty = 20;
+    bool vsAi = 21;
+}
+
+message SealedPoolP {
+    string poolId = 1;
+    CardFormat cardFormat = 2;
+    repeated string poolCards = 3;
+    int64 seed = 4;
+    int64 createdAtEpochMs = 5;
 }
 
 enum SeriesPhase {
@@ -620,5 +652,6 @@ message PrivateLobbyStateP {
     int64 expires_at_epoch_ms = 10;
     string error_message = 11;
     bool is_host = 12;
+    CardFormat card_format = 13;
 }
 
