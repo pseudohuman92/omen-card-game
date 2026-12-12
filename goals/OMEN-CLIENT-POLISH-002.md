@@ -16,6 +16,7 @@
   - `Server/src/main/java/com/visitor/sets/`
   - `Server/src/test/java/com/visitor/`
   - `Client/assets/card-components/`
+  - `Client/assets/shaders/`
   - `Client/src/Cards/`
   - `Client/src/GameBoard/`
   - `Client/src/GlobalScripts/`
@@ -24,11 +25,11 @@
   - `Client/tests/`
   - `Scripts/client_asset_audit.py`
   - `goals/OMEN-CLIENT-POLISH-002.md`
-- **Conflicts With (Serialize):** Any goal editing `Client/src/{Cards,GameBoard}/`, `Client/assets/card-components/`, `Server/src/main/java/com/visitor/{server,card,game}/`, or `Guides/omen_cards.json`.
+- **Conflicts With (Serialize):** Any goal editing `Client/src/{Cards,GameBoard}/`, `Client/assets/{card-components,shaders}/`, `Server/src/main/java/com/visitor/{server,card,game}/`, or `Guides/omen_cards.json`.
 
 ## Scope & Standing Invariants
 
-Resolve all 11 live-playtest visual, iconography, terminology, and connection-stability items in one cohesive P1 vertical slice:
+Resolve all 15 live-playtest visual, iconography, shader, terminology, and connection-stability items in one cohesive P1 vertical slice:
 
 1. **Prevent WebSocket Disconnection Due to Idleness (`Server/` + `Client/`):**
    - Implement periodic WebSocket heartbeat/ping-pong keepalive across `GeneralEndpoint`, `GameEndpoint`, `DraftEndpoint`, `SpectatorEndpoint`, `SocketTransport.gd`, `GameSocket.gd`, and `RankedProfileSocket.gd`, plus generous Jetty idle-timeout configuration (`setMaxIdleTimeout`), ensuring idle clients in menus, DeckBuilder, Draft, or long turns never disconnect from Jetty or reverse-proxy idle timeouts.
@@ -57,11 +58,15 @@ Resolve all 11 live-playtest visual, iconography, terminology, and connection-st
     - Replace the overly subtle playable-card border highlight with a bold, bright, high-contrast **luminous outline / outer glow** (e.g., vibrant electric cyan-white or bright radiant gold with wider border thickness & subtle pulse respecting Reduced Motion) so playable/activatable cards in hand and play pop unmistakably at a glance across all 5 factions and all 7 themes.
 13. **Remove `'Knowledge'` Text from Player Info Displays (`Client/src/GameBoard/`):**
     - Remove the redundant `'Knowledge'` text label from player/opponent information panels (`InformationPanel.gd` / `EnergyDisplay` / `GameBoard.tscn`), letting the faction Knowledge pip icons and counts speak cleanly for themselves without cluttering the HUD.
+14. **Rework 3D Parallax Effect to Make Foreground Objects Pop Outward (`Client/assets/shaders/card_parallax.gdshader` & `Client/src/Cards/ParallaxController.gd`):**
+    - Eliminate the recessed, distorted look of the current 3D parallax shader. Rework `card_parallax.gdshader` and `ParallaxController.gd` so the card's focal/foreground subject **pops forward toward the viewer** (positive outward foreground layer parallax + crisp depth separation shadow behind the foreground subject + subtle specular rim light + clean overscan/UV clamping with zero edge warping or perspective distortion), keeping WebGL2 compatibility and Reduced-Motion fallback intact, verified visually via `xvfb-run -a` screenshots at neutral and tilted angles.
+15. **Stretch Faction Card Border Assets to Act as True Outer Borders (`Client/src/Cards/` & `Client/assets/card-components/Borders/`):**
+    - Fix faction/hybrid card border rendering across `Card`, `CollectionCard`, `SquareCard`, and `CardPreview` so the border PNGs (`TextureRect` / `NinePatchRect` anchors, `stretch_mode`, and transparent outer margin cropping if needed) stretch flush to the **outer perimeter of the card frame** instead of sitting inset inside the card artwork. Verify across portrait (`Card`, `CollectionCard`, `CardPreview`) and square (`SquareCard`) layouts via `xvfb-run -a` screenshots.
 
 ## Acceptance Criteria
 
 - [ ] Idle WebSocket keepalive prevents spurious idle disconnects across all endpoints (covered by JUnit + headless socket tests).
 - [ ] User-facing `"Void"` is renamed to `"Discard"` across UI, rules/card text, and logs; battlefield Deck pile displays the active OMEN card back; zero `'Cantrip Spell'` or `'Ritual Spell'` strings remain anywhere in Server, JSON, or Client (guarded by tests).
-- [ ] Enlarged Knowledge icons, newly generated high-contrast distinct Keyword icons, high-visibility Attack icon, and ornate neutral Essence cost frame pass `Scripts/client_asset_audit.py` and visually pop in `xvfb-run -a` screenshots.
+- [ ] Enlarged Knowledge icons, newly generated high-contrast distinct Keyword icons, high-visibility Attack icon, ornate neutral Essence cost frame, flush-stretched outer faction card borders, and reworked pop-out 3D Parallax shader pass `Scripts/client_asset_audit.py` and look crisp and undistorted in `xvfb-run -a` screenshots.
 - [ ] Left-corner Studied icon, redundant in-text keyword suppression, removed `'Auto:On'` button (always-on autopass), slight non-overlapping depleted card rotation, high-visibility playable card border glow, and removed `'Knowledge'` text on player info displays all pass headless regressions and `xvfb-run -a` inspection.
 - [ ] Full local verification passes (`Server` Maven, Client `11/11` headless suites, `integration:full` `--port 0`, `client_asset_audit.py`, `artwork_audit.py --strict`, and Python suites).

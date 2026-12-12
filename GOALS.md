@@ -7,7 +7,7 @@
 - **Waves 0–9B (Complete):** 55+ goals merged on `main`, incl. Wave 8 (`ART-003` 139/139), Wave 9A (`RANK-001`, `RUNS-001`, `BO3-001`), and Wave 9B (`EMOTES-001`, `CARD-VARIANTS-001`, `STORE-001`, `SOCIAL-001`, `INFRA-001` `b610a80`).
 - **Wave 10 — Live Playability & Ops (5/5 Complete):** `WEB-003`, `DOCS-003`, `COHERENCE-001`, `VISUAL-FIXES-001`, `OPS-001` (`1cdb425`) done!
 - **Wave 11 — Craft, Card Parity, Art, Core UX & Visual Audit (8/8 Complete):** `UI-ASSETS-001`, `ENGINE-005`, `ART-005`, `TEXTLESS-001`, `DECK-UX-001`, `QA-005`, `BOARD-UX-001`, `VISUAL-QA-001` (`da23b09`) done!
-- **Wave 12 — Modes, Playtest Polish, History, Lore, Balance & Concepts:** **Active:** `MODES-001` → `CLIENT-POLISH-002` (11 playtest/icon/Discard/keepalive fixes) → `HISTORY-001` → `LORE-007` ∥ `BALANCE-003` → `FACTION-006` → `ALT-ART-STYLES-001`.
+- **Wave 12 — Modes, Playtest Polish, History, Lore, Balance & Concepts:** **Active:** `MODES-001` → `CLIENT-POLISH-002` (15 playtest/icon/border/parallax/keepalive fixes) → `HISTORY-001` → `LORE-007` ∥ `BALANCE-003` → `FACTION-006` → `ALT-ART-STYLES-001`.
 - **Wave 13 — Auth, Progression, Boosters, Battle Pass, Social & Puzzles:** `AUTH-UI-001` → `PROGRESSION-001` → `BOOSTER-OPENING-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`.
 - **Wave 14 — Accessibility, Localization, Release Gate & Online Toolchain:** `A11Y-001` → `I18N-001` → `CLIENT-PACKAGING-001` (exports, >25 MB trim, final visual sweep) → `INFRA-002` (Jetty 12/Jakarta, Java 21, Protobuf plugin, JUnit 5).
 
@@ -16,7 +16,7 @@
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
 | `OMEN-MODES-001` | P1 | **W12A Active** — Expanded default, 6×10 Sealed, `CancelQueue`, Bo3/Set 2 AI & activated/triggered stack rule audit | `SET-001`, `BO3-001`, `RUNS-001`, `VISUAL-QA-001` (done) | [MODES-001](goals/OMEN-MODES-001.md) |
-| `OMEN-CLIENT-POLISH-002` | P1 | **W12B Next** — 12 live-playtest fixes (idle keepalive, Void→Discard + deck back, Cantrip/Ritual fix, larger Knowledge/distinct Keyword/Attack icons, neutral ornate Essence frame, left Studied, keyword dedup, always-on autopass, depleted rotation, bright playable border) | `ART-005`, `VISUAL-QA-001` (done), `MODES-001` | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
+| `OMEN-CLIENT-POLISH-002` | P1 | **W12B Next** — 15 live-playtest fixes (keepalive, Void→Discard + deck back, Cantrip/Ritual, icons, neutral Essence frame, left Studied, keyword dedup, autopass, depleted tilt, playable glow, no Knowledge label, pop-out 3D parallax, flush outer card borders) | `ART-005`, `VISUAL-QA-001` (done), `MODES-001` | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
 | `OMEN-HISTORY-001` | P1 | **W12C** — cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001` (done), `DECK-UX-001`, `MODES-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
 | `OMEN-LORE-007` | P2 | **W12D (∥ BALANCE-003)** — glossary, Set 2 arc & Codex | `LORE-006`, `SET-001` (done), `HISTORY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
 | `OMEN-BALANCE-003` | P2 | **W12D (∥ LORE-007)** — 272-card/Draft/Bo3 balance sim audit | `MODES-001`, `ENGINE-005` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
