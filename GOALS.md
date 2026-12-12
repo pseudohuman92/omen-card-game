@@ -21,7 +21,7 @@
 | `OMEN-LORE-007` | P2 | **W12C (∥ BALANCE-003)** — glossary, Set 2 arc & Codex | `LORE-006`, `SET-001` (done), `HISTORY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
 | `OMEN-BALANCE-003` | P2 | **W12C (∥ LORE-007)** — 272-card/Draft/Bo3 balance sim audit | `MODES-001`, `ENGINE-005` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
 | `OMEN-FACTION-006` | P2 | **W12D (Design Gate)** — 6th faction (fantasy/supernatural races): lore, example art & mechanical identity | `LORE-007`, `BALANCE-003` | [FACTION-006](goals/OMEN-FACTION-006.md) |
-| `OMEN-ALT-ART-STYLES-001` | P2 | **W12D** — 12–15 alternate card art styles with generated examples & committed PDF lookbook | `ART-005`, `TEXTLESS-001` (done), `LORE-007` | [ALT-ART-001](goals/OMEN-ALT-ART-STYLES-001.md) |
+| `OMEN-ALT-ART-STYLES-001` | P2 | **W12D** — 16–18 distinct alt-art styles PDF + purchasable cosmetics catalog PDF (with examples) | `ART-005`, `TEXTLESS-001` (done), `LORE-007` | [ALT-ART-001](goals/OMEN-ALT-ART-STYLES-001.md) |
 | `OMEN-PROGRESSION-001` | P2 | **W13A** — quests, achievements, leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `HISTORY-001`, `BOARD-UX-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
 | `OMEN-BOOSTER-OPENING-001` | P2 | **W13B** — set-specific cosmetic booster screen, tear anim & 5 unowned alt-art/foil reveals | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `PROGRESSION-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
 | `OMEN-BATTLE-PASS-001` | P2 | **W13C** — seasonal cosmetics-only Battle Pass (Free/Premium, XP, wildcards, boosters & variants) | `PROGRESSION-001`, `BOOSTER-OPENING-001` | [BATTLE-PASS-001](goals/OMEN-BATTLE-PASS-001.md) |
