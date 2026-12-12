@@ -21,7 +21,7 @@
 | `OMEN-ART-005` | P1 | **W11B** — UI/cosmetic art pack, remove placeholders (black fallback) & 74→`750×1050` | `ART-003`, `VARIANTS-001`, `STORE-001` (done), `UI-ASSETS-001` | [ART-005](goals/OMEN-ART-005.md) |
 | `OMEN-TEXTLESS-VARIANTS-001` | P2 | **W11B** — full-art textless & 3D parallax card cosmetic variants | `VARIANTS-001`, `STORE-001` (done), `ART-005` | [TEXTLESS-001](goals/OMEN-TEXTLESS-VARIANTS-001.md) |
 | `OMEN-DECK-UX-001` | P1 | **W11C** — in-game Deck Selection Screen (no OS dialog), 10–15 example decks, analytics & search | `UI-ASSETS-001`, `ART-005`, `TEXTLESS-001` | [DECK-UX-001](goals/OMEN-DECK-UX-001.md) |
-| `OMEN-BOARD-UX-001` | P1 | **W11C** — `x N` stacking, Void, Post-Game, slower card anim, mobile Autopass & onboarding | `UI-ASSETS-001`, `DECK-UX-001` | [BOARD-UX-001](goals/OMEN-BOARD-UX-001.md) |
+| `OMEN-BOARD-UX-001` | P1 | **W11C** — `x N` stacking, Void, Post-Game, slower anim, mobile Autopass/bigger hand & onboarding | `UI-ASSETS-001`, `DECK-UX-001` | [BOARD-UX-001](goals/OMEN-BOARD-UX-001.md) |
 | `OMEN-VISUAL-QA-001` | P1 | **W11D (∥ QA-005)** — full client screenshot audit, defect fixes & visual diff gate | `VISUAL-FIXES-001`, `UI-ASSETS-001`, `ART-005`, `TEXTLESS-001`, `DECK-UX-001`, `BOARD-UX-001` | [VISUAL-QA-001](goals/OMEN-VISUAL-QA-001.md) |
 | `OMEN-QA-005` | P2 | **W11D (∥ VISUAL-QA-001)** — Server 272-card fuzzer, soak & `test_impact.py` | `OPS-001`, `ENGINE-005` | [QA-005](goals/OMEN-QA-005.md) |
 | `OMEN-MODES-001` | P1 | **W12A** — Expanded default, 6×10 Sealed, `CancelQueue`, Bo3/Set 2 AI | `SET-001`, `BO3-001`, `RUNS-001` (done), `VISUAL-QA-001` | [MODES-001](goals/OMEN-MODES-001.md) |
