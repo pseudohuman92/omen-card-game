@@ -1,7 +1,7 @@
 # Goal: OMEN-A11Y-001 — Accessibility, Full Keyboard/Gamepad Navigation & Adaptive Audio
 
 - **Goal ID:** `OMEN-A11Y-001`
-- **Status:** `Approved / Queued (Wave 15A — Accessibility, Keyboard/Gamepad & Adaptive Audio)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 14A — Parallel with INFRA-002)` (100% Client-only; zero Server overlap)
 - **Priority:** `P2`
 - **Branch:** `work/omen-a11y-001`
 - **Dependencies:** `OMEN-UI-ASSETS-001` (done), `OMEN-DECK-UX-001` (done), `OMEN-BOARD-UX-001` (done), `OMEN-CLIENT-POLISH-002`

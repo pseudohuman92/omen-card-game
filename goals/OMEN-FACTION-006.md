@@ -1,10 +1,10 @@
 # Goal: OMEN-FACTION-006 — Sixth Faction Design: Fantasy/Supernatural Races, Lore, Example Art & Mechanical Identity
 
 - **Goal ID:** `OMEN-FACTION-006`
-- **Status:** `Approved / Queued (Wave 14B — Design Gate: 6th Faction Proposal & Art)` (approved by user 2026-12-12)
+- **Status:** `Approved / Queued (Wave 12B — Parallel with CLIENT-POLISH-002 & BALANCE-003; Design Gate)` (Phase 1 proposal + example art stops at `FACTION-6-GATE` before mutating canon `Lore/`/`Guides/`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-faction-006`
-- **Dependencies:** `OMEN-LORE-007`, `OMEN-BALANCE-003`
+- **Dependencies:** `OMEN-ART-005` (done), `OMEN-MODES-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` (parent `generate_image` required for example faction art & emblem)
 - **Declared Write Prefixes:**
   - `Guides/docs/FACTION_006_DESIGN_PROPOSAL.md`

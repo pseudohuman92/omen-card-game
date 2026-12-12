@@ -1,7 +1,7 @@
 # Goal: OMEN-ALT-ART-STYLES-001 — Alternate Card Art Styles & Purchasable Cosmetics Lookbooks (Examples & PDFs)
 
 - **Goal ID:** `OMEN-ALT-ART-STYLES-001`
-- **Status:** `Approved / Queued (Wave 12B — Parallel with CLIENT-POLISH-002 & BALANCE-003)` (approved by user 2026-12-12)
+- **Status:** `In Progress (Wave 12A — Parallel with MODES-001)` (started 2026-12-12)
 - **Priority:** `P2`
 - **Branch:** `work/omen-alt-art-styles-001`
 - **Dependencies:** `OMEN-ART-005` (done), `OMEN-TEXTLESS-VARIANTS-001` (done)

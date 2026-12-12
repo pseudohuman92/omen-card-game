@@ -1,7 +1,7 @@
 # Goal: OMEN-INFRA-002 — Online Major Toolchain Migration: Jetty 12 EE10 (Jakarta), Java 21 LTS, Protobuf Plugin & JUnit 5
 
 - **Goal ID:** `OMEN-INFRA-002`
-- **Status:** `Approved / Queued (Wave 15D — Online Toolchain Migration)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 14A — Parallel with A11Y-001; Online Toolchain)` (100% Server-only; zero Client overlap)
 - **Priority:** `P3`
 - **Branch:** `work/omen-infra-002`
 - **Dependencies:** `OMEN-INFRA-001` (done), `OMEN-ENGINE-005` (done)

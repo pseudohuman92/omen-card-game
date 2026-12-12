@@ -1,7 +1,7 @@
 # Goal: OMEN-LORE-007 — Lore Coherence, Set 2 Narrative Arc, In-World Vignettes & In-Client Codex
 
 - **Goal ID:** `OMEN-LORE-007`
-- **Status:** `Approved / Queued (Wave 14A — Lore Codex, Glossary & Set 2 Arc)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 13A — Parallel with BOOSTER-OPENING-001)` (zero Store/DeckBuilder/proto overlap)
 - **Priority:** `P2`
 - **Branch:** `work/omen-lore-007`
 - **Dependencies:** `OMEN-LORE-006` (done), `OMEN-SET-001` (done), `OMEN-NET-TERMINOLOGY-001`

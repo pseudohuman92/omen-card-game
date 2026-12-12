@@ -1,7 +1,7 @@
 # Goal: OMEN-BOOSTER-OPENING-001 — Cosmetic Booster Pack Opening Screen & Reveal Animation
 
 - **Goal ID:** `OMEN-BOOSTER-OPENING-001`
-- **Status:** `Approved / Queued (Wave 13A — Cosmetic Boosters & Bulk Apply)` (approved by user 2026-12-12)
+- **Status:** `Approved / Queued (Wave 13A — Parallel with LORE-007)` (launched from Store & DeckBuilder; zero MainMenu/Lore overlap)
 - **Priority:** `P2`
 - **Branch:** `work/omen-booster-opening-001`
 - **Dependencies:** `OMEN-STORE-001` (done), `OMEN-CARD-VARIANTS-001` (done), `OMEN-TEXTLESS-VARIANTS-001` (done), `OMEN-UI-ASSETS-001` (done), `OMEN-HISTORY-001`
@@ -16,7 +16,6 @@
   - `Client/src/proto/`
   - `Client/src/Store/`
   - `Client/src/DeckBuilder/`
-  - `Client/src/MainMenu/`
   - `Client/src/GlobalScripts/`
   - `Client/assets/ui/`
   - `Client/tests/`
