@@ -1,16 +1,16 @@
 # Goal: OMEN-LORE-007 — Lore Coherence, Set 2 Narrative Arc, In-World Vignettes & In-Client Codex
 
 - **Goal ID:** `OMEN-LORE-007`
-- **Status:** `Approved / Queued (Wave 11A)` (Lore gate approved by user 2026-12-11: rename `base.ResearchLaboratory` display name `"Predictive Research Lab"` → `"Predictive Telemetry Lab"`, reconcile `Lore/glossary.md` to exact catalog subtypes & consolidate cleanly where appropriate, canonize Set 2 *Borderlands Escalation* arc, historical legends, and 5–10 in-world vignettes)
+- **Status:** `Approved / Queued (Wave 12C — Parallel with BALANCE-003)` (Lore gate approved by user 2026-12-11: rename `base.ResearchLaboratory` display name `"Predictive Research Lab"` → `"Predictive Telemetry Lab"`, reconcile `Lore/glossary.md` to exact catalog subtypes & consolidate cleanly where appropriate, canonize Set 2 *Borderlands Escalation* arc, historical legends, and 5–10 in-world vignettes)
 - **Priority:** `P2`
 - **Branch:** `work/omen-lore-007`
-- **Dependencies:** `OMEN-LORE-006` (done), `OMEN-SET-001` (done)
+- **Dependencies:** `OMEN-LORE-006` (done), `OMEN-SET-001` (done), `OMEN-HISTORY-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Lore/`
   - `Guides/omen_cards.json`
   - `Server/src/main/java/com/visitor/sets/base/ResearchLaboratory.java`
-  - `Server/src/test/java/com/visitor/`
+  - `Server/src/test/java/com/visitor/card/`
   - `Card Art/base/`
   - `Client/src/Codex/`
   - `Client/src/MainMenu/`

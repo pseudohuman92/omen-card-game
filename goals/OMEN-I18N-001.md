@@ -1,7 +1,7 @@
 # Goal: OMEN-I18N-001 — Localization & Internationalization Foundation
 
 - **Goal ID:** `OMEN-I18N-001`
-- **Status:** `Approved / Queued (Wave 12B)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 14B)` (approved by user 2026-12-11)
 - **Priority:** `P3`
 - **Branch:** `work/omen-i18n-001`
 - **Dependencies:** `OMEN-CLIENT-UX-002`, `OMEN-A11Y-001`

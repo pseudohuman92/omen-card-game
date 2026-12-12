@@ -1,10 +1,10 @@
 # Goal: OMEN-MODES-001 — Runtime Set 2 Formats, 6-Pack Sealed, `CancelQueue` & Upgraded AI
 
 - **Goal ID:** `OMEN-MODES-001`
-- **Status:** `Approved / Queued (Wave 11B)` (rules/design gate approved by user 2026-12-11: **Expanded Set 1+2 default format** with Set 1 Standard selectable toggle; **6-Pack Sealed = 6 × 10-card packs [60-card pool, guaranteed color/Tome collation, 30–40 card deck, remaining pool as sideboard]** playable Bo1/Bo3 and 7W/3L Sealed Run)
+- **Status:** `Approved / Queued (Wave 12A)` (rules/design gate approved by user 2026-12-11: **Expanded Set 1+2 default format** with Set 1 Standard selectable toggle; **6-Pack Sealed = 6 × 10-card packs [60-card pool, guaranteed color/Tome collation, 30–40 card deck, remaining pool as sideboard]** playable Bo1/Bo3 and 7W/3L Sealed Run)
 - **Priority:** `P1`
 - **Branch:** `work/omen-modes-001`
-- **Dependencies:** `OMEN-SET-001` (done), `OMEN-BO3-001` (done), `OMEN-RUNS-001` (done)
+- **Dependencies:** `OMEN-SET-001` (done), `OMEN-BO3-001` (done), `OMEN-RUNS-001` (done), `OMEN-VISUAL-QA-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Guides/docs/SEALED_AND_FORMATS_DESIGN.md`

@@ -1,10 +1,10 @@
 # Goal: OMEN-TEXTLESS-VARIANTS-001 — Full-Art Textless Card Cosmetic Variants
 
 - **Goal ID:** `OMEN-TEXTLESS-VARIANTS-001`
-- **Status:** `Approved / Queued (Wave 11–12)` (requested & approved by user 2026-12-11)
-- **Priority:** `P3`
+- **Status:** `Approved / Queued (Wave 11B)` (requested & approved by user 2026-12-11)
+- **Priority:** `P2`
 - **Branch:** `work/omen-textless-variants-001`
-- **Dependencies:** `OMEN-CARD-VARIANTS-001` (done), `OMEN-STORE-001` (done)
+- **Dependencies:** `OMEN-CARD-VARIANTS-001` (done), `OMEN-STORE-001` (done), `OMEN-ART-005`
 - **Recommended Quota Track:** `Orchestrator (Pro)`
 - **Declared Write Prefixes:**
   - `Server/src/main/proto/`

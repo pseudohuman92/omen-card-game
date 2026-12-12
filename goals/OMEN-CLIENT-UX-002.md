@@ -1,10 +1,10 @@
 # Goal: OMEN-CLIENT-UX-002 — Deck Analytics, Deep Search, Void Viewer, Post-Game Summary & Onboarding
 
 - **Goal ID:** `OMEN-CLIENT-UX-002`
-- **Status:** `Approved / Queued (Wave 11B)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 13A)` (approved by user 2026-12-11)
 - **Priority:** `P1`
 - **Branch:** `work/omen-client-ux-002`
-- **Dependencies:** `OMEN-COHERENCE-001`, `OMEN-BO3-001` (done), `OMEN-RUNS-001` (done)
+- **Dependencies:** `OMEN-COHERENCE-001`, `OMEN-UI-ASSETS-001`, `OMEN-BO3-001` (done), `OMEN-RUNS-001` (done)
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Client/src/DeckBuilder/`

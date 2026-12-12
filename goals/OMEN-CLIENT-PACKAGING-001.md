@@ -1,10 +1,10 @@
 # Goal: OMEN-CLIENT-PACKAGING-001 — Export Preset Fixes, Web/Mobile Ergonomics & 27.3 MB Asset Slimming
 
 - **Goal ID:** `OMEN-CLIENT-PACKAGING-001`
-- **Status:** `Approved / Queued (Wave 12B)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 14C — Final Release Gate)` (approved by user 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-client-packaging-001`
-- **Dependencies:** `OMEN-ART-005`, `OMEN-CLIENT-UX-002`
+- **Dependencies:** `OMEN-ART-005`, `OMEN-VISUAL-QA-001`, `OMEN-CLIENT-UX-002`, `OMEN-A11Y-001`, `OMEN-I18N-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Client/export_presets.cfg`
@@ -21,12 +21,12 @@
 
 ## Scope & Standing Invariants
 
-1. **Export Preset Integrity:** Fix `Client/export_presets.cfg` so all presets (Web, Windows, macOS, Linux, Android, iOS) unify `include_filter="*.deck,*.json"`, enable `html/experimental_virtual_keyboard=true` on Web, configure Mobile/Web compatibility renderer fallback cleanly, and synchronize one authoritative release version across `Server/pom.xml`, `Client/project.godot`, `export_presets.cfg`, and `desktop-exports.yml`.
-2. **Dead Asset & Script Pruning (~27.3 MB savings):** Safely audit and prune the 93 unreferenced fonts (`15.45 MB`), 6 unreferenced legacy `Visitor` card backs (`11.45 MB`), 16 legacy `Nameplates/Spell/*.png` (`386 KB`), and 4 dead `Client/src/` files (`Hover.gd`, `MouseDetector.gd`, `TurnArrow.gd`, `CardArtLoading.tscn`).
-3. **Export Validation Wiring:** Invoke `Scripts/validate_release_exports.py` in `desktop-exports.yml` and expand `desktop-native-smoke.yml` with graphical `xvfb-run` + Web preset checks (all `workflow_dispatch`-only, zero `upload-artifact`).
+1. **Export Preset Integrity & Web/itch.io Ergonomics:** Fix `Client/export_presets.cfg` so all presets (Web, Windows, macOS, Linux, Android, iOS) unify `include_filter="*.deck,*.json"`, enable `html/experimental_virtual_keyboard=true` on Web, configure Mobile/Web compatibility renderer fallback cleanly, and synchronize one authoritative release version across `Server/pom.xml`, `Client/project.godot`, `export_presets.cfg`, and `desktop-exports.yml`.
+2. **Dead Font, Back & Script Pruning (~27 MB savings):** Safely audit and prune the 93 unreferenced fonts (`15.45 MB`), 6 unreferenced legacy `Visitor` card backs (`11.45 MB`), and 4 dead `Client/src/` files (`Hover.gd`, `MouseDetector.gd`, `TurnArrow.gd`, `CardArtLoading.tscn`). *(Legacy `Card Art/test/`, `Spell` placeholders, and `Nameplates/Spell/` are already cleaned by `OMEN-ART-005`.)*
+3. **Final Release Validation & Visual Refresh:** Invoke `Scripts/validate_release_exports.py` in `desktop-exports.yml`, expand `desktop-native-smoke.yml` with graphical `xvfb-run` + Web preset checks (all `workflow_dispatch`-only, zero `upload-artifact`), and re-run `run_quiet_tests.py visual` covering all Wave 12–14 screens (`Codex`, `History/Replay`, `Analytics`, `Quests`, `Puzzles`, `A11Y`, `I18N`).
 
 ## Acceptance Criteria
 
-- [ ] Every preset in `Client/export_presets.cfg` passes `Scripts/validate_release_exports.py` with `*.deck,*.json`, mobile virtual keyboard enabled, and unified version metadata.
-- [ ] Confirmed dead fonts/backs/`Nameplates/Spell/` and 4 dead scripts removed (`>25 MB` reduction, `client_asset_audit.py` clean).
-- [ ] Full Client headless + `xvfb-run -a`, Server, and Python verification suites pass locally.
+- [ ] Every preset in `Client/export_presets.cfg` passes `Scripts/validate_release_exports.py` with `*.deck,*.json`, Web virtual keyboard enabled, and unified version metadata.
+- [ ] Confirmed dead fonts, legacy card backs, and 4 dead scripts removed (`>25 MB` reduction, `client_asset_audit.py` clean).
+- [ ] Final `run_quiet_tests.py visual` sweep, Client headless suites, Server, and Python verification suites pass locally.

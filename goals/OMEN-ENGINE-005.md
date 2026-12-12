@@ -1,10 +1,10 @@
 # Goal: OMEN-ENGINE-005 — Full Set 2 & Set 1 Card DSL Migration & Legacy Container Retirement
 
 - **Goal ID:** `OMEN-ENGINE-005`
-- **Status:** `Approved / Queued (Wave 12B)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 11A — Parallel with UI-ASSETS-001)` (approved by user 2026-12-11)
 - **Priority:** `P3`
 - **Branch:** `work/omen-engine-005`
-- **Dependencies:** `OMEN-ENGINE-003` (done), `OMEN-INFRA-001`
+- **Dependencies:** `OMEN-ENGINE-003` (done), `OMEN-INFRA-001`, `OMEN-OPS-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Server/src/main/java/com/visitor/sets/`

@@ -1,10 +1,10 @@
 # Goal: OMEN-ART-005 — OMEN UI/Cosmetic Art Pack, Token/Placeholder Cleanup & Final 74-Card 750×1050 Polish
 
 - **Goal ID:** `OMEN-ART-005`
-- **Status:** `Approved / Queued (Wave 10A–11)` (scope approved by user 2026-12-11: full UI/Cosmetic Art Pack + token/placeholder/test cleanup + ALL 74 remaining sub-750×1050 cards [6 `<700px` + 68 `700×980`] standardized to `750×1050` Dark Low Fantasy PNGs)
-- **Priority:** `P2`
+- **Status:** `Approved / Queued (Wave 11B)` (scope approved by user 2026-12-11: full UI/Cosmetic Art Pack + token/placeholder/test/`Nameplates/Spell/` cleanup + ALL 74 remaining sub-750×1050 cards [6 `<700px` + 68 `700×980`] standardized to `750×1050` Dark Low Fantasy PNGs)
+- **Priority:** `P1`
 - **Branch:** `work/omen-art-005`
-- **Dependencies:** `OMEN-ART-003` (done), `OMEN-CARD-VARIANTS-001`, `OMEN-STORE-001`
+- **Dependencies:** `OMEN-ART-003` (done), `OMEN-CARD-VARIANTS-001` (done), `OMEN-STORE-001` (done), `OMEN-UI-ASSETS-001`
 - **Recommended Quota Track:** `Orchestrator (Neon Medium -> Hydrogen Medium)` (parent `generate_image` required)
 - **Declared Write Prefixes:**
   - `Card Art/`
