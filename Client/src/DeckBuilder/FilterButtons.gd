@@ -49,8 +49,20 @@ func asset_filter(card):
 
 
 
+const PRESSED_DIM_MODULATE := Color(0.42, 0.44, 0.46, 0.60)
+
+func _ready() -> void:
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var border_panel := find_child("Panel") as Control
+	if is_instance_valid(border_panel):
+		border_panel.visible = false
+	modulate = PRESSED_DIM_MODULATE if button_pressed else Color.WHITE
+
 func _on_toggled(toggled_on):
 	var coll = find_parent("MainContainer").find_child("Collection")
+	var border_panel := find_child("Panel") as Control
+	if is_instance_valid(border_panel):
+		border_panel.visible = false
 	if toggled_on:
 		match name:
 			"C":
@@ -75,7 +87,7 @@ func _on_toggled(toggled_on):
 				coll.filters.append(asset_filter)
 			"Tome":
 				coll.filters.append(tome_filter)
-		find_child("Panel").set_visible(true)
+		modulate = PRESSED_DIM_MODULATE
 	else:
 		match name:
 			"C":
@@ -100,6 +112,6 @@ func _on_toggled(toggled_on):
 				coll.filters.erase(asset_filter)
 			"Tome":
 				coll.filters.erase(tome_filter)
-		find_child("Panel").set_visible(false)
+		modulate = Color.WHITE
 	coll.page = 0
 	coll.populate()

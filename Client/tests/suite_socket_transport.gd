@@ -260,10 +260,12 @@ static func _check_unparented_decision_dialogs(ctx):
 		c2.set_name("Data Sift")
 		client.decode_proto_message(fc_msg.to_bytes())
 		ctx.expect(is_instance_valid(client._forecast_dialog) and client._forecast_dialog.is_inside_tree(),
-			"Unparented RankedGameSocket mounts Forecast dialog in SceneTree root")
+			"Unparented RankedGameSocket mounts visual ForecastModal in SceneTree root")
 		if is_instance_valid(client._forecast_dialog):
-			ctx.expect(not client._forecast_dialog.get_cancel_button().visible,
-				"Forecast dialog hides Cancel button to avoid accidental softlock")
+			ctx.expect(client._forecast_dialog.find_child("TopZone", true, false) != null
+				and client._forecast_dialog.find_child("BottomZone", true, false) != null
+				and client._forecast_dialog.find_child("ConfirmForecastButton", true, false) != null,
+				"ForecastModal renders TopZone, BottomZone, and ConfirmForecastButton")
 			client._forecast_dialog.confirmed.emit()
 		for _i in range(100):
 			remote.poll()

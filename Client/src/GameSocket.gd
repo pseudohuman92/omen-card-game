@@ -19,7 +19,7 @@ var _last_revision: int = 0
 var _resync_in_flight: bool = false
 var _latest_state = null
 var _optional_choice_dialog: ConfirmationDialog
-var _forecast_dialog: ConfirmationDialog
+var _forecast_dialog: Node
 
 signal update_game_state(new_state)
 signal game_ended(win)
@@ -291,11 +291,14 @@ func _resolve_scene_tree() -> SceneTree:
 		return main_loop as SceneTree
 	return null
 
-func _dismiss_dialog(dialog: Window) -> void:
+func _dismiss_dialog(dialog: Node) -> void:
 	if not is_instance_valid(dialog):
 		return
-	dialog.exclusive = false
-	dialog.hide()
+	if dialog is Window:
+		dialog.exclusive = false
+		dialog.hide()
+	elif dialog is CanvasLayer:
+		dialog.visible = false
 	dialog.queue_free()
 
 func _show_optional_replacement_choice(request):
@@ -346,92 +349,11 @@ func _show_forecast_decision(request):
 	if tree == null or tree.root == null:
 		_fail("Cannot display Forecast decision without an active scene tree.")
 		return
-	var top_cards: Array = []
+	var cards: Array = []
 	for card in request.get_cardsToOrder():
-		top_cards.append(card)
-	var bottom_cards: Array = []
-	var dialog = ConfirmationDialog.new()
-	_forecast_dialog = dialog
-	dialog.title = "Forecast"
-	dialog.dialog_text = ""
-	dialog.ok_button_text = "Confirm Order"
-	dialog.get_cancel_button().hide()
-	dialog.min_size = Vector2i(540, 440)
-	var layout = VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 6)
-	dialog.add_child(layout)
-	var prompt_label = Label.new()
-	prompt_label.text = "Order cards on top; move any cards to the bottom."
-	layout.add_child(prompt_label)
-	var top_label = Label.new()
-	top_label.text = "Top (first card is drawn next)"
-	layout.add_child(top_label)
-	var top_list = ItemList.new()
-	top_list.custom_minimum_size = Vector2(480, 115)
-	layout.add_child(top_list)
-	var bottom_label = Label.new()
-	bottom_label.text = "Bottom (in listed order)"
-	layout.add_child(bottom_label)
-	var bottom_list = ItemList.new()
-	bottom_list.custom_minimum_size = Vector2(480, 115)
-	layout.add_child(bottom_list)
-	top_list.item_selected.connect(func(_idx): bottom_list.deselect_all())
-	bottom_list.item_selected.connect(func(_idx): top_list.deselect_all())
-	var actions = HBoxContainer.new()
-	layout.add_child(actions)
-	var redraw = func():
-		top_list.clear()
-		bottom_list.clear()
-		for card in top_cards:
-			top_list.add_item(card.get_name())
-		for card in bottom_cards:
-			bottom_list.add_item(card.get_name())
-	var to_bottom = Button.new()
-	to_bottom.text = "Move to bottom"
-	actions.add_child(to_bottom)
-	to_bottom.pressed.connect(func():
-		var selected = top_list.get_selected_items()
-		if selected.is_empty(): return
-		bottom_cards.append(top_cards.pop_at(selected[0]))
-		redraw.call()
-	)
-	var to_top = Button.new()
-	to_top.text = "Move to top"
-	actions.add_child(to_top)
-	to_top.pressed.connect(func():
-		var selected = bottom_list.get_selected_items()
-		if selected.is_empty(): return
-		top_cards.append(bottom_cards.pop_at(selected[0]))
-		redraw.call()
-	)
-	var up = Button.new()
-	up.text = "Up"
-	actions.add_child(up)
-	up.pressed.connect(func():
-		var items = top_cards if not top_list.get_selected_items().is_empty() else bottom_cards
-		var selected = top_list.get_selected_items() if items == top_cards else bottom_list.get_selected_items()
-		if selected.is_empty() or selected[0] == 0: return
-		var index = selected[0]
-		var item = items.pop_at(index)
-		items.insert(index - 1, item)
-		redraw.call()
-		if items == top_cards: top_list.select(index - 1)
-		else: bottom_list.select(index - 1)
-	)
-	var down = Button.new()
-	down.text = "Down"
-	actions.add_child(down)
-	down.pressed.connect(func():
-		var items = top_cards if not top_list.get_selected_items().is_empty() else bottom_cards
-		var selected = top_list.get_selected_items() if items == top_cards else bottom_list.get_selected_items()
-		if selected.is_empty() or selected[0] >= items.size() - 1: return
-		var index = selected[0]
-		var item = items.pop_at(index)
-		items.insert(index + 1, item)
-		redraw.call()
-		if items == top_cards: top_list.select(index + 1)
-		else: bottom_list.select(index + 1)
-	)
+		cards.append(card)
+	var modal = preload("res://src/GameBoard/ForecastModal.gd").new()
+	_forecast_dialog = modal
 	var submitted_state: Array = [false]
 	var submit_order = func():
 		if submitted_state[0]:
@@ -440,18 +362,19 @@ func _show_forecast_decision(request):
 		var response = GS.ClientGameMessages.ClientGameMessage.new()
 		var partition = response.new_orderCardsResponse()
 		partition.set_decisionId(request.get_decisionId())
-		for card in top_cards: partition.add_orderedCards(card.get_id())
-		for card in bottom_cards: partition.add_bottomCards(card.get_id())
+		for cid in modal.get_top_card_ids():
+			partition.add_orderedCards(cid)
+		for cid in modal.get_bottom_card_ids():
+			partition.add_bottomCards(cid)
 		send_message(response)
-		if _forecast_dialog == dialog:
+		if _forecast_dialog == modal:
 			_forecast_dialog = null
-		_dismiss_dialog(dialog)
-	dialog.confirmed.connect(submit_order)
-	# Forecast is mandatory on the server; closing via Esc/X submits the current order to prevent softlock.
-	dialog.canceled.connect(submit_order)
-	tree.root.add_child(dialog)
-	redraw.call()
-	dialog.popup_centered()
+		_dismiss_dialog(modal)
+	modal.confirmed.connect(submit_order)
+	# Forecast is mandatory on the server; closing via Esc submits the current order to prevent softlock.
+	modal.canceled.connect(submit_order)
+	tree.root.add_child(modal)
+	modal.setup(cards, str(request.get_decisionId()))
 
 func request_decision(kind, request):
 	GS.pending_decision = kind

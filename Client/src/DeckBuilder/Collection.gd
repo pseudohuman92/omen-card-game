@@ -7,7 +7,7 @@ const TouchInput = preload("res://src/Cards/TouchInput.gd")
 
 var page = 0
 var max_page = 0
-var card_count = 32
+var card_count = 8
 var filters = []
 var filter_text = ""
 var set_filter := "all"
@@ -60,10 +60,10 @@ func _turn_page_by_swipe(direction: int) -> void:
 		populate()
 
 func _update_grid_density():
-	# Reduce columns and cards per page at smaller window sizes.
-	var compact = get_window().size.x < 1600 or get_window().size.y < 900
-	var next_columns = 6 if compact else 8
-	var next_card_count = 18 if compact else 32
+	# Display larger, effortlessly readable cards: 4x2 (8 per page) on desktop, 3x2 (6) on narrow windows.
+	var compact = get_window().size.x < 1280 or get_window().size.y < 760
+	var next_columns = 3 if compact else 4
+	var next_card_count = 6 if compact else 8
 	if columns == next_columns and card_count == next_card_count:
 		return
 	columns = next_columns
@@ -112,7 +112,7 @@ func populate():
 	# Keep the final row at the same height as all other pages.
 	for i in range(card_count - visible_cards.size()):
 		var slot := Control.new()
-		slot.custom_minimum_size = Vector2(100, 140)
+		slot.custom_minimum_size = Vector2(180, 252)
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE

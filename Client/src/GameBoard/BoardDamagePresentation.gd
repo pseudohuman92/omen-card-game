@@ -111,7 +111,8 @@ static func play(event: Dictionary, find_view: Callable, flash: Callable, impact
 				MotionTokens.shake_control(vfx_host, panel, 5.0 if hp_loss > 0 else 3.0, 0.14)
 				if hp_loss >= 4 and vfx_host is Node2D:
 					MotionTokens.nudge_node2d(vfx_host, vfx_host as Node2D, 5.0, 0.15)
-			impact.call(event.source, panel)
+			if bool(event.get("animate_lunge", false)) and not str(event.get("source", "")).is_empty():
+				impact.call(event.source, panel)
 	else:
 		var target_view: Control = find_view.call(event.target)
 		if not is_instance_valid(target_view):
@@ -122,9 +123,10 @@ static func play(event: Dictionary, find_view: Callable, flash: Callable, impact
 		var health_after: int = int(event.get("health_after", 0))
 		_apply_unit_hit_vfx(vfx_host, vfx_overlay, target_view, flash,
 			health_after - health_before, shield_after - shield_before, shield_after)
-		var source_view: Control = find_view.call(event.source)
-		if is_instance_valid(source_view):
-			impact_at.call(source_view, target_view.get_global_rect().get_center(), 0.5)
+		if bool(event.get("animate_lunge", false)) and not str(event.get("source", "")).is_empty():
+			var source_view: Control = find_view.call(event.source)
+			if is_instance_valid(source_view):
+				impact_at.call(source_view, target_view.get_global_rect().get_center(), 0.5)
 
 static func _apply_unit_hit_vfx(vfx_host: Node, vfx_overlay: Control, target_view: Control, flash: Callable, hp_delta: int, shield_delta: int, shield_after: int) -> void:
 	if not is_instance_valid(target_view):

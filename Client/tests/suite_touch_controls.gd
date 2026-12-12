@@ -531,9 +531,8 @@ static func run(ctx) -> void:
 	await ctx.get_tree().process_frame
 	await ctx.get_tree().process_frame
 	var ddb_row = ddb._deck_rows["base.DraftUnit00"]
-	ctx.expect(ddb_row.minus_button.custom_minimum_size.x >= 44.0 and ddb_row.minus_button.custom_minimum_size.y >= 44.0
-		and ddb_row.plus_button.custom_minimum_size.x >= 44.0 and ddb_row.plus_button.custom_minimum_size.y >= 44.0,
-		"Draft DeckBuilder +/- buttons meet 44x44 mobile touch target size")
+	ctx.expect(ddb_row.minus_button == null and ddb_row.plus_button == null and ddb_row.custom_minimum_size.y >= 44.0,
+		"Draft DeckBuilder row omits +/- buttons while meeting 44px mobile touch target height")
 	ddb._change_quantity("base.DraftUnit00", -1)
 	var draft_collection := ddb.find_child("Collection", true, false) as GridContainer
 	var first_tile = draft_collection.get_child(0)

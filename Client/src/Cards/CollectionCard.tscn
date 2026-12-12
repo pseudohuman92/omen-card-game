@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://src/Cards/CollectionCard.gd" id="2_collection"]
 
 [node name="Card" instance=ExtResource("1_card")]
-custom_minimum_size = Vector2(100, 140)
+custom_minimum_size = Vector2(180, 252)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("2_collection")

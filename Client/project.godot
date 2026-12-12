@@ -36,7 +36,9 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/size/mode=3
 window/size/borderless=true
-window/stretch/mode="viewport"
+window/dpi/allow_hidpi=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
 window/handheld/orientation=4
 
 [dotnet]
@@ -54,8 +56,11 @@ enabled=PackedStringArray("res://addons/protobuf/plugin.cfg")
 
 [gui]
 
-theme/default_font_antialiasing=2
-theme/default_font_hinting=2
+theme/default_font_antialiasing=1
+theme/default_font_hinting=1
+theme/default_font_subpixel_positioning=1
+theme/default_font_generate_mipmaps=true
+theme/default_font_multichannel_signed_distance_field=false
 
 [importer_defaults]
 
@@ -83,16 +88,16 @@ font_data_dynamic={
 "Fallbacks": null,
 "Rendering": null,
 "allow_system_fallback": true,
-"antialiasing": 2,
+"antialiasing": 1,
 "compress": true,
 "fallbacks": [],
-"force_autohinter": true,
+"force_autohinter": false,
 "generate_mipmaps": true,
-"hinting": 2,
+"hinting": 1,
 "language_support": {},
 "msdf_pixel_range": 8,
 "msdf_size": 48,
-"multichannel_signed_distance_field": true,
+"multichannel_signed_distance_field": false,
 "opentype_features": {},
 "oversampling": 0.0,
 "preload": [],

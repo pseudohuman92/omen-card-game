@@ -87,10 +87,11 @@ func set_draft_counts(in_deck: int, pool: int) -> void:
 		_draft_badge_label.add_theme_font_size_override("font_size", 13)
 		_draft_badge.add_child(_draft_badge_label)
 		host.add_child(_draft_badge)
-	_draft_badge.visible = pool > 0
+	var remaining := maxi(0, pool - in_deck)
+	_draft_badge.visible = remaining > 0
 	if is_instance_valid(_draft_badge_label):
-		_draft_badge_label.text = "%d / %d" % [in_deck, pool]
-		_draft_badge_label.add_theme_color_override("font_color", Color("#C8A24B") if in_deck >= pool else Color("#EDEBE5"))
+		_draft_badge_label.text = "%dx left" % remaining
+		_draft_badge_label.add_theme_color_override("font_color", Color("#EDEBE5"))
 
 func _pointer_in_card():
 	var point = get_global_mouse_position()

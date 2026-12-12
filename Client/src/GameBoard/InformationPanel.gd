@@ -93,26 +93,30 @@ func _build_debt_badge(lower_y: float) -> void:
 	_debt_badge.name = "DebtBadge"
 	_debt_badge.visible = false
 	_debt_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_debt_badge.position = Vector2(268.0, lower_y + 1.0)
-	_debt_badge.size = Vector2(90.0, 17.0)
+	_debt_badge.position = Vector2(240.0, lower_y - 4.0)
+	_debt_badge.size = Vector2(120.0, 26.0)
+	_debt_badge.custom_minimum_size = Vector2(116.0, 26.0)
+	_debt_badge.z_index = 4
 	var pill := StyleBoxFlat.new()
-	pill.bg_color = Color("#9C3546")
-	pill.border_color = Color("#D87989")
-	pill.set_border_width_all(1)
-	pill.set_corner_radius_all(3)
-	pill.content_margin_left = 5.0
-	pill.content_margin_right = 5.0
-	pill.content_margin_top = 0.0
-	pill.content_margin_bottom = 0.0
+	pill.bg_color = Color("#A82236")
+	pill.border_color = Color("#FF8899")
+	pill.set_border_width_all(2)
+	pill.set_corner_radius_all(5)
+	pill.shadow_color = Color(0.65, 0.08, 0.16, 0.65)
+	pill.shadow_size = 5
+	pill.content_margin_left = 8.0
+	pill.content_margin_right = 8.0
+	pill.content_margin_top = 2.0
+	pill.content_margin_bottom = 2.0
 	_debt_badge.add_theme_stylebox_override("panel", pill)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	row.add_theme_constant_override("separation", 5)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_debt_badge.add_child(row)
 	var icon := TextureRect.new()
 	icon.texture = load(ICONS % "debt")
-	icon.custom_minimum_size = Vector2(13, 13)
+	icon.custom_minimum_size = Vector2(18, 18)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -121,8 +125,10 @@ func _build_debt_badge(lower_y: float) -> void:
 	_debt_label.text = "DEBT 0"
 	_debt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_debt_label.add_theme_font_override("font", FONT)
-	_debt_label.add_theme_font_size_override("font_size", 11)
-	_debt_label.add_theme_color_override("font_color", Color("#F8EFEA"))
+	_debt_label.add_theme_font_size_override("font_size", 16)
+	_debt_label.add_theme_color_override("font_color", Color("#FFF8F6"))
+	_debt_label.add_theme_color_override("font_outline_color", Color("#260409"))
+	_debt_label.add_theme_constant_override("outline_size", 2)
 	row.add_child(_debt_label)
 	add_child(_debt_badge)
 
@@ -133,10 +139,14 @@ func update_debt(amount: int) -> void:
 		_debt_badge.visible = _debt_amount > 0
 		_debt_label.text = "DEBT %d" % _debt_amount
 		if _debt_amount > previous:
-			_pulse_control(_debt_badge, Color("#FF9CAC"), 1.12, 0.20)
+			_pulse_control(_debt_badge, Color("#FFB0BC"), 1.16, 0.24)
+	if (_debt_amount > 0) != (previous > 0):
+		queue_redraw()
 
 func _draw() -> void:
 	draw_style_box(FRAME, Rect2(Vector2.ZERO, size))
+	if _debt_amount > 0 and not _valid_target and not _touch_drop_active:
+		draw_rect(Rect2(Vector2(2, 2), size - Vector2(4, 4)), Color("#E05468"), false, 2.5)
 	if _valid_target:
 		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color("#70f09d"), false, 4.0)
 	elif _touch_drop_active:

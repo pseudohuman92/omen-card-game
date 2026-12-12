@@ -3,31 +3,92 @@ extends RefCounted
 
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 
+static func _phase_accent(phase_value: int) -> Dictionary:
+	if phase_value == GS.Types.Phase.ATTACK or phase_value == GS.Types.Phase.ATTACK_PLAY:
+		return {
+			"bg": Color("#3B1C1E"),
+			"border": Color("#D9554C"),
+			"glow": Color(0.851, 0.333, 0.298, 0.48),
+			"text": Color("#FCEBE8"),
+		}
+	if phase_value == GS.Types.Phase.BLOCK or phase_value == GS.Types.Phase.BLOCK_PLAY:
+		return {
+			"bg": Color("#1A2D3D"),
+			"border": Color("#6BA8DC"),
+			"glow": Color(0.420, 0.659, 0.863, 0.48),
+			"text": Color("#EBF5FC"),
+		}
+	return {
+		"bg": Color("#3A301A"),
+		"border": Color("#C8A24B"),
+		"glow": Color(0.784, 0.635, 0.294, 0.45),
+		"text": Color("#F6F2E8"),
+	}
+
 static func update(state, indicator, steps, chips, labels):
 	if not is_instance_valid(indicator) or state == null:
 		return
-	var current_index = -1
+	var current_index := -1
 	for index in range(steps.size()):
 		if steps[index]["phase"] == state.get_phase():
 			current_index = index
 			break
 	var prev_index: int = int(indicator.get_meta("_omen_phase_index")) if indicator.has_meta("_omen_phase_index") else -1
 	indicator.set_meta("_omen_phase_index", current_index)
+	var step: Dictionary = steps[current_index] if current_index >= 0 and current_index < steps.size() else {"phase": state.get_phase(), "label": "PHASE", "name": "Phase"}
+	var palette := _phase_accent(int(step.get("phase", 0)))
+	if chips.size() == 1 and labels.size() == 1:
+		var chip: Control = chips[0]
+		var label: Label = labels[0]
+		var chip_style := StyleBoxFlat.new()
+		chip_style.bg_color = palette["bg"]
+		chip_style.border_color = palette["border"]
+		chip_style.set_border_width_all(2)
+		chip_style.set_corner_radius_all(4)
+		chip_style.shadow_color = palette["glow"]
+		chip_style.shadow_size = 5
+		chip.add_theme_stylebox_override("panel", chip_style)
+		chip.tooltip_text = str(step.get("name", ""))
+		label.text = str(step.get("label", ""))
+		label.add_theme_color_override("font_color", palette["text"])
+		var pips: Node = indicator.find_child("PhaseStepPips", true, false)
+		if is_instance_valid(pips):
+			for i in range(pips.get_child_count()):
+				var pip := pips.get_child(i) as ColorRect
+				if not is_instance_valid(pip):
+					continue
+				if i == current_index:
+					pip.color = palette["border"]
+				elif i < current_index:
+					pip.color = Color("#7A6A4B")
+				else:
+					pip.color = Color("#2C3338")
+		if current_index >= 0 and current_index != prev_index and prev_index >= 0:
+			var d := MotionTokens.duration(MotionTokens.SNAPPY)
+			if d > 0.0 and is_instance_valid(chip) and chip.is_inside_tree():
+				var prev_tw = chip.get_meta("_omen_phase_tween") if chip.has_meta("_omen_phase_tween") else null
+				if prev_tw is Tween and prev_tw.is_valid():
+					prev_tw.kill()
+				chip.pivot_offset = chip.size * 0.5
+				chip.scale = Vector2(1.08, 1.08)
+				label.modulate.a = 0.25
+				var tw := chip.create_tween().set_parallel(true)
+				chip.set_meta("_omen_phase_tween", tw)
+				tw.tween_property(chip, "scale", Vector2.ONE, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				tw.tween_property(label, "modulate:a", 1.0, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		return
 	for index in range(chips.size()):
 		var chip_style = StyleBoxFlat.new()
 		chip_style.set_border_width_all(1)
-		chip_style.corner_radius_top_left = 3
-		chip_style.corner_radius_top_right = 3
-		chip_style.corner_radius_bottom_left = 3
-		chip_style.corner_radius_bottom_right = 3
+		chip_style.set_corner_radius_all(3)
 		var label_color = Color("#87939C")
 		if index == current_index:
-			chip_style.bg_color = Color("#3A301A")
-			chip_style.border_color = Color("#C8A24B")
+			chip_style.bg_color = palette["bg"]
+			chip_style.border_color = palette["border"]
 			chip_style.set_border_width_all(2)
-			chip_style.shadow_color = Color(0.784, 0.635, 0.294, 0.45)
+			chip_style.shadow_color = palette["glow"]
 			chip_style.shadow_size = 5
-			label_color = Color("#F6F2E8")
+			label_color = palette["text"]
 		elif index < current_index:
 			chip_style.bg_color = Color("#24201B")
 			chip_style.border_color = Color("#6B5836")
@@ -37,14 +98,6 @@ static func update(state, indicator, steps, chips, labels):
 			chip_style.border_color = Color("#3D464D")
 		chips[index].add_theme_stylebox_override("panel", chip_style)
 		labels[index].add_theme_color_override("font_color", label_color)
-	if current_index >= 0 and current_index != prev_index and prev_index >= 0 and current_index < chips.size():
-		var active_chip: Control = chips[current_index]
-		var d := MotionTokens.duration(MotionTokens.SNAPPY)
-		if d > 0.0 and is_instance_valid(active_chip) and active_chip.is_inside_tree():
-			active_chip.pivot_offset = active_chip.size * 0.5
-			active_chip.scale = Vector2(1.05, 1.05)
-			var tw := active_chip.create_tween()
-			tw.tween_property(active_chip, "scale", Vector2.ONE, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 ## Preserve shortest-path turn arrow rotation and board-owned tween lifetime.

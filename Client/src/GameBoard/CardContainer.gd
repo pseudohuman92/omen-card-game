@@ -37,6 +37,11 @@ func sync_cards(cards, square=false, setup=true):
 	for key in _views.keys():
 		if key not in keys:
 			_remove_view(key)
+	var is_battlefield := name.ends_with("UnitArea") or name.ends_with("AssetArea")
+	var battlefield_size: float = O.screen_size.y * O.square_card_height
+	if is_battlefield:
+		var min_sep := maxi(38, ceili(battlefield_size * 0.26))
+		add_theme_constant_override("separation", min_sep)
 	for i in range(ordered.size()):
 		var key = keys[i]
 		var data = ordered[i]
@@ -44,11 +49,16 @@ func sync_cards(cards, square=false, setup=true):
 		var view = _views.get(key)
 		if not is_instance_valid(view):
 			view = GS.SquareCardScene.instantiate() if square else GS.CardScene.instantiate()
+			add_child(view)
+			if is_battlefield:
+				view.custom_minimum_size = Vector2.ONE * battlefield_size
+				view.size = Vector2.ONE * battlefield_size
+				view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			if setup and data != null:
 				view.setup(data, square)
 			else:
 				view.setup()
-			add_child(view)
 			_views[key] = view
 			_card_bytes[key] = bytes
 			created.append(view)
@@ -62,9 +72,9 @@ func sync_cards(cards, square=false, setup=true):
 		elif setup:
 			# New snapshots may contain equal values in a different generated class.
 			view.find_child("InternalContainer").card = data
-		if name.ends_with("UnitArea") or name.ends_with("AssetArea"):
-			var battlefield_size: float = O.screen_size.y * O.square_card_height
+		if is_battlefield:
 			view.custom_minimum_size = Vector2.ONE * battlefield_size
+			view.size = Vector2.ONE * battlefield_size
 			view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			view.pivot_offset = view.custom_minimum_size * 0.5

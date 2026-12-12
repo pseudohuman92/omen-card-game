@@ -47,32 +47,39 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 	var action_y = player_info_y - (action_height + 8.0) * front_scale
 	place(controls.action_buttons,
 		Vector2(front_x, action_y), Vector2(front_width, action_height), front_scale)
-	var message_y = action_y - (64.0 + 8.0) * front_scale
-	if is_instance_valid(controls.selection_message_panel):
-		place(controls.selection_message_panel,
-			Vector2(front_x, message_y), Vector2(front_width, 64.0), front_scale)
-	if is_instance_valid(controls.stack_container):
-		var stack_width = controls.stack_container.custom_minimum_size.x
-		var info_column_width = front_width * front_scale
-		var stack_x = front_x + (info_column_width - stack_width) * 0.5
-		var stack_y = opponent_info_y + (front_height + 8.0) * front_scale
-		var stack_bottom = message_y - 8.0 * front_scale
-		place(controls.stack_container,
-			Vector2(stack_x, stack_y), Vector2(stack_width, maxf(0.0, stack_bottom - stack_y)))
-	var phase_y = safe_top + (viewport_size.y - safe_top - safe_bottom - 46.0) * 0.5
+	var phase_y = safe_top + (viewport_size.y - safe_top - safe_bottom - 48.0) * 0.5
+	var phase_x = safe_left + 16.0
+	var phase_width = 180.0
 	if is_instance_valid(controls.phase_indicator):
-		var phase_span = maxf(0.0, front_x - safe_left - 86.0)
-		var phase_width = minf(1080.0, phase_span)
-		var phase_size = Vector2(phase_width, 46.0)
-		var phase_x = safe_left + minf((front_x - safe_left - phase_width) * 0.5, front_x - safe_left - phase_width - 62.0)
+		var phase_size = Vector2(phase_width, 48.0)
 		phase_y = safe_top + (viewport_size.y - safe_top - safe_bottom - phase_size.y) * 0.5
 		place(controls.phase_indicator,
 			Vector2(phase_x, phase_y),
 			phase_size)
 		place(controls.turn_direction_frame,
-			Vector2(phase_x + phase_width + 8.0, phase_y), Vector2(46, 46))
+			Vector2(phase_x + phase_width + 8.0, phase_y), Vector2(48, 48))
 		for label in controls.phase_step_labels:
-			label.add_theme_font_size_override("font_size", 16 if phase_width >= 780.0 else 13)
+			label.add_theme_font_size_override("font_size", 17)
+	if is_instance_valid(controls.selection_message_panel):
+		var msg_width: float = minf(340.0, maxf(200.0, float(front_x) - safe_left - 32.0))
+		var msg_y: float = float(phase_y) + 56.0
+		var max_msg_h: float = maxf(36.0, viewport_size.y - safe_bottom - float(hand_edge_height) - msg_y - 12.0)
+		controls.selection_message_panel.set_meta("_omen_max_width", msg_width)
+		controls.selection_message_panel.set_meta("_omen_max_height", max_msg_h)
+		var sel_label: Node = controls.selection_message_panel.find_child("SelectionText", true, false)
+		var fit_h: float = 40.0
+		if is_instance_valid(sel_label) and sel_label.has_method("compute_fit_height"):
+			fit_h = float(sel_label.compute_fit_height(msg_width, max_msg_h))
+		place(controls.selection_message_panel,
+			Vector2(phase_x, msg_y), Vector2(msg_width, fit_h), 1.0)
+	if is_instance_valid(controls.stack_container):
+		var stack_width = controls.stack_container.custom_minimum_size.x
+		var info_column_width = front_width * front_scale
+		var stack_x = front_x + (info_column_width - stack_width) * 0.5
+		var stack_y = opponent_info_y + (front_height + 8.0) * front_scale
+		var stack_bottom = action_y - 8.0 * front_scale
+		place(controls.stack_container,
+			Vector2(stack_x, stack_y), Vector2(stack_width, maxf(0.0, stack_bottom - stack_y)))
 	var opponent_hand_width = minf(viewport_size.x * 0.76, maxf(0.0, front_x - safe_left - 8.0)) if has_safe else viewport_size.x * 0.76
 	var opponent_card_height = viewport_size.y * card_height
 	var opponent_visible_height = opponent_card_height * 0.5
@@ -100,12 +107,9 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 		place(controls.action_log_drawer, Vector2(drawer_x, drawer_top), Vector2(drawer_width, drawer_height))
 	if controls.has("series_pill") and is_instance_valid(controls.series_pill):
 		var pill_w := 204.0
-		var pill_h := 46.0
-		var phase_left: float = controls.phase_indicator.position.x if is_instance_valid(controls.phase_indicator) else (safe_left + 230.0)
-		if phase_left - safe_left >= pill_w + 24.0:
-			place(controls.series_pill, Vector2(safe_left + 14.0, phase_y), Vector2(pill_w, pill_h))
-		else:
-			place(controls.series_pill, Vector2(safe_left + 12.0, safe_top + 8.0), Vector2(pill_w, 38.0))
+		var pill_h := 40.0
+		var pill_y := maxf(safe_top + opponent_visible_height + 8.0, phase_y - pill_h - 10.0)
+		place(controls.series_pill, Vector2(phase_x, pill_y), Vector2(pill_w, pill_h))
 	var emote_btn_width := minf(142.0, maxf(96.0, (deck_x - front_x - 12.0) / maxf(0.5, front_scale)))
 	if controls.has("emote_button") and is_instance_valid(controls.emote_button):
 		place(controls.emote_button,

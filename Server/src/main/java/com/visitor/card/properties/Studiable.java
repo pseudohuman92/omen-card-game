@@ -92,6 +92,10 @@ public class Studiable {
         return studied;
     }
 
+    public boolean isStudiedThisGame() {
+        return studiedThisGame;
+    }
+
     public void endTurn() {
         studied = false;
     }

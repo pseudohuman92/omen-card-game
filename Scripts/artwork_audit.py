@@ -114,11 +114,115 @@ def audit(root):
         "variant_duplicates": variant_duplicates,
     }
 
+def compute_square_focal_crop(im: Image.Image) -> list:
+    """Compute a deterministic normalized [x, y, w, h] square crop window framing the primary subject."""
+    w_px, h_px = im.size
+    if w_px <= 0 or h_px <= 0:
+        return [0.0, 0.06, 1.0, 0.7143]
+    # Downsample to a fast deterministic grid for gradient + contrast saliency.
+    grid_w = 50
+    grid_h = max(1, round(grid_w * h_px / w_px))
+    small = im.convert("RGB").resize((grid_w, grid_h), Image.Resampling.BILINEAR)
+    px = small.load()
+
+    # Compute per-pixel luminance and saturation/edge saliency.
+    lum = [[0.0] * grid_w for _ in range(grid_h)]
+    sat = [[0.0] * grid_w for _ in range(grid_h)]
+    for y in range(grid_h):
+        for x in range(grid_w):
+            r, g, b = px[x, y]
+            lum[y][x] = 0.299 * r + 0.587 * g + 0.114 * b
+            sat[y][x] = float(max(r, g, b) - min(r, g, b))
+
+    # Row saliency weighted toward central horizontal band and upper-portrait prior.
+    row_energy = [0.0] * grid_h
+    for y in range(1, grid_h - 1):
+        yn = y / float(grid_h)
+        # Portrait prior: subjects/faces in card art predominantly sit in the upper-middle third.
+        prior = 0.65 + 0.35 * (2.718281828 ** (-((yn - 0.34) ** 2) / (2.0 * 0.22 * 0.22)))
+        e = 0.0
+        for x in range(1, grid_w - 1):
+            xn = x / float(grid_w)
+            horiz_weight = 0.6 + 0.4 * (1.0 - abs(xn - 0.5) * 2.0)
+            gx = abs(lum[y][x + 1] - lum[y][x - 1])
+            gy = abs(lum[y + 1][x] - lum[y - 1][x])
+            e += (gx + gy + 0.25 * sat[y][x]) * horiz_weight
+        row_energy[y] = e * prior
+
+    if h_px >= w_px:
+        crop_h_norm = min(1.0, w_px / float(h_px))
+        win_rows = max(1, min(grid_h, round(grid_h * crop_h_norm)))
+        best_y = 0
+        best_score = -1.0
+        # Evaluate every vertical square window; include a gentle upper-composition tie-breaker.
+        for start_y in range(0, grid_h - win_rows + 1):
+            score = sum(row_energy[start_y:start_y + win_rows])
+            if score > best_score:
+                best_score = score
+                best_y = start_y
+        y_norm = best_y / float(grid_h)
+        y_norm = max(0.0, min(1.0 - crop_h_norm, y_norm))
+        return [0.0, round(y_norm, 4), 1.0, round(crop_h_norm, 4)]
+
+    # Landscape fallback: slide horizontally.
+    crop_w_norm = min(1.0, h_px / float(w_px))
+    x_norm = max(0.0, (1.0 - crop_w_norm) * 0.5)
+    return [round(x_norm, 4), 0.0, round(crop_w_norm, 4), 1.0]
+
+
+def _file_sha256(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def sync_manifest(root: Path) -> dict:
+    """Populate deterministic artSha256 and squareFocalCrop metadata into Guides/omen_cards.json."""
+    json_path = root / "Guides/omen_cards.json"
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    art_root = root / "Card Art"
+    updated_cards = 0
+    for card in data.get("cards", []):
+        group, _, ident = card.get("id", "").partition(".")
+        name = card.get("name", "")
+        if not ident or not group or not name:
+            continue
+        p = art_root / group / f"{name}.png"
+        if not p.is_file():
+            continue
+        card["artSha256"] = _file_sha256(p)
+        with Image.open(p) as im:
+            im.load()
+            card["squareFocalCrop"] = compute_square_focal_crop(im)
+        updated_cards += 1
+
+    token_art = {}
+    token_dir = art_root / "token"
+    if token_dir.is_dir() and not token_dir.is_symlink():
+        for p in sorted(token_dir.iterdir()):
+            if not p.is_file() or p.is_symlink() or p.suffix.lower() != ".png":
+                continue
+            rel = p.relative_to(art_root).as_posix()
+            with Image.open(p) as im:
+                im.load()
+                crop = compute_square_focal_crop(im)
+            token_art[rel] = {
+                "artSha256": _file_sha256(p),
+                "squareFocalCrop": crop,
+            }
+    data["tokenArt"] = token_art
+    json_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {"updated_cards": updated_cards, "token_art": len(token_art)}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     p.add_argument("--strict", action="store_true", help="Fail on missing art, image issues or exact duplicates")
+    p.add_argument("--sync-manifest", action="store_true", help="Write artSha256 and squareFocalCrop metadata to Guides/omen_cards.json")
     args = p.parse_args()
+    if args.sync_manifest:
+        summary = sync_manifest(args.root)
+        print(json.dumps(summary, indent=2))
+        return 0
     report = audit(args.root)
     print(json.dumps(report, indent=2))
     failed = bool(

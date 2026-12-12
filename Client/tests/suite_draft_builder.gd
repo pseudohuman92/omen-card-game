@@ -18,9 +18,9 @@ static func run(ctx):
 	screen._change_quantity("base.Card0", -10)
 	ctx.expect(screen._deck_size() == 38, "Draft quantity cannot become negative")
 	ctx.expect(screen._deck_rows["base.Card0"] == original_row and screen.deck_list.get_child_count() == 20, "Draft quantity changes reuse rows without duplicate nodes")
-	ctx.expect(original_row.minus_button.disabled and not original_row.plus_button.disabled and original_row.count_label.text == "0/2", "Reused draft row updates quantity and button states")
+	ctx.expect(original_row.minus_button == null and original_row.plus_button == null and original_row.count_label.text == "0/2" and not original_row.visible, "Draft deck row omits +/- buttons and hides zero-count row")
 	screen._change_quantity("base.Card0", 2)
-	ctx.expect(screen._deck_size() == 40, "Draft quantity restores original total")
+	ctx.expect(screen._deck_size() == 40 and original_row.visible, "Draft quantity restores original total and shows row")
 	var original_order: Array = screen.deck_list.get_children()
 	var untouched_row = screen._deck_rows["base.Card1"]
 	var untouched_label: String = untouched_row.count_label.text
@@ -30,7 +30,7 @@ static func run(ctx):
 	ctx.expect(screen._deck_rows["base.Card0"] == original_row and screen._deck_rows["base.Card1"] == untouched_row, "Repeated draft quantity changes preserve row identity")
 	ctx.expect(screen.deck_list.get_children() == original_order, "Repeated draft quantity changes preserve row ordering")
 	ctx.expect(screen._selected["base.Card1"] == 2 and untouched_row.count_label.text == untouched_label, "Repeated draft quantity changes leave unrelated quantities unchanged")
-	ctx.expect(screen._deck_size() == 40 and original_row.plus_button.disabled, "Repeated draft quantity changes restore total and copy limit")
+	ctx.expect(screen._deck_size() == 40 and original_row.count_label.text == "2/2", "Repeated draft quantity changes restore total and copy limit")
 
 	for i in range(12):
 		screen._change_quantity("base.Card%d" % i, -1)

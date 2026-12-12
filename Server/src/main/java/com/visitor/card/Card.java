@@ -1226,7 +1226,7 @@ public abstract class Card implements Targetable {
         }
 
         if (studiable != null) builder.setStudiable(Types.StudiableP.newBuilder()
-                .setCanStudy(canStudy()).setStudied(studiable.isStudied()));
+                .setCanStudy(canStudy()).setStudied(studiable.isStudiedThisGame()));
 
         if (damagable != null) {
             Types.Combat combat = damagable.toCombatMessage().build();

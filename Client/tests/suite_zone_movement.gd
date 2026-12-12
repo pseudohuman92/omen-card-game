@@ -261,7 +261,7 @@ static func run(ctx):
 	anim_state.set_turnPlayer("opponent")
 	anim_board.update_game_state(anim_state)
 	await ctx.get_tree().process_frame
-	var banner := anim_board.get_node_or_null("TurnBannerLayer")
+	var banner: Node = anim_board.get_node_or_null("TurnBannerLayer")
 	var banner_panel := banner.get_node_or_null("TurnBannerPanel") as Control if is_instance_valid(banner) else null
 	ctx.expect(is_instance_valid(banner_panel) and banner_panel.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"Turn transition spawns non-blocking TurnBannerPanel")

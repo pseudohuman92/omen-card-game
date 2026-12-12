@@ -54,6 +54,16 @@ func _ready():
 			_ability_label.connect("content_changed", _queue_ability_fit)
 	call_deferred("_apply_card_font_scale")
 
+func apply_layout_immediately() -> void:
+	if _title_label == null:
+		_title_label = find_child("Name", true, false) as Label
+	if _ability_panel == null:
+		_ability_panel = find_child("AbilityPanel", true, false) as PanelContainer
+		_ability_label = _ability_panel.find_child("Ability", true, false) as RichTextLabel if _ability_panel else null
+	if size.x <= 0.0:
+		return
+	_apply_card_font_scale()
+
 func _apply_card_font_scale():
 	if size.x <= 0.0:
 		return

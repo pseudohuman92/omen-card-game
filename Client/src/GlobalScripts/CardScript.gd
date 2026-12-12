@@ -63,7 +63,7 @@ const NAMEPLATE_FACTIONS = {
 }
 const NAMEPLATE_COLOR_ORDER = ["B", "G", "P", "R", "Y"]
 const SHOW_CARD_BORDERS := true
-const SHOW_CARD_IMAGE_BORDERS := false
+const SHOW_CARD_IMAGE_BORDERS := true
 const CARD_FRAME_BY_COLOR = NAMEPLATE_FACTIONS
 const CARD_FRAME_OPENING_BY_NAME = {
 	"Aegis": Rect2(0.061, 0.072, 0.879, 0.873),
@@ -73,11 +73,13 @@ const CARD_FRAME_OPENING_BY_NAME = {
 	"Parallax": Rect2(0.065, 0.081, 0.870, 0.843),
 	"Strain": Rect2(0.084, 0.082, 0.831, 0.841),
 }
+const DEFAULT_SQUARE_FOCAL_CROP := Rect2(0.0, 0.06, 1.0, 5.0 / 7.0)
 const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 const FoilOverlayController = preload("res://src/Cards/FoilOverlayController.gd")
 var _downloaded_art_textures: Dictionary = {}
 var _variant_art_textures: Dictionary = {}
 var _printed_stats: Dictionary = {}
+var _square_focal_crops: Dictionary = {}
 
 func _ready():
 	# Bundled catalogue may not exist in a clean checkout. The downloader
@@ -95,13 +97,55 @@ func _ready():
 	if parser.parse(contents) != OK:
 		push_warning("CardScript: bundled card database is invalid; waiting for downloaded catalogue.")
 		return
-	if parser.data is Dictionary and parser.data.get("cards") is Array:
-		_cache_printed_stats(parser.data.cards)
+	if parser.data is Dictionary:
+		if parser.data.get("cards") is Array:
+			_cache_printed_stats(parser.data.cards)
+		if parser.data.get("tokenArt") is Dictionary:
+			_cache_token_focal_crops(parser.data.tokenArt)
 
 func _cache_printed_stats(cards: Array) -> void:
 	for entry in cards:
-		if entry is Dictionary and entry.get("printedStats") is Dictionary:
-			_printed_stats[str(entry.get("name", ""))] = entry.printedStats
+		if not (entry is Dictionary):
+			continue
+		var entry_name := str(entry.get("name", ""))
+		if entry.get("printedStats") is Dictionary:
+			_printed_stats[entry_name] = entry.printedStats
+		var crop = entry.get("squareFocalCrop", null)
+		if crop is Array and crop.size() == 4:
+			var rect := Rect2(float(crop[0]), float(crop[1]), float(crop[2]), float(crop[3]))
+			var cid := str(entry.get("id", ""))
+			var set_name := cid.get_slice(".", 0).to_lower() if cid.contains(".") else "base"
+			_square_focal_crops[set_name + "/" + entry_name] = rect
+			if not _square_focal_crops.has(entry_name):
+				_square_focal_crops[entry_name] = rect
+
+func _cache_token_focal_crops(token_art: Dictionary) -> void:
+	for rel_path in token_art.keys():
+		var meta = token_art[rel_path]
+		if not (meta is Dictionary):
+			continue
+		var crop = meta.get("squareFocalCrop", null)
+		if crop is Array and crop.size() == 4:
+			var rect := Rect2(float(crop[0]), float(crop[1]), float(crop[2]), float(crop[3]))
+			var clean_key := str(rel_path).trim_suffix(".png")
+			_square_focal_crops[clean_key] = rect
+			var base_name := clean_key.get_file()
+			if not _square_focal_crops.has("token/" + base_name):
+				_square_focal_crops["token/" + base_name] = rect
+
+func get_square_focal_crop(set_name: String, card_name: String) -> Rect2:
+	if _square_focal_crops.is_empty() and not GS.preview_catalogue.is_empty():
+		_cache_printed_stats(GS.preview_catalogue)
+	var key := set_name.strip_edges().to_lower() + "/" + card_name.strip_edges()
+	if _square_focal_crops.has(key):
+		return _square_focal_crops[key]
+	if _square_focal_crops.has(card_name.strip_edges()):
+		return _square_focal_crops[card_name.strip_edges()]
+	return DEFAULT_SQUARE_FOCAL_CROP
+
+func invalidate_downloaded_art(rel_path: String) -> void:
+	var cached_path := DOWNLOADED_ART_ROOT + rel_path
+	_downloaded_art_textures.erase(cached_path)
 
 func stat_color(card, stat: String, current: int) -> Color:
 	if _printed_stats.is_empty() and not GS.preview_catalogue.is_empty():
@@ -122,6 +166,20 @@ func set_stat_label(label: Label, value: int, card, stat: String) -> void:
 		label.label_settings = label.label_settings.duplicate()
 		label.set_meta("local_stat_settings", true)
 	label.label_settings.font_color = stat_color(card, stat, value)
+
+func _resolve_card_frame_name(card) -> String:
+	if card == null:
+		return "Factionless"
+	var knowledge_cost = card.get_knowledgeCost()
+	if knowledge_cost != null and not knowledge_cost.is_empty():
+		var color = to_knowledge_string(knowledge_cost[0].get_knowledge())
+		return CARD_FRAME_BY_COLOR.get(color, "Factionless")
+	if _resolve_nameplate_type(card) == "Tome":
+		var study_text: String = str(card.get_description()).get_slice("\n", 0)
+		for code in NAMEPLATE_COLOR_ORDER:
+			if study_text.contains("{" + code + "}"):
+				return CARD_FRAME_BY_COLOR.get(code, "Factionless")
+	return "Factionless"
 
 func set_card_frame(card_view, card):
 	if card_view == null:
@@ -152,11 +210,7 @@ func set_card_frame(card_view, card):
 		if artwork:
 			artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return
-	var frame_name = "Factionless"
-	var knowledge_cost = card.get_knowledgeCost()
-	if not knowledge_cost.is_empty():
-		var color = to_knowledge_string(knowledge_cost[0].get_knowledge())
-		frame_name = CARD_FRAME_BY_COLOR.get(color, frame_name)
+	var frame_name := _resolve_card_frame_name(card)
 	var opening: Rect2 = CARD_FRAME_OPENING_BY_NAME[frame_name]
 	if artwork:
 		if SHOW_CARD_IMAGE_BORDERS:
@@ -221,19 +275,29 @@ func get_card_image(set_name, card_name, art_variant_id: String = ""):
 		var variant_tex := _load_variant_texture(str(card_name), art_variant_id)
 		if variant_tex != null:
 			return variant_tex
+	var norm_set := str(set_name).strip_edges().to_lower()
+	var norm_name := str(card_name).strip_edges()
 	# Prefer bundled art; cache decoded downloads for repeated board updates.
-	var path = "res://assets/card-images/" + set_name + "/" + card_name + ".png"
+	var path := "res://assets/card-images/" + norm_set + "/" + norm_name + ".png"
 	if ResourceLoader.exists(path, "Texture2D"):
 		return load(path)
-	var cached_path = DOWNLOADED_ART_ROOT + set_name + "/" + card_name + ".png"
+	if _downloaded_art_textures.has(path):
+		return _downloaded_art_textures[path]
+	if FileAccess.file_exists(path):
+		var bundled_img := Image.new()
+		if bundled_img.load(ProjectSettings.globalize_path(path)) == OK and not bundled_img.is_empty():
+			var bundled_tex := ImageTexture.create_from_image(bundled_img)
+			_downloaded_art_textures[path] = bundled_tex
+			return bundled_tex
+	var cached_path := DOWNLOADED_ART_ROOT + norm_set + "/" + norm_name + ".png"
 	if _downloaded_art_textures.has(cached_path):
 		return _downloaded_art_textures[cached_path]
 	if not FileAccess.file_exists(cached_path):
 		return null
-	var image = Image.new()
-	if image.load(cached_path) != OK:
+	var image := Image.new()
+	if image.load(cached_path) != OK or image.is_empty():
 		return null
-	var texture = ImageTexture.create_from_image(image)
+	var texture := ImageTexture.create_from_image(image)
 	_downloaded_art_textures[cached_path] = texture
 	return texture
 
@@ -372,24 +436,59 @@ func _resolve_nameplate_type(card) -> String:
 			return str(type)
 	return "Asset"
 
+func _is_square_card_view(c) -> bool:
+	if c == null:
+		return false
+	if c is AspectRatioContainer and c.ratio > 0.95:
+		return true
+	var parent = c.get_parent()
+	return parent is AspectRatioContainer and parent.ratio > 0.95
+
+func _apply_square_focal_crop(texture: Texture2D, set_name: String, card_name: String) -> Texture2D:
+	if texture == null:
+		return null
+	var tex_size := texture.get_size()
+	if tex_size.x <= 1.0 or tex_size.y <= 1.0:
+		return texture
+	var norm_rect := get_square_focal_crop(set_name, card_name)
+	var px_x := clampf(norm_rect.position.x * tex_size.x, 0.0, maxf(0.0, tex_size.x - 1.0))
+	var px_y := clampf(norm_rect.position.y * tex_size.y, 0.0, maxf(0.0, tex_size.y - 1.0))
+	var px_w := clampf(norm_rect.size.x * tex_size.x, 1.0, tex_size.x - px_x)
+	var px_h := clampf(norm_rect.size.y * tex_size.y, 1.0, tex_size.y - px_y)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = texture
+	atlas.region = Rect2(px_x, px_y, px_w, px_h)
+	atlas.filter_clip = true
+	return atlas
+
 func load_card_image(c):
 	var art_node = c.find_child("Artwork")
 	var art_variant_id := CardVariantCatalog.get_card_art_variant_id(c.card)
 	var used_variant := ""
 	var image: Texture2D = null
+	var resolved_set := str(c.card.get_set())
 	if not art_variant_id.is_empty():
 		image = _load_variant_texture(str(c.card.get_name()), art_variant_id)
 		if image != null:
 			used_variant = art_variant_id.strip_edges().to_lower()
 	if image == null:
-		image = get_card_image(c.card.get_set(), c.card.get_name())
+		image = get_card_image(resolved_set, c.card.get_name())
+	if image == null and resolved_set.strip_edges().to_lower() != "token":
+		image = get_card_image("token", c.card.get_name())
+		if image != null:
+			resolved_set = "token"
 	var tint = Color.WHITE
+	var is_placeholder := false
 	if image == null:
 		image = get_placeholder_image(_resolve_placeholder_type(c.card))
 		tint = Color.GRAY
+		is_placeholder = true
+	if not is_placeholder and _is_square_card_view(c):
+		image = _apply_square_focal_crop(image, resolved_set, str(c.card.get_name()))
 	set_card_art(art_node, image, tint)
 	if is_instance_valid(art_node):
 		art_node.set_meta("resolved_art_variant_id", used_variant)
+		art_node.set_meta("square_focal_cropped", not is_placeholder and _is_square_card_view(c))
 
 func _ensure_foil_node(card_image: Control, node_name: String, is_rim: bool) -> ColorRect:
 	var overlay = card_image.get_node_or_null(node_name) as ColorRect
@@ -489,7 +588,7 @@ func set_card_property_icons(card_view, card):
 		for keyword in KEYWORD_ICON_ORDER:
 			if ability_keywords.has(keyword) or numbered_values.get(keyword, 0) > 0:
 				icons.append([keyword, KEYWORD_ICON_DIR + keyword.to_snake_case() + ".png", numbered_values.get(keyword, 0)])
-	var in_hand: bool = card != null and card.get_Zone() == "Hand"
+	var in_hand: bool = card != null and (card.get_Zone() == "Hand" or card_view.find_parent("PlayerHand") != null)
 	_set_hand_badge(card_image, "Studied", STUDIED_ICON_PATH,
 		in_hand and card.get_studiable() != null and card.get_studiable().get_studied(), icon_size, true)
 	var column = card_image.get_node_or_null("CardPropertyIcons") as Control

@@ -142,7 +142,7 @@ script = ExtResource("4_4yl3l")
 
 [node name="CostSlot" type="MarginContainer" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea" unique_id=800295812]
 layout_mode = 2
-z_index = 20
+z_index = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/margin_left = 0
